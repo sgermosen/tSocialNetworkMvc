@@ -139,8 +139,8 @@ namespace Tetas.Web.Helpers
                 return null;
             }
 
-            var from = DateTime.Today.AddMinutes(user.OfficeFrom).ToString("t").Replace('\u202f', ' ').Replace('\u00a0', ' ');
-            var to = DateTime.Today.AddMinutes(user.OfficeTo).ToString("t").Replace('\u202f', ' ').Replace('\u00a0', ' ');
+            var from = DateTime.Today.AddMinutes(user.OfficeFrom).ToString("t").Replace('\u202f', '\u00a0').Replace(' ', '\u00a0');
+            var to = DateTime.Today.AddMinutes(user.OfficeTo).ToString("t").Replace('\u202f', '\u00a0').Replace(' ', '\u00a0');
             return $"{OfficeDays(user.OfficeDays)}, de {from} a {to}";
         }
     }
