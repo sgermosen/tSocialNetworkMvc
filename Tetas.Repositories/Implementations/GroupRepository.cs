@@ -119,6 +119,7 @@ namespace Tetas.Repositories.Implementations
                 RequireApproval = group.RequireApproval,
                 StudentsCanPost = group.StudentsCanPost,
                 StudentsCanMessage = group.StudentsCanMessage,
+                Muted = access.Member.Muted,
                 IsOwner = access.IsOwner,
                 IsStudent = access.IsStudent,
                 CanPost = access.CanPost,
@@ -301,6 +302,12 @@ namespace Tetas.Repositories.Implementations
             await _context.SaveChangesAsync();
         }
 
+        public async Task SetMutedAsync(GroupMember member, bool muted)
+        {
+            member.Muted = muted;
+            await _context.SaveChangesAsync();
+        }
+
         public async Task<List<MemberModel>> GetMembersAsync(GroupAccess access)
         {
             var me = access.Member.UserId;
@@ -390,6 +397,14 @@ namespace Tetas.Repositories.Implementations
         {
             return await _context.GroupMembers
                 .Where(m => m.GroupId == groupId && m.State && !m.Banned && m.MemberType == MemberType.Publisher)
+                .Select(m => m.UserId)
+                .ToListAsync();
+        }
+
+        public async Task<List<string>> GetMutedIdsAsync(long groupId)
+        {
+            return await _context.GroupMembers
+                .Where(m => m.GroupId == groupId && m.Muted)
                 .Select(m => m.UserId)
                 .ToListAsync();
         }

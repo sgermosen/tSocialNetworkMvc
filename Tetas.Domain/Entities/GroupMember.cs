@@ -22,6 +22,8 @@ namespace Tetas.Domain.Entities
 
         public bool Applied { get; set; }
 
+        public bool Muted { get; set; }
+
         public MemberType MemberType { get; set; }
 
     }

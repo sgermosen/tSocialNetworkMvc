@@ -74,6 +74,8 @@ namespace Tetas.Common.ViewModels
 
         public bool StudentsCanMessage { get; set; }
 
+        public bool Muted { get; set; }
+
         public bool IsOwner { get; set; }
 
         public bool IsStudent { get; set; }

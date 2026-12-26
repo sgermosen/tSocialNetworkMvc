@@ -32,6 +32,8 @@ namespace Tetas.Repositories.Contracts
 
         Task LeaveAsync(GroupMember member);
 
+        Task SetMutedAsync(GroupMember member, bool muted);
+
         Task<List<MemberModel>> GetMembersAsync(GroupAccess access);
 
         Task<GroupMember> GetMemberAsync(long groupId, long memberId);
@@ -49,6 +51,8 @@ namespace Tetas.Repositories.Contracts
         Task<List<string>> GetStaffIdsAsync(long groupId);
 
         Task<List<string>> GetStudentIdsAsync(long groupId);
+
+        Task<List<string>> GetMutedIdsAsync(long groupId);
     }
 
 }

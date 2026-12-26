@@ -61,6 +61,7 @@ namespace Tetas.Repositories.Implementations
             await _context.UserBlocks.Where(b => b.BlockerId == id || b.BlockedId == id).ExecuteDeleteAsync();
             await _context.Notifications.Where(n => n.RecipientId == id || n.ActorId == id).ExecuteDeleteAsync();
             await _context.RefreshTokens.Where(t => t.UserId == id).ExecuteDeleteAsync();
+            await _context.Devices.Where(d => d.UserId == id).ExecuteDeleteAsync();
 
             await _context.Groups.Where(g => g.OwnerId == id)
                 .ExecuteUpdateAsync(s => s.SetProperty(g => g.Archived, true).SetProperty(g => g.CodeEnabled, false));
@@ -119,6 +120,11 @@ namespace Tetas.Repositories.Implementations
             await _context.RefreshTokens
                 .Where(t => t.UserId == userId && t.RevokedAt == null && (onlyHash == null || t.TokenHash == onlyHash))
                 .ExecuteUpdateAsync(s => s.SetProperty(t => t.RevokedAt, now));
+
+            if (onlyHash == null)
+            {
+                await _context.Devices.Where(d => d.UserId == userId).ExecuteDeleteAsync();
+            }
         }
     }
 }

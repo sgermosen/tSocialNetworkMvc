@@ -116,5 +116,7 @@ namespace Tetas.Infraestructure
 
         public DbSet<RefreshToken> RefreshTokens { get; set; }
 
+        public DbSet<Device> Devices { get; set; }
+
     }
 }
