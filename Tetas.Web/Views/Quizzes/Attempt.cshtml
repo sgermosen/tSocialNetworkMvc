@@ -1,0 +1,39 @@
+@model QuizAttemptModel
+@{
+    ViewData["Title"] = Model.Quiz.Title;
+    ViewData["Width"] = "narrow";
+}
+@section Scripts {
+    <script src="~/js/quiz.js" asp-append-version="true" defer></script>
+}
+
+<div class="row apart">
+    <a class="back" href="/quizzes/@Model.Quiz.Id"><icon name="arrow-left" /> Salir y seguir después</a>
+    <span class="soft small" data-saved role="status"></span>
+</div>
+<h1>@Model.Quiz.Title</h1>
+<br />
+<progress class="meter" data-progress value="@Model.Questions.Count(q => q.ChosenId.HasValue)" max="@Model.Questions.Count"></progress>
+<br />
+<div class="stack" data-attempt="@Model.Id">
+    @for (var i = 0; i < Model.Questions.Count; i++)
+    {
+        var question = Model.Questions[i];
+        <form class="sheet" method="post" action="/intentos/@Model.Id/responder" data-answer>
+            <fieldset class="stack">
+                <legend><h2>@(i + 1). @question.Text</h2></legend>
+                <input type="hidden" name="pregunta" value="@question.Id" />
+                <div class="stack tight">
+                    @foreach (var option in question.Options)
+                    {
+                        <label class="choice"><input type="radio" name="opcion" value="@option.Id" checked="@(question.ChosenId == option.Id)" /> <span class="grow">@option.Text</span></label>
+                    }
+                </div>
+            </fieldset>
+        </form>
+    }
+</div>
+<br />
+<form method="post" action="/intentos/@Model.Id/terminar" data-finish>
+    <button class="button big wide">Entregar el quiz</button>
+</form>

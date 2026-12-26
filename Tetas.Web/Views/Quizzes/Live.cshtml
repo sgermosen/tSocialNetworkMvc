@@ -1,0 +1,27 @@
+@model QuizModel
+@{
+    Layout = null;
+    ViewData["Title"] = $"En vivo: {Model.Title}";
+}
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+    <partial name="_Head" />
+    <script src="~/js/site.js" asp-append-version="true" defer></script>
+    <script src="~/js/lib/signalr.min.js" asp-append-version="true" defer></script>
+    <script src="~/js/realtime.js" asp-append-version="true" defer></script>
+    <script src="~/js/live.js" asp-append-version="true" defer></script>
+</head>
+<body class="live" data-quiz="@Model.Id" data-user="@User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value" data-back="/quizzes/@Model.Id">
+    <header class="live-bar">
+        <a class="round" href="/quizzes/@Model.Id" title="Salir"><icon name="x" /><span class="sr">Salir</span></a>
+        <b class="grow">@Model.Title</b>
+        <span data-count></span>
+    </header>
+    <main class="stage" id="contenido" data-stage aria-live="polite">
+        <p>Conectando…</p>
+    </main>
+    <footer class="live-foot" data-controls hidden></footer>
+    <div class="toasts" id="toasts" role="status" aria-live="polite"></div>
+</body>
+</html>

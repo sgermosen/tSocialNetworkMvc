@@ -1,0 +1,46 @@
+@model QuizModel
+@{
+    ViewData["Title"] = Model.Title;
+    ViewData["Width"] = "narrow";
+}
+
+<a class="back" href="/clases/@Model.GroupId/quizzes"><icon name="arrow-left" /> Quizzes de @Model.GroupName</a>
+<section class="sheet stack quiz-door">
+    <h1>@Model.Title</h1>
+    @if (!string.IsNullOrEmpty(Model.Description))
+    {
+        <div class="pretty">@TextHelper.Rich(Model.Description)</div>
+    }
+    <div class="facts">
+        <span class="row"><icon name="list-checks" /> @TextHelper.Count(Model.QuestionCount, "pregunta", "preguntas")</span>
+        <span class="row"><icon name="rotate-ccw" /> @(Model.MaxAttempts == 0 ? "Sin límite de intentos" : $"{TextHelper.Count(Math.Max(0, Model.MaxAttempts - Model.AttemptsUsed), "intento disponible", "intentos disponibles")}")</span>
+        @if (Model.ClosesAt.HasValue)
+        {
+            <span class="row"><icon name="calendar-clock" /> @(Model.IsClosed ? "Cerró" : "Cierra") @Clock.When(Model.ClosesAt.Value)</span>
+        }
+    </div>
+    @if (Model.BestTotal.HasValue)
+    {
+        <div class="result"><span class="grade big">@Model.BestCorrect<small>/@Model.BestTotal</small></span><p>Tu mejor resultado.</p></div>
+    }
+    <div class="row">
+        @if (Model.IsLive)
+        {
+            <a class="button yellow big" href="/quizzes/@Model.Id/en-vivo"><icon name="radio" /> Entrar al quiz en vivo</a>
+        }
+        else if (Model.CanStart)
+        {
+            <form method="post" action="/quizzes/@Model.Id/empezar">
+                <button class="button big"><icon name="play" /> @(Model.OpenAttemptId.HasValue ? "Continuar" : Model.AttemptsUsed > 0 ? "Intentar otra vez" : "Empezar")</button>
+            </form>
+        }
+        else if (Model.IsClosed)
+        {
+            <p class="notice yellow"><icon name="lock" /> Este quiz ya cerró.</p>
+        }
+        @if (Model.LastAttemptId.HasValue)
+        {
+            <a class="button outline big" href="/intentos/@Model.LastAttemptId">Ver mis respuestas</a>
+        }
+    </div>
+</section>

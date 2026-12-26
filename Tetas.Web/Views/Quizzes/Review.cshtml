@@ -1,0 +1,46 @@
+@model QuizAttemptModel
+@{
+    ViewData["Title"] = $"Resultado de {Model.Quiz.Title}";
+    ViewData["Width"] = "narrow";
+    var percent = Model.Total == 0 ? 0 : 100.0 * Model.Correct / Model.Total;
+    var praise = percent >= 90 ? "¡Excelente!" : percent >= 70 ? "¡Muy bien!" : percent >= 50 ? "Vas por buen camino" : "Toca repasar";
+}
+
+<a class="back" href="/quizzes/@Model.Quiz.Id"><icon name="arrow-left" /> @Model.Quiz.Title</a>
+<section class="sheet result">
+    <span class="grade big">@Model.Correct<small>/@Model.Total</small></span>
+    <div>
+        <h1>@(Model.Quiz.IsStaff ? Model.Person.Name : praise)</h1>
+        <p class="soft">@(Model.FinishedAt.HasValue ? UserClock.Capital(Clock.When(Model.FinishedAt.Value)) : "")@(Model.Live ? " · en vivo" : "")</p>
+    </div>
+</section>
+@for (var i = 0; i < Model.Questions.Count; i++)
+{
+    var question = Model.Questions[i];
+    <article class="sheet stack">
+        <h2>@(i + 1). @question.Text</h2>
+        <ul class="stack tight">
+            @foreach (var option in question.Options)
+            {
+                var correct = option.Id == question.CorrectId;
+                var chosen = option.Id == question.ChosenId;
+                <li class="choice fixed @(correct ? "right" : chosen ? "wrong" : "")">
+                    <icon name="@(correct ? "circle-check" : chosen ? "circle-x" : "circle")" />
+                    <span class="grow">@option.Text</span>
+                    @if (chosen)
+                    {
+                        <small>@(Model.Quiz.IsStaff ? "Respondió esta" : "Tu respuesta")</small>
+                    }
+                </li>
+            }
+        </ul>
+        @if (question.ChosenId == null)
+        {
+            <p class="soft small">Sin responder.</p>
+        }
+        @if (!string.IsNullOrEmpty(question.Explanation))
+        {
+            <p class="notice"><icon name="lightbulb" /> @question.Explanation</p>
+        }
+    </article>
+}

@@ -1,0 +1,111 @@
+@model QuizForm
+@{
+    var item = (GroupDetailModel)ViewData["Class"];
+    var quiz = (QuizModel)ViewData["Quiz"];
+    var locked = ViewData["Locked"] is true;
+    ViewData["Title"] = quiz == null ? "Crear quiz" : "Editar quiz";
+    ViewData["Width"] = "narrow";
+}
+@section Scripts {
+    <script src="~/js/quiz-editor.js" asp-append-version="true" defer></script>
+}
+
+<a class="back" href="@(quiz == null ? $"/clases/{item.Id}/quizzes" : $"/quizzes/{quiz.Id}")"><icon name="arrow-left" /> @(quiz == null ? $"Quizzes de {item.Name}" : quiz.Title)</a>
+<h1>@(quiz == null ? "Crea un quiz" : "Edita el quiz")</h1>
+<br />
+@if (locked)
+{
+    <div class="notice yellow"><icon name="lock" /><p>Ya hay estudiantes que lo hicieron, así que las preguntas no se pueden cambiar. Puedes cambiar el título, los intentos y la fecha de cierre.</p></div>
+    <br />
+}
+<form class="stack" method="post" action="@(quiz == null ? $"/clases/{item.Id}/quizzes/nuevo" : $"/quizzes/{quiz.Id}/editar")" data-remote data-quiz-editor>
+    <section class="sheet stack">
+        <div class="field">
+            <label asp-for="Name"></label>
+            <input class="input" asp-for="Name" placeholder="Repaso de fracciones" autofocus="@(quiz == null)" />
+            <span asp-validation-for="Name"></span>
+        </div>
+        <div class="field">
+            <label asp-for="Description"></label>
+            <textarea class="area" asp-for="Description" rows="2" placeholder="Opcional"></textarea>
+            <span asp-validation-for="Description"></span>
+        </div>
+    </section>
+
+    <fieldset class="stack" disabled="@locked">
+        <legend class="sr">Preguntas</legend>
+        <div class="stack" data-questions>
+            @for (var i = 0; i < Model.Questions.Count; i++)
+            {
+                var question = Model.Questions[i];
+                <section class="sheet question" data-question>
+                    <div class="row apart">
+                        <h2>Pregunta <span data-number>@(i + 1)</span></h2>
+                        <button class="round" type="button" data-remove-question title="Quitar pregunta"><icon name="trash-2" /><span class="sr">Quitar pregunta</span></button>
+                    </div>
+                    <div class="stack">
+                        <textarea class="area" data-field="Text" name="Questions[@i].Text" rows="2" maxlength="500" aria-label="Pregunta" placeholder="Escribe la pregunta">@question.Text</textarea>
+                        <fieldset>
+                            <legend class="soft small">Marca la respuesta correcta</legend>
+                            <div class="options">
+                                @for (var j = 0; j < Math.Max(4, question.Options.Count); j++)
+                                {
+                                    var option = j < question.Options.Count ? question.Options[j] : new OptionForm();
+                                    <div class="option">
+                                        <input type="radio" name="correcta-@i" data-correct checked="@option.IsCorrect" aria-label="Opción @(j + 1) es la correcta" />
+                                        <input class="input" data-option name="Questions[@i].Options[@j].Text" value="@option.Text" maxlength="200" aria-label="Opción @(j + 1)" placeholder="@(j < 2 ? $"Opción {j + 1}" : $"Opción {j + 1} (si hace falta)")" />
+                                        <input type="hidden" data-flag name="Questions[@i].Options[@j].IsCorrect" value="@(option.IsCorrect ? "true" : "false")" />
+                                    </div>
+                                }
+                            </div>
+                        </fieldset>
+                        <input class="input" data-field="Explanation" name="Questions[@i].Explanation" value="@question.Explanation" maxlength="500" aria-label="Explicación" placeholder="Explicación que verán al terminar (opcional)" />
+                    </div>
+                </section>
+            }
+        </div>
+        <button class="button outline wide" type="button" data-add-question><icon name="plus" /> Agregar pregunta</button>
+    </fieldset>
+
+    <section class="sheet stack">
+        <h2>Cómo se hace</h2>
+        <div class="pair">
+            <div class="field">
+                <label asp-for="MaxAttempts">Intentos en casa</label>
+                <select class="select" asp-for="MaxAttempts">
+                    <option value="1">1 intento</option>
+                    <option value="2">2 intentos</option>
+                    <option value="3">3 intentos</option>
+                    <option value="0">Sin límite, para practicar</option>
+                </select>
+            </div>
+            <div class="field">
+                <label asp-for="SecondsPerQuestion">Tiempo por pregunta en vivo</label>
+                <select class="select" asp-for="SecondsPerQuestion">
+                    <option value="10">10 segundos</option>
+                    <option value="20">20 segundos</option>
+                    <option value="30">30 segundos</option>
+                    <option value="60">1 minuto</option>
+                    <option value="120">2 minutos</option>
+                </select>
+            </div>
+        </div>
+        <div class="field">
+            <label asp-for="ClosesAt">Cierra el <span class="soft">(opcional)</span></label>
+            <input class="input" type="datetime-local" asp-for="ClosesAt" asp-format="{0:yyyy-MM-ddTHH:mm}" />
+        </div>
+        <label class="check"><input type="checkbox" asp-for="ShuffleQuestions" /> Mezclar el orden de las preguntas para cada estudiante</label>
+    </section>
+
+    <div class="row sticky-actions">
+        @if (quiz == null || !quiz.Published)
+        {
+            <button class="button big" name="Published" value="true">Publicar</button>
+            <button class="button outline big" name="Published" value="false">Guardar borrador</button>
+        }
+        else
+        {
+            <button class="button big" name="Published" value="true">Guardar cambios</button>
+        }
+    </div>
+</form>

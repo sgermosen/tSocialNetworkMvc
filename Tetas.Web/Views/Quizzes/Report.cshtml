@@ -1,0 +1,105 @@
+@model QuizReportModel
+@{
+    var quiz = Model.Quiz;
+    ViewData["Title"] = quiz.Title;
+}
+
+<a class="back" href="/clases/@quiz.GroupId/quizzes"><icon name="arrow-left" /> Quizzes de @quiz.GroupName</a>
+<div class="page-head">
+    <div>
+        <h1>@quiz.Title</h1>
+        <p>
+            @TextHelper.Count(quiz.QuestionCount, "pregunta", "preguntas") ·
+            @(quiz.Published ? "Publicado" : "Borrador: tus estudiantes todavía no lo ven")
+            @(quiz.ClosesAt.HasValue ? $" · {(quiz.IsClosed ? "Cerró" : "Cierra")} {Clock.When(quiz.ClosesAt.Value)}" : "")
+        </p>
+    </div>
+    @if (quiz.CanManage)
+    {
+        <div class="row">
+            @if (quiz.IsLive)
+            {
+                <a class="button yellow" href="/quizzes/@quiz.Id/en-vivo"><icon name="radio" /> Volver al vivo</a>
+            }
+            else
+            {
+                <form method="post" action="/quizzes/@quiz.Id/en-vivo"><button class="button yellow"><icon name="presentation" /> Jugar en vivo</button></form>
+            }
+            @if (!quiz.Published)
+            {
+                <form method="post" action="/quizzes/@quiz.Id/publicar"><input type="hidden" name="publicado" value="true" /><button class="button">Publicar</button></form>
+            }
+            <details class="menu">
+                <summary class="round"><icon name="ellipsis" /><span class="sr">Opciones del quiz</span></summary>
+                <div class="pop">
+                    <a class="item" href="/quizzes/@quiz.Id/editar"><icon name="pencil" /> Editar</a>
+                    @if (quiz.Published)
+                    {
+                        <form method="post" action="/quizzes/@quiz.Id/publicar"><input type="hidden" name="publicado" value="false" /><button class="item"><icon name="eye-off" /> Ocultar a la clase</button></form>
+                    }
+                    <form method="post" action="/quizzes/@quiz.Id/eliminar" data-confirm="¿Eliminar este quiz?" data-detail="Se pierden también los resultados de la clase." data-yes="Eliminar quiz"><button class="item red"><icon name="trash-2" /> Eliminar</button></form>
+                </div>
+            </details>
+        </div>
+    }
+</div>
+
+<div class="columns">
+    <section class="stack">
+        <h2>@(Model.Attempts.Count == 0 ? "Preguntas" : "Cómo respondió la clase")</h2>
+        @for (var i = 0; i < Model.Questions.Count; i++)
+        {
+            var question = Model.Questions[i];
+            var percent = question.AnswerCount == 0 ? 0 : (int)Math.Round(100.0 * question.CorrectCount / question.AnswerCount);
+            <article class="sheet stack tight">
+                <div class="row apart">
+                    <h3 class="grow">@(i + 1). @question.Text</h3>
+                    @if (question.AnswerCount > 0)
+                    {
+                        <span class="tag @(percent >= 70 ? "green" : percent >= 40 ? "yellow" : "red")">@percent % acertó</span>
+                    }
+                </div>
+                <ul class="bars">
+                    @foreach (var option in question.Options)
+                    {
+                        var correct = option.Id == question.CorrectId;
+                        <li>
+                            <span class="row apart"><span class="@(correct ? "strong" : "")">@if (correct) { <icon name="check" /> }@option.Text</span>@if (question.AnswerCount > 0) { <span class="soft">@option.Count</span> }</span>
+                            @if (question.AnswerCount > 0)
+                            {
+                                <progress class="meter @(correct ? "ok" : "dim")" value="@option.Count" max="@Math.Max(1, question.AnswerCount)">@option.Count</progress>
+                            }
+                        </li>
+                    }
+                </ul>
+                @if (!string.IsNullOrEmpty(question.Explanation))
+                {
+                    <p class="soft small">@question.Explanation</p>
+                }
+            </article>
+        }
+    </section>
+    <section class="aside stack">
+        <div class="section-title"><h2>Resultados <span class="soft">@quiz.ParticipantCount de @quiz.StudentCount</span></h2></div>
+        @if (Model.Attempts.Count == 0)
+        {
+            <div class="empty"><icon name="trophy" /><p>Aquí verás la nota de cada estudiante cuando lo hagan.</p></div>
+        }
+        else
+        {
+            <ul class="list">
+                @foreach (var attempt in Model.Attempts)
+                {
+                    <li><a class="line" href="/intentos/@attempt.Id"><avatar person="attempt.Person" size="sm" /><span class="grow">@attempt.Person.Name@(attempt.Live ? " · en vivo" : "")</span><b>@attempt.Correct/@attempt.Total</b></a></li>
+                }
+            </ul>
+        }
+        @if (Model.Missing.Count > 0 && Model.Attempts.Count > 0)
+        {
+            <div class="sheet stack tight">
+                <h3>Faltan @Model.Missing.Count</h3>
+                <p class="soft">@string.Join(", ", Model.Missing.Select(p => p.Name))</p>
+            </div>
+        }
+    </section>
+</div>
