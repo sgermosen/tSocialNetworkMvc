@@ -1,0 +1,45 @@
+@model AssignmentForm
+@{
+    var item = (GroupDetailModel)ViewData["Class"];
+    var current = (AssignmentDetailModel)ViewData["Assignment"];
+    ViewData["Title"] = current == null ? "Poner tarea" : "Editar tarea";
+    ViewData["Width"] = "narrow";
+    ViewData["PickerHint"] = "Guías, imágenes, audio o documentos";
+}
+
+<a class="back" href="@(current == null ? $"/clases/{item.Id}/tareas" : $"/tareas/{current.Id}")"><icon name="arrow-left" /> @(current == null ? $"Tareas de {item.Name}" : current.Title)</a>
+<div class="sheet">
+    <h1>@(current == null ? "Pon una tarea" : "Edita la tarea")</h1>
+    <br />
+    <form class="stack" method="post" action="@(current == null ? $"/clases/{item.Id}/tareas/nueva" : $"/tareas/{current.Id}/editar")" enctype="multipart/form-data" data-remote>
+        <div asp-validation-summary="ModelOnly"></div>
+        <div class="field">
+            <label asp-for="Name"></label>
+            <input class="input" asp-for="Name" placeholder="Problemas de fracciones, página 42" autofocus="@(current == null)" />
+            <span asp-validation-for="Name"></span>
+        </div>
+        <div class="field">
+            <label asp-for="Instructions"></label>
+            <textarea class="area" asp-for="Instructions" rows="5" data-autosize placeholder="Qué hay que hacer y cómo lo vas a evaluar"></textarea>
+            <span asp-validation-for="Instructions"></span>
+        </div>
+        <partial name="_FilePicker" model="current?.Attachments" />
+        <div class="pair">
+            <div class="field">
+                <label asp-for="DueAt"></label>
+                <input class="input" type="datetime-local" asp-for="DueAt" asp-format="{0:yyyy-MM-ddTHH:mm}" aria-describedby="due-hint" />
+                <span class="hint" id="due-hint">Déjala vacía si no tiene fecha.</span>
+                <span asp-validation-for="DueAt"></span>
+            </div>
+            <div class="field">
+                <label asp-for="MaxScore">Vale (puntos)</label>
+                <input class="input" type="number" min="1" max="1000" step="any" inputmode="decimal" asp-for="MaxScore" />
+                <span asp-validation-for="MaxScore"></span>
+            </div>
+        </div>
+        <label class="check"><input type="checkbox" asp-for="AllowLate" /> <span>Aceptar entregas después de la fecha<small class="soft"><br />Quedan marcadas como «entregada tarde».</small></span></label>
+        <div class="row">
+            <button class="button big">@(current == null ? "Publicar tarea" : "Guardar cambios")</button>
+        </div>
+    </form>
+</div>

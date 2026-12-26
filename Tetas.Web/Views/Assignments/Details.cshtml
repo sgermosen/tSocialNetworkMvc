@@ -1,0 +1,162 @@
+@model AssignmentDetailModel
+@{
+    ViewData["Title"] = Model.Title;
+    ViewData["Width"] = Model.IsStaff ? null : "narrow";
+    var mine = Model.MySubmission;
+    var toGrade = Model.Submissions.Where(s => s.SubmittedAt != null && s.Score == null).ToList();
+    var next = toGrade.FirstOrDefault();
+}
+
+<a class="back" href="/clases/@Model.GroupId/tareas"><icon name="arrow-left" /> Tareas de @Model.GroupName</a>
+
+<div class="@(Model.IsStaff ? "columns even" : "stack")">
+    <section class="sheet" data-color="@Model.GroupColor">
+        <div class="row apart title-row">
+            <h1>@Model.Title</h1>
+            @if (Model.CanManage)
+            {
+                <details class="menu">
+                    <summary class="round"><icon name="ellipsis" /><span class="sr">Opciones de la tarea</span></summary>
+                    <div class="pop">
+                        <a class="item" href="/tareas/@Model.Id/editar"><icon name="pencil" /> Editar</a>
+                        <form method="post" action="/tareas/@Model.Id/eliminar" data-confirm="¿Eliminar esta tarea?" data-detail="Se pierden también las entregas y las notas de toda la clase." data-yes="Eliminar tarea">
+                            <button class="item red"><icon name="trash-2" /> Eliminar</button>
+                        </form>
+                    </div>
+                </details>
+            }
+        </div>
+        <div class="facts">
+            <span class="row"><icon name="calendar-clock" /> @(Model.DueAt.HasValue ? $"{(Model.DueAt < DateTime.UtcNow ? "Venció" : "Entrega")} {Clock.When(Model.DueAt.Value)}" : "Sin fecha de entrega")</span>
+            <span class="row"><icon name="award" /> Vale @TextHelper.Score(Model.MaxScore) puntos</span>
+        </div>
+        @if (!string.IsNullOrEmpty(Model.Instructions))
+        {
+            <div class="pretty">@TextHelper.Rich(Model.Instructions)</div>
+        }
+        <partial name="_Attachments" model="Model.Attachments" />
+        <p class="soft small signature">@Model.Owner.Name, @Clock.Ago(Model.CreatedAt)</p>
+    </section>
+
+    @if (Model.IsStaff)
+    {
+        <section>
+            <div class="section-title">
+                <h2>Entregas <span class="soft">@Model.SubmittedCount de @Model.StudentCount</span></h2>
+                @if (next != null && Model.CanManage)
+                {
+                    <a class="button" href="/tareas/@Model.Id/entregas/@next.Student.Id">Calificar @toGrade.Count</a>
+                }
+            </div>
+            @if (Model.Submissions.Count == 0)
+            {
+                <div class="empty"><icon name="users-round" /><p>Todavía no hay estudiantes en la clase.</p></div>
+            }
+            else
+            {
+                <progress class="meter" value="@Model.SubmittedCount" max="@Math.Max(1, Model.StudentCount)">@Model.SubmittedCount de @Model.StudentCount</progress>
+                <br />
+                <ul class="list">
+                    @foreach (var submission in Model.Submissions.OrderBy(s => s.Score.HasValue).ThenByDescending(s => s.SubmittedAt.HasValue))
+                    {
+                        <li>
+                            <a class="line" href="/tareas/@Model.Id/entregas/@submission.Student.Id">
+                                <avatar person="submission.Student" />
+                                <span class="grow">
+                                    <span class="strong">@submission.Student.Name</span>
+                                    <span class="meta">@(submission.SubmittedAt.HasValue ? $"Entregó {Clock.When(submission.SubmittedAt.Value)}" : "Sin entregar")</span>
+                                </span>
+                                @if (submission.Score.HasValue)
+                                {
+                                    <span class="grade">@TextHelper.Score(submission.Score)<small>/@TextHelper.Score(Model.MaxScore)</small></span>
+                                }
+                                else if (submission.Status == WorkStatus.SubmittedLate)
+                                {
+                                    <span class="tag yellow">Tarde · calificar</span>
+                                }
+                                else if (submission.Status == WorkStatus.Submitted)
+                                {
+                                    <span class="tag yellow">Calificar</span>
+                                }
+                                else if (submission.Status != WorkStatus.Pending)
+                                {
+                                    <span class="tag red">@TextHelper.Status(submission.Status)</span>
+                                }
+                            </a>
+                        </li>
+                    }
+                </ul>
+            }
+        </section>
+    }
+    else
+    {
+        @if (mine?.Score != null)
+        {
+            <section class="sheet result">
+                <span class="grade big">@TextHelper.Score(mine.Score)<small>/@TextHelper.Score(Model.MaxScore)</small></span>
+                <div>
+                    <h2>Tu nota</h2>
+                    <p class="soft small">@mine.GradedBy?.Name@(mine.GradedAt.HasValue ? $", {Clock.Ago(mine.GradedAt.Value)}" : "")</p>
+                    @if (!string.IsNullOrEmpty(mine.Feedback))
+                    {
+                        <div class="pretty pen">@TextHelper.Rich(mine.Feedback)</div>
+                    }
+                </div>
+            </section>
+        }
+        else if (!string.IsNullOrEmpty(mine?.Feedback))
+        {
+            <section class="notice @(mine.Status == WorkStatus.Returned ? "red" : "")">
+                <icon name="@(mine.Status == WorkStatus.Returned ? "undo-2" : "message-square")" />
+                <div>
+                    <p class="strong">@(mine.Status == WorkStatus.Returned ? "Tu docente te la devolvió para que la corrijas" : "Comentario de tu docente")</p>
+                    <div class="pretty">@TextHelper.Rich(mine.Feedback)</div>
+                </div>
+            </section>
+        }
+
+        @if (mine?.SubmittedAt != null)
+        {
+            <section class="sheet">
+                <div class="row apart">
+                    <h2>Tu entrega</h2>
+                    <span class="tag green"><icon name="circle-check" /> @TextHelper.Status(mine.Status == WorkStatus.Graded ? WorkStatus.Submitted : mine.Status)</span>
+                </div>
+                <p class="soft small">@UserClock.Capital(Clock.When(mine.SubmittedAt.Value))</p>
+                <br />
+                @if (!string.IsNullOrEmpty(mine.Body))
+                {
+                    <div class="pretty">@TextHelper.Rich(mine.Body)</div>
+                }
+                <partial name="_Attachments" model="mine.Attachments" />
+            </section>
+        }
+
+        @if (Model.CanSubmit)
+        {
+            ViewData["KeepName"] = "KeepFiles";
+            ViewData["PickerHint"] = "Una foto del cuaderno también vale";
+            <details class="sheet submit" open="@(mine?.SubmittedAt == null)">
+                <summary class="@(mine?.SubmittedAt == null ? "sr" : "button outline")">Cambiar mi entrega</summary>
+                <form class="stack" method="post" action="/tareas/@Model.Id/entregar" enctype="multipart/form-data" data-remote>
+                    <h2>@(mine?.SubmittedAt == null ? "Entrega tu tarea" : "Cambia tu entrega")</h2>
+                    @if (Model.Status == WorkStatus.Missing)
+                    {
+                        <p class="notice yellow"><icon name="clock" /> La fecha ya pasó. Puedes entregarla, pero quedará marcada como tarde.</p>
+                    }
+                    <div class="field">
+                        <label for="respuesta">Tu respuesta</label>
+                        <textarea class="area" id="respuesta" name="Body" rows="5" maxlength="8000" data-autosize data-draft="tarea-@Model.Id">@mine?.Body</textarea>
+                    </div>
+                    <partial name="_FilePicker" model="mine?.Attachments" />
+                    <div class="row"><button class="button big"><icon name="send" /> Entregar</button></div>
+                </form>
+            </details>
+        }
+        else if (mine?.SubmittedAt == null && mine?.Score == null)
+        {
+            <div class="notice red"><icon name="lock" /><p>Esta tarea ya no recibe entregas. Si tuviste un problema, escríbele a tu docente.</p></div>
+        }
+    }
+</div>

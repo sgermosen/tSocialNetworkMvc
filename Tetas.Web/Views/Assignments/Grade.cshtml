@@ -1,0 +1,79 @@
+@model AssignmentDetailModel
+@{
+    var work = (SubmissionModel)ViewData["Submission"];
+    var position = Model.Submissions.FindIndex(s => s.Student.Id == work.Student.Id);
+    var previous = position > 0 ? Model.Submissions[position - 1] : null;
+    var next = position < Model.Submissions.Count - 1 ? Model.Submissions[position + 1] : null;
+    var waiting = Model.Submissions.Count(s => s.SubmittedAt != null && s.Score == null && s.Student.Id != work.Student.Id);
+    ViewData["Title"] = $"{work.Student.Name} · {Model.Title}";
+}
+
+<div class="row apart">
+    <a class="back" href="/tareas/@Model.Id"><icon name="arrow-left" /> @Model.Title</a>
+    <div class="row">
+        <span class="soft small">@(position + 1) de @Model.Submissions.Count</span>
+        @if (previous != null)
+        {
+            <a class="round" href="/tareas/@Model.Id/entregas/@previous.Student.Id" title="@previous.Student.Name"><icon name="chevron-left" /><span class="sr">Anterior: @previous.Student.Name</span></a>
+        }
+        @if (next != null)
+        {
+            <a class="round" href="/tareas/@Model.Id/entregas/@next.Student.Id" title="@next.Student.Name"><icon name="chevron-right" /><span class="sr">Siguiente: @next.Student.Name</span></a>
+        }
+    </div>
+</div>
+
+<div class="columns">
+    <section class="sheet work">
+        <div class="byline">
+            <avatar person="work.Student" />
+            <div class="grow">
+                <h1 class="person-name">@work.Student.Name</h1>
+                <p class="when">@(work.SubmittedAt.HasValue ? $"Entregó {Clock.When(work.SubmittedAt.Value)}" : "Todavía no ha entregado")</p>
+            </div>
+            @if (work.Status == WorkStatus.SubmittedLate)
+            {
+                <span class="tag red">Tarde</span>
+            }
+        </div>
+        <br />
+        @if (!string.IsNullOrEmpty(work.Body))
+        {
+            <div class="pretty">@TextHelper.Rich(work.Body)</div>
+        }
+        <partial name="_Attachments" model="work.Attachments" />
+        @if (work.SubmittedAt == null)
+        {
+            <div class="empty"><icon name="inbox" /><p>No hay nada que revisar. Si la entregó en papel, puedes ponerle la nota igual.</p></div>
+        }
+    </section>
+
+    @if (Model.CanManage)
+    {
+        <form class="sheet stack aside" method="post" action="/tareas/@Model.Id/entregas/@work.Student.Id" data-remote>
+            <input type="hidden" name="__Invariant" value="Score" />
+            <div class="field">
+                <label for="Score">Nota <span class="soft">sobre @TextHelper.Score(Model.MaxScore)</span></label>
+                <input class="input score" type="number" id="Score" name="Score" min="0" max="@Model.MaxScore.ToString(System.Globalization.CultureInfo.InvariantCulture)" step="any" inputmode="decimal"
+                       value="@work.Score?.ToString(System.Globalization.CultureInfo.InvariantCulture)" autofocus="@(work.Score == null)"
+                       data-val="true" data-val-range="La nota va de 0 a @TextHelper.Score(Model.MaxScore)." data-val-range-min="0" data-val-range-max="@Model.MaxScore.ToString(System.Globalization.CultureInfo.InvariantCulture)" />
+                <span class="field-validation-valid" data-valmsg-for="Score"></span>
+            </div>
+            <div class="field">
+                <label for="Feedback">Comentario</label>
+                <textarea class="area" id="Feedback" name="Feedback" rows="4" maxlength="2000" data-autosize placeholder="Qué hizo bien y qué puede mejorar">@work.Feedback</textarea>
+            </div>
+            <div class="stack tight">
+                <button class="button wide" name="siguiente" value="@(waiting > 0 ? "true" : "false")">@(waiting > 0 ? $"Guardar y seguir ({waiting})" : "Guardar nota")</button>
+                @if (waiting > 0)
+                {
+                    <button class="button outline wide" name="siguiente" value="false">Guardar</button>
+                }
+                @if (work.SubmittedAt.HasValue)
+                {
+                    <button class="button plain wide" name="Return" value="true"><icon name="undo-2" /> Devolver para corregir</button>
+                }
+            </div>
+        </form>
+    }
+</div>
