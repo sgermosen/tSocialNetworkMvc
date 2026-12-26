@@ -66,6 +66,14 @@ namespace Tetas.Repositories.Implementations
                 .ToList();
         }
 
+        public async Task<int> CountToGradeAsync(long id)
+        {
+            return await _context.Submissions
+                .CountAsync(s => s.AssignmentId == id && s.SubmittedAt != null && s.Score == null
+                                 && s.Assignment.Group.GroupMembers.Any(m => m.UserId == s.StudentId && m.State && !m.Banned
+                                                                             && m.MemberType == MemberType.Publisher));
+        }
+
         private async Task<List<AssignmentModel>> SelectAsync(IQueryable<Assignment> query, string userId, bool isStaff)
         {
             var now = DateTime.UtcNow;

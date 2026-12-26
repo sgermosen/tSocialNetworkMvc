@@ -167,7 +167,7 @@ namespace Tetas.Web.Controllers
             }
 
             await LoadClassAsync(result.Value.GroupId);
-            await _notifications.MarkTargetReadAsync(UserId, $"/tareas/{id}/entregas/{studentId}");
+            await _notifications.MarkTargetReadAsync(UserId, $"/tareas/{id}");
             ViewData["Submission"] = submission;
             return View(result.Value);
         }

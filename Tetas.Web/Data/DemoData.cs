@@ -227,10 +227,8 @@ namespace Tetas.Web.Data
 
             await _context.SaveChangesAsync();
 
-            AddNotice(marta, students[0], NotificationKind.Assignment, $"{students[0].DisplayName} entregó «{problems.Name}»",
-                $"/tareas/{problems.Id}/entregas/{students[0].Id}", group, _now.AddHours(-5));
-            AddNotice(marta, students[5], NotificationKind.Assignment, $"{students[5].DisplayName} entregó «{problems.Name}»",
-                $"/tareas/{problems.Id}/entregas/{students[5].Id}", group, _now.AddHours(-4));
+            AddNotice(marta, students[5], NotificationKind.Assignment, $"{students[5].DisplayName} y 1 más entregaron «{problems.Name}»",
+                $"/tareas/{problems.Id}", group, _now.AddHours(-4));
 
             foreach (var student in students)
             {

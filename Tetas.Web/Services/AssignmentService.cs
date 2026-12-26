@@ -220,12 +220,15 @@ namespace Tetas.Web.Services
 
             await _assignments.SubmitAsync(assignment, student.Id, form.Body, saved.Value);
 
+            var others = await _assignments.CountToGradeAsync(id) - 1;
+            var who = others > 0 ? $"{student.DisplayName} y {others} más entregaron" : $"{student.DisplayName} entregó";
+
             await _notifications.NotifyAsync(new[] { assignment.OwnerId }, new Notification
             {
                 Kind = NotificationKind.Assignment,
                 ActorId = student.Id,
-                Message = $"{student.DisplayName} entregó «{assignment.Name}»",
-                Url = $"/tareas/{assignment.Id}/entregas/{student.Id}",
+                Message = $"{who} «{assignment.Name}»",
+                Url = $"/tareas/{assignment.Id}",
                 GroupId = assignment.GroupId,
                 TargetId = assignment.Id
             });

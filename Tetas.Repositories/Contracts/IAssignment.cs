@@ -16,6 +16,8 @@ namespace Tetas.Repositories.Contracts
 
         Task<List<AssignmentModel>> GetToGradeAsync(string staffId);
 
+        Task<int> CountToGradeAsync(long id);
+
         Task<AssignmentDetailModel> GetDetailAsync(Assignment assignment, GroupAccess access);
 
         Task<Submission> GetSubmissionAsync(long assignmentId, string studentId);

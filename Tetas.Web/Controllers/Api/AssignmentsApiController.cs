@@ -79,7 +79,7 @@ namespace Tetas.Web.Controllers.Api
                 return Reject(result);
             }
 
-            await _notifications.MarkTargetReadAsync(UserId, $"/tareas/{id}/entregas/{studentId}");
+            await _notifications.MarkTargetReadAsync(UserId, $"/tareas/{id}");
             return await DetailAsync(id);
         }
 
