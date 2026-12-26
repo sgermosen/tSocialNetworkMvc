@@ -1,0 +1,44 @@
+@{
+    ViewData["Title"] = "Términos";
+    ViewData["Width"] = "narrow";
+    var brand = BrandOptions.Value;
+}
+
+<article class="prose">
+    <h1>Términos de uso</h1>
+    <p class="soft">Vigentes desde el 26 de diciembre de 2026.</p>
+    <p>Al crear una cuenta en @brand.Name aceptas estas reglas. Son pocas y están escritas para entenderse.</p>
+
+    <h2>Tu cuenta</h2>
+    <ul>
+        <li>Usa tu nombre real: tus docentes y estudiantes necesitan saber quién eres.</li>
+        <li>No compartas tu contraseña. Lo que se haga con tu cuenta es tu responsabilidad.</li>
+        <li>Si tienes menos de 13 años (o la edad que fije la ley de tu país), necesitas permiso de tu madre, padre o tutor, o de tu centro educativo.</li>
+    </ul>
+
+    <h2>Lo que no se permite</h2>
+    <p>No hay tolerancia para contenido ofensivo ni para personas abusivas. No puedes:</p>
+    <ul>
+        <li>acosar, insultar, amenazar o discriminar a nadie;</li>
+        <li>publicar contenido sexual, violento o ilegal, y menos aún si involucra a menores;</li>
+        <li>hacerte pasar por otra persona;</li>
+        <li>compartir datos privados o fotos de alguien sin su permiso;</li>
+        <li>enviar publicidad, engaños o archivos dañinos.</li>
+    </ul>
+    <p>Cualquiera puede denunciar una publicación, comentario, mensaje o perfil, y bloquear a otra persona. Revisamos las denuncias en un máximo de 24 horas: quitamos el contenido que rompa estas reglas y suspendemos a quien lo haya publicado.</p>
+
+    <h2>Tu contenido</h2>
+    <p>Lo que subes es tuyo. Nos das permiso solo para guardarlo y mostrarlo a las personas de tus clases, mientras lo tengas aquí.</p>
+
+    <h2>Docentes</h2>
+    <p>Quien crea una clase decide quién entra, modera lo que se publica en ella y es responsable de contar con los permisos que exija su centro educativo para trabajar con menores.</p>
+
+    <h2>El servicio</h2>
+    <p>Hacemos lo posible para que funcione siempre, pero no podemos garantizar que nunca falle. Guarda copia de lo que no puedas perder; por ejemplo, descarga tus notas al final de cada período.</p>
+
+    @if (!string.IsNullOrEmpty(brand.ContactEmail))
+    {
+        <h2>Contacto</h2>
+        <p>Escríbenos a <a href="mailto:@brand.ContactEmail">@brand.ContactEmail</a>.</p>
+    }
+</article>

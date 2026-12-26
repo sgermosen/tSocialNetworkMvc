@@ -1,0 +1,25 @@
+@model DeleteAccountForm
+@{
+    ViewData["Title"] = "Eliminar cuenta";
+}
+
+<a class="back" href="/cuenta"><icon name="arrow-left" /> Tu cuenta</a>
+<div class="sheet stack">
+    <h1>Elimina tu cuenta</h1>
+    <p>Borramos para siempre tu nombre, correo, foto, mensajes, comentarios, entregas, notas y resultados de quizzes. No se puede deshacer.</p>
+    <ul class="ticks">
+        <li>Si creaste clases, quedan archivadas para que tus estudiantes conserven su trabajo. Tu nombre aparecerá como «Cuenta eliminada».</li>
+        <li>Si quieres guardar las notas de una clase, descárgalas antes desde la sección Notas.</li>
+    </ul>
+    <form class="stack" method="post" action="/cuenta/eliminar">
+        <div class="field">
+            <label asp-for="Password">Escribe tu contraseña para confirmar</label>
+            <input class="input" asp-for="Password" autocomplete="current-password" />
+            <span asp-validation-for="Password"></span>
+        </div>
+        <div class="row">
+            <button class="button danger">Eliminar mi cuenta para siempre</button>
+            <a class="button plain" href="/cuenta">Conservarla</a>
+        </div>
+    </form>
+</div>

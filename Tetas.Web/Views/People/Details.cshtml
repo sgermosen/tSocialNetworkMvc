@@ -1,0 +1,58 @@
+@model ProfileModel
+@{
+    ViewData["Title"] = Model.Person.Name;
+    ViewData["Width"] = "narrow";
+}
+
+<section class="sheet profile">
+    <avatar person="Model.Person" size="xl" />
+    <h1>@Model.Person.Name</h1>
+    <p class="soft">@(Model.Kind == AccountKind.Teacher ? "Docente" : "Estudiante")@(string.IsNullOrEmpty(Model.NickName) ? "" : $" · le dicen {Model.NickName}")</p>
+    @if (!string.IsNullOrEmpty(Model.Bio))
+    {
+        <div class="pretty">@TextHelper.Rich(Model.Bio)</div>
+    }
+    @if (Model.OfficeHours != null)
+    {
+        <p class="tag"><icon name="clock" /> Atiende @Model.OfficeHours</p>
+    }
+    <div class="row">
+        @if (Model.IsMe)
+        {
+            <a class="button outline" href="/cuenta"><icon name="pencil" /> Editar mis datos</a>
+        }
+        @if (Model.CanMessage)
+        {
+            <form method="post" action="/mensajes/con/@Model.Person.Id"><button class="button"><icon name="message-circle" /> Enviar mensaje</button></form>
+        }
+        @if (Model.IsBlocked)
+        {
+            <form method="post" action="/personas/@Model.Person.Id/desbloquear"><button class="button outline">Desbloquear</button></form>
+        }
+        else if (!Model.IsMe)
+        {
+            <details class="menu">
+                <summary class="round"><icon name="ellipsis" /><span class="sr">Más opciones</span></summary>
+                <div class="pop">
+                    <a class="item red" href="/denunciar?tipo=user&id=@Model.Person.Id" data-dialog><icon name="flag" /> Denunciar</a>
+                    <form method="post" action="/personas/@Model.Person.Id/bloquear" data-confirm="¿Bloquear a @Model.Person.Name?" data-detail="No podrá escribirte ni verá tus publicaciones en la comunidad." data-yes="Bloquear">
+                        <button class="item red"><icon name="ban" /> Bloquear</button>
+                    </form>
+                </div>
+            </details>
+        }
+    </div>
+</section>
+
+@if (Model.SharedClasses.Count > 0)
+{
+    <br />
+    <h2>@(Model.IsMe ? "Tus clases" : "Clases en común")</h2>
+    <br />
+    <div class="shelf">
+        @foreach (var group in Model.SharedClasses)
+        {
+            <partial name="_Cover" model="group" />
+        }
+    </div>
+}

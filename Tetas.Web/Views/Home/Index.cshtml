@@ -1,80 +1,104 @@
-@using Tetas.Domain.Entities
-@using Tetas.Common.ViewModels
 @{
-    ViewData["Title"] = User.Identity.IsAuthenticated ? "Home" : "Welcome";
-    var postList = new List<Post>();
+    ViewData["Title"] = null;
 }
 
-@if (!User.Identity.IsAuthenticated)
-{
-    @if (!string.IsNullOrEmpty(ViewBag.Message as string))
-    {
-        <div class="alert alert-success">@ViewBag.Message</div>
-    }
-
-    <section class="hero">
-        <span class="eyebrow">Open source · For education</span>
-        <h1>The social network built for teachers and students.</h1>
-        <p>
-            Tetas is an open source social platform for building all kinds of academic
-            communities — a campus-wide network for your university, a collaboration
-            space for your organization, or a place to keep learning and professional
-            circles connected without mixing them with your personal life.
-        </p>
-        <div class="hero-cta">
-            <a class="btn btn-primary" asp-controller="Account" asp-action="Register">
-                <i class="fas fa-user-plus"></i> Create your account
-            </a>
-            <a class="btn btn-secondary" asp-controller="Account" asp-action="Login">
-                Log in
-            </a>
+<section class="hero">
+    <div class="wrap">
+        <div class="pitch">
+            <h1><span>Tu clase, organizada.</span> <span>Tu número, <u>privado</u>.</span></h1>
+            <p>Avisos, tareas, notas y quizzes de cada clase en un solo lugar. Sin grupos de WhatsApp y sin mensajes a medianoche.</p>
+            <div class="row">
+                <a class="button yellow big" href="/registro?soy=docente">Crear mi primera clase</a>
+            </div>
+            <form class="codebox" method="get" action="/unirse">
+                <label for="codigo">¿Tu docente te dio un código?</label>
+                <div class="row">
+                    <input class="input code" id="codigo" name="codigo" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="K7M2QX" required />
+                    <button class="button outline">Entrar a la clase</button>
+                </div>
+            </form>
         </div>
-    </section>
-
-    <div class="feature-grid">
-        <div class="feature">
-            <i class="fas fa-pen-nib"></i>
-            <h3>Share posts</h3>
-            <p>Publish, edit and discuss ideas with your academic community.</p>
-        </div>
-        <div class="feature">
-            <i class="fas fa-users"></i>
-            <h3>Build groups</h3>
-            <p>Create public or private groups for classes, clubs and projects.</p>
-        </div>
-        <div class="feature">
-            <i class="fas fa-comments"></i>
-            <h3>Stay connected</h3>
-            <p>Comment, moderate and keep the conversation going with peers.</p>
+        <div class="desk" aria-hidden="true">
+            <div class="cover one" data-color="turquesa" data-pattern="3"><span class="label"><strong>Ciencias Naturales</strong><span>3.º C</span></span></div>
+            <div class="cover two" data-color="rojo" data-pattern="1"><span class="label"><strong>Lengua Española</strong><span>5.º A</span></span></div>
+            <div class="cover three" data-color="azul" data-pattern="2"><span class="label"><strong>Matemática</strong><span>4.º B · 28 estudiantes</span></span><span class="foot"><span class="note">3 por calificar</span></span></div>
+            <div class="slip">
+                <b>Problemas de fracciones</b>
+                <span>Entregada ayer, 7:42 p. m.</span>
+                <span class="grade">18<small>/20</small></span>
+            </div>
         </div>
     </div>
-}
-else
-{
-    <div class="page-head">
-        <h1>Latest posts</h1>
-        <p>The most recent activity from your network.</p>
-    </div>
+</section>
 
-    <div id="newsContent">
-        <partial name="_NewsPartial" model="postList" />
+<section class="band">
+    <div class="wrap split">
+        <div>
+            <h2>Sabes quién leyó el aviso</h2>
+            <p>Publicas una vez y ves cuántos ya lo vieron y quiénes faltan. Se acabó el «profe, yo no sabía».</p>
+        </div>
+        <div class="sample">
+            <p><span class="tag yellow"><icon name="megaphone" /> Aviso</span></p>
+            <h3><span class="marker">El jueves salimos a las 11:30</span></h3>
+            <p>Hay reunión de docentes. Avisen en casa para que los busquen a esa hora.</p>
+            <p class="act"><icon name="eye" /> Lo vieron 24 de 28</p>
+        </div>
     </div>
+</section>
 
-    @section Scripts {
-        <partial name="_ValidationScriptsPartial" />
-        <script>
-            $(document).ready(function () {
-                $.ajax({
-                    type: "GET",
-                    url: '@Url.Action("PostFilter", "Home")',
-                    success: function (data) {
-                        $('#newsContent').html(data);
-                    },
-                    error: function () {
-                        console.log("problems retrieving post data");
-                    }
-                });
-            });
-        </script>
-    }
-}
+<section class="band tinted">
+    <div class="wrap split flip">
+        <div class="sample">
+            <div class="line"><span class="avatar sm" data-tone="4">LM</span><span class="grow"><b>Luis Medina</b><br /><small class="soft">Entregó ayer, 7:42 p. m.</small></span><span class="grade">18<small>/20</small></span></div>
+            <div class="line"><span class="avatar sm" data-tone="6">CP</span><span class="grow"><b>Carla Pérez</b><br /><small class="soft">Entregó hoy, 6:10 a. m.</small></span><span class="tag yellow">Por calificar</span></div>
+            <div class="line"><span class="avatar sm" data-tone="1">JR</span><span class="grow"><b>José Rosario</b><br /><small class="soft">Vence hoy, 11:59 p. m.</small></span><span class="tag">Pendiente</span></div>
+        </div>
+        <div>
+            <h2>Cada tarea con nombre, hora y nota</h2>
+            <p>El estudiante entrega una foto del cuaderno, un documento o un texto. Tú corriges una tras otra y el registro de notas se llena solo. Lo descargas en Excel cuando lo pidan.</p>
+        </div>
+    </div>
+</section>
+
+<section class="band">
+    <div class="wrap split">
+        <div>
+            <h2>Un quiz en vivo despierta a cualquiera</h2>
+            <p>Proyectas la pregunta, responden desde el teléfono y ves al momento qué tema hay que repasar. También puedes dejarlo de práctica para la casa.</p>
+        </div>
+        <div class="sample quiz-sample">
+            <h3>¿Cuánto es ¾ de 20?</h3>
+            <div class="answers small-answers">
+                <span class="answer a"><span class="shape"></span>12</span>
+                <span class="answer b"><span class="shape"></span>15</span>
+                <span class="answer c"><span class="shape"></span>16</span>
+                <span class="answer d"><span class="shape"></span>18</span>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="band tinted">
+    <div class="wrap split flip">
+        <div class="sample">
+            <div class="notice"><icon name="moon" /><p><b>Ana atiende de lunes a viernes, de 8:00 a 18:00.</b><br />Puedes escribirle ahora. Le avisamos mañana a las 8:00.</p></div>
+            <p class="msg mine">Profe, ¿la página 42 también va?</p>
+        </div>
+        <div>
+            <h2>Respondes en tu horario</h2>
+            <p>Tus estudiantes te escriben por aquí, no a tu teléfono. Fuera de tu horario de atención el mensaje llega callado y ellos lo saben antes de escribir.</p>
+        </div>
+    </div>
+</section>
+
+<section class="closing">
+    <div class="wrap">
+        <h2>Empiezas en lo que toma pasar la lista</h2>
+        <ol class="steps">
+            <li><b>Crea la clase</b> con su nombre, su sección y un color.</li>
+            <li><b>Comparte el código</b> en la pizarra, en un cartel con QR o por mensaje.</li>
+            <li><b>Publica</b> tu primer aviso o tu primera tarea.</li>
+        </ol>
+        <a class="button yellow big" href="/registro?soy=docente">Crear mi primera clase</a>
+    </div>
+</section>

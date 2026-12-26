@@ -1,0 +1,33 @@
+@model ReportForm
+@{
+    var what = Model.Target switch
+    {
+        ReportTarget.Post => "esta publicación",
+        ReportTarget.Comment => "este comentario",
+        ReportTarget.Message => "este mensaje",
+        _ => "a esta persona"
+    };
+    var reasons = new[] { "Acoso o insultos", "Contenido sexual o violento", "Se hace pasar por otra persona", "Publicidad o engaño" };
+}
+
+<form class="inner" method="post" action="/denunciar" data-remote>
+    <h2>Denunciar @what</h2>
+    <p class="soft">Lo revisa el equipo de @BrandOptions.Value.Name. La otra persona no sabrá quién la denunció.</p>
+    <input type="hidden" name="Target" value="@Model.Target" />
+    <input type="hidden" name="TargetId" value="@Model.TargetId" />
+    <div class="stack tight" data-reasons>
+        @foreach (var reason in reasons)
+        {
+            <label class="choice"><input type="radio" name="motivo" value="@reason" /> @reason</label>
+        }
+    </div>
+    <div class="field">
+        <label for="Reason">Cuéntanos qué pasó</label>
+        <textarea class="area" id="Reason" name="Reason" rows="3" maxlength="500" required></textarea>
+        @Html.ValidationMessage("Reason")
+    </div>
+    <div class="foot">
+        <button class="button plain" type="button" data-close>Cancelar</button>
+        <button class="button">Enviar denuncia</button>
+    </div>
+</form>

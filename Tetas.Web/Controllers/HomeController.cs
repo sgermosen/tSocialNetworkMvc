@@ -1,101 +1,86 @@
-﻿using Microsoft.EntityFrameworkCore;
-
 namespace Tetas.Web.Controllers
 {
     using Microsoft.AspNetCore.Authorization;
+    using Microsoft.AspNetCore.Diagnostics;
     using Microsoft.AspNetCore.Mvc;
-    using Models;
-    using Repositories.Contracts;
-    using System.Diagnostics;
+    using Microsoft.Extensions.Options;
     using System.Linq;
     using System.Threading.Tasks;
+    using Tetas.Domain.Helpers;
     using Tetas.Web.Helpers;
+    using Tetas.Web.Services;
 
-    public class HomeController : Controller
+    [AllowAnonymous]
+    public class HomeController : PsBaseController
     {
-        private readonly IPost _postRepository;
-        private readonly IGroup _groupRepository;
-        private readonly IUserHelper userHelper;
-        private readonly IModeration _moderation;
+        private readonly ClassService _classes;
+        private readonly BrandOptions _brand;
 
-        public HomeController(IPost postRepository,IGroup groupRepository,
-            IUserHelper userHelper, IModeration moderation)
+        public HomeController(IUserHelper userHelper, ClassService classes, IOptions<BrandOptions> brand) : base(userHelper)
         {
-            _postRepository = postRepository;
-            _groupRepository = groupRepository;
-            this.userHelper = userHelper;
-            _moderation = moderation;
+            _classes = classes;
+            _brand = brand.Value;
         }
 
-        public IActionResult Index(string message)
+        [HttpGet("/")]
+        public async Task<IActionResult> Index()
         {
-            ViewBag.Message = message;
+            if (User.Identity.IsAuthenticated)
+            {
+                var today = await _classes.GetTodayAsync(UserId);
+                today.IsTeacher = (await CurrentUser())?.Kind == AccountKind.Teacher;
+                return View("Today", today);
+            }
+
             return View();
         }
 
+        [HttpGet("/privacidad")]
         public IActionResult Privacy()
         {
             return View();
         }
 
+        [HttpGet("/terminos")]
+        public IActionResult Terms()
+        {
+            return View();
+        }
+
+        [HttpGet("/app.webmanifest")]
+        [ResponseCache(Duration = 3600)]
+        public IActionResult Manifest()
+        {
+            var icons = new[] { ("/img/icon-192.png", "192x192", "any"), ("/img/icon-512.png", "512x512", "any"), ("/img/icon-mask-512.png", "512x512", "maskable") };
+            var manifest = new
+            {
+                name = _brand.Name,
+                short_name = _brand.Name,
+                description = "Avisos, tareas, notas y quizzes de tu clase en un solo lugar.",
+                lang = "es",
+                start_url = "/",
+                scope = "/",
+                display = "standalone",
+                background_color = "#f1f5f2",
+                theme_color = "#143d2f",
+                icons = icons.Select(i => new { src = i.Item1, sizes = i.Item2, type = "image/png", purpose = i.Item3 })
+            };
+
+            return new JsonResult(manifest) { ContentType = "application/manifest+json" };
+        }
+
+        [Route("/error/{code:int}")]
+        [IgnoreAntiforgeryToken]
         [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
-        public IActionResult Error()
+        public IActionResult Error(int code)
         {
-            return View(new ErrorViewModel { RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier });
+            var original = HttpContext.Features.Get<IStatusCodeReExecuteFeature>();
+            if (original == null && code != 500)
+            {
+                Response.StatusCode = code == 403 ? 403 : 404;
+            }
+
+            return View(code);
         }
-
-        [Authorize]
-        public async Task<ActionResult> PostFilter()
-        {
-            var user = await userHelper.GetUserByEmailAsync(User.Identity.Name);
-            ViewBag.CurrentUserId = user?.Id;
-
-            var hidden = await _moderation.GetHiddenUserIdsAsync(user?.Id);
-
-            var model = await _postRepository.GetPostWithComments("")
-                .Where(p => !hidden.Contains(p.Owner.Id))
-                .OrderByDescending(p => p.Date)
-                .Take(10)
-                .ToListAsync();
-
-            //var modelRet = await model.ToListAsync();
-            //var result = RenderRazorViewToString("_NewsPartial", await model.ToListAsync());
-            //return Json(new { Table = result }, JsonRequestBehavior.AllowGet);
-            //ViewBag.Email = User.FindFirst(ClaimTypes.Email).Value;
-            return PartialView("_NewsPartial", model);
-        }
-
-        [Authorize]
-        public async Task<ActionResult> GroupsFilter()
-        {
-            var user = await userHelper.GetUserByEmailAsync(User.Identity.Name);
-
-            var model = await _groupRepository.GetPublicAndMyGroupsAsync(user.Id);
-
-            return PartialView("_GroupsPartial",  model);
-        }
-
-        //[HttpPost]
-        //public IActionResult Students(StudentFilter filters)
-        //{
-        //    List<> students = Student.GetStudents(filters);
-        //    return PartialView("_Students", students);
-        //}
-        // }
-        //protected string RenderRazorViewToString(string viewName, object model)
-        //    {
-        //        ViewData.Model = model;
-        //        using (var sw = new StringWriter())
-        //        {
-        //            var viewResult = ViewEngines.Engines.FindPartialView(ControllerContext,
-        //                viewName);
-        //            var viewContext = new ViewContext(ControllerContext, viewResult.View,
-        //                ViewData, TempData, sw);
-        //            viewResult.View.Render(viewContext, sw);
-        //            viewResult.ViewEngine.ReleaseView(ControllerContext, viewResult.View);
-        //            return sw.GetStringBuilder().ToString();
-        //        }
-        //    }
-
     }
 }

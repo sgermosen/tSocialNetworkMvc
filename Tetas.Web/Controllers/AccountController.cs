@@ -2,481 +2,379 @@ namespace Tetas.Web.Controllers
 {
     using Common.ViewModels;
     using Domain.Entities;
-    using Helpers;
-    using Microsoft.AspNetCore.Authentication;
     using Microsoft.AspNetCore.Authorization;
+    using Microsoft.AspNetCore.Http;
     using Microsoft.AspNetCore.Identity;
     using Microsoft.AspNetCore.Mvc;
-    using Microsoft.Extensions.Configuration;
-    using System;
-    using System.Collections.Generic;
-    using System.Linq;
+    using Microsoft.AspNetCore.RateLimiting;
     using System.Threading.Tasks;
+    using Tetas.Domain.Helpers;
+    using Tetas.Repositories.Contracts;
+    using Tetas.Web.Config;
+    using Tetas.Web.Helpers;
+    using Tetas.Web.Services;
 
-    [Authorize]
-    public class AccountController : Controller
+    public class AccountController : PsBaseController
     {
-        private readonly IUserHelper _userHelper;
-        private readonly IMailHelper _mailHelper;
-        //private readonly ICountryRepository countryRepository;
-        private readonly IConfiguration _configuration;
-        private readonly Repositories.Contracts.IModeration _moderation;
+        private readonly AccountService _accounts;
+        private readonly ClassService _classes;
+        private readonly IModeration _moderation;
+        private readonly IUserClock _clock;
 
-        //private readonly SignInManager<ApplicationUser> _signInManager;
-        //private readonly UserManager<ApplicationUser> userManager;
-
-        // private readonly ILogger<LoginModel> _logger;
-
-        //public AccountController(SignInManager<ApplicationUser> signInManager,
-        //UserManager<ApplicationUser> userManager)//, IUserHelper userHelper)
-        public AccountController(IUserHelper userHelper,
-            IMailHelper mailHelper,
-            IConfiguration configuration,
-            Repositories.Contracts.IModeration moderation)
+        public AccountController(IUserHelper userHelper, AccountService accounts, ClassService classes,
+            IModeration moderation, IUserClock clock) : base(userHelper)
         {
-            //_signInManager = signInManager;
-            //userManager = userManager;
-            // _logger = logger;
-            _userHelper = userHelper;
-            _mailHelper = mailHelper;
-            _configuration = configuration;
+            _accounts = accounts;
+            _classes = classes;
             _moderation = moderation;
+            _clock = clock;
         }
 
-
-
-        [TempData]
-        public string ErrorMessage { get; set; }
-
-        public string ReturnUrl { get; set; }
-        public IList<AuthenticationScheme> ExternalLogins { get; set; }
-
-
         [AllowAnonymous]
-        public IActionResult Login(string message)
+        [HttpGet("/entrar")]
+        public IActionResult Login(string returnUrl, string codigo)
         {
-            //if (!string.IsNullOrEmpty(ErrorMessage))
-            //{
-            //    ModelState.AddModelError(string.Empty, ErrorMessage);
-            //}
-
-            // returnUrl = returnUrl ?? Url.Content("~/");
-
-            // Clear the existing external cookie to ensure a clean login process
-            // await HttpContext.SignOutAsync(IdentityConstants.ExternalScheme);
-
-            ViewBag.Message = message;
-
             if (User.Identity.IsAuthenticated)
             {
-                return RedirectToAction("Index", "Home");
+                return RedirectToLocal(returnUrl);
             }
-            // ExternalLogins = (await _signInManager.GetExternalAuthenticationSchemesAsync()).ToList();
 
-            // ReturnUrl = returnUrl;
-
-            return View();
+            return View(new LoginModel { ReturnUrl = returnUrl, Code = codigo });
         }
 
-        [HttpPost]
         [AllowAnonymous]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Login(LoginModel login)
+        [HttpPost("/entrar")]
+        [EnableRateLimiting(RequestLimits.Access)]
+        public async Task<IActionResult> Login(LoginModel model)
         {
-            // var returnUrl = "Home/Index";// returnUrl ?? Url.Content("~/");
-
-            if (ModelState.IsValid)
+            if (!ModelState.IsValid)
             {
-                //var result = await _signInManager.PasswordSignInAsync(
-                //    login.Email,
-                //    login.Password,
-                //    login.RememberMe,
-                //    false);
-                ////, lockoutOnFailure: true
-                var result = await _userHelper.LoginAsync(login);
-
-                if (result.Succeeded)
-                {
-                    // return LocalRedirect(returnUrl);
-                    if (Request.Query.Keys.Contains("ReturnUrl"))
-                    {
-                        return Redirect(Request.Query["ReturnUrl"].First());
-                    }
-
-                    return RedirectToAction("Index", "Home");
-                }
-                //if (result.RequiresTwoFactor)
-                //{
-                //    return RedirectToPage("./LoginWith2fa", new { ReturnUrl = returnUrl, RememberMe = login.RememberMe });
-                //}
-                //if (result.IsLockedOut)
-                //{
-                //    // _logger.LogWarning("User account locked out.");
-                //    return RedirectToPage("./Lockout");
-                //}
-                //else
-                //{
-                //    ModelState.AddModelError(string.Empty, "Invalid login attempt.");
-                //    return View(login);
-                //}
-
+                return View(model);
             }
-            ModelState.AddModelError(string.Empty, "Failed to login.");
 
+            var result = await UserHelper.LoginAsync(model);
+            if (result.Succeeded)
+            {
+                var user = await UserHelper.GetUserByEmailAsync(model.Email);
+                RememberZone(user.TimeZoneId);
+                return await ContinueAsync(user, model.Code, model.ReturnUrl);
+            }
 
-            return View(login);
-        }
-
-        public async Task<IActionResult> Logout()
-        {
-            //  await _signInManager.SignOutAsync();
-            await _userHelper.LogoutAsync();
-            return RedirectToAction("Index", "Home");
+            ModelState.AddModelError(string.Empty, result.IsLockedOut
+                ? "Bloqueamos la entrada por demasiados intentos. Espera 15 minutos o cambia tu contraseña."
+                : "El correo o la contraseña no coinciden. Revísalos e inténtalo otra vez.");
+            return View(model);
         }
 
         [AllowAnonymous]
-        public IActionResult Register()
+        [HttpGet("/registro")]
+        public IActionResult Register(string codigo, string soy)
         {
-            return View();
+            if (User.Identity.IsAuthenticated)
+            {
+                return Redirect(string.IsNullOrEmpty(codigo) ? "/" : $"/unirse/{codigo}");
+            }
+
+            var model = new RegisterModel { Code = codigo };
+            if (soy == "docente")
+            {
+                model.Kind = AccountKind.Teacher;
+            }
+            else if (soy == "estudiante" || !string.IsNullOrEmpty(codigo))
+            {
+                model.Kind = AccountKind.Student;
+            }
+
+            return View(model);
         }
 
-        [HttpPost]
         [AllowAnonymous]
-        [ValidateAntiForgeryToken]
+        [HttpPost("/registro")]
+        [EnableRateLimiting(RequestLimits.Access)]
         public async Task<IActionResult> Register(RegisterModel model)
         {
-            if (ModelState.IsValid)
+            if (!ModelState.IsValid)
             {
-                // var user = await userManager.FindByEmailAsync(model.Email);
-                var user = await _userHelper.GetUserByEmailAsync(model.Email);
-
-                if (user == null)
-                {
-                    user = new ApplicationUser
-                    {
-                        Name = model.FirstName,
-                        Lastname = model.LastName,
-                        Email = model.Email,
-                        UserName = model.Email,
-                        NickName = model.NickName,
-                        PhoneNumber = model.Phone
-                    };
-
-                    //var result = await userManager.CreateAsync(user, model.Password);
-                    var result = await _userHelper.AddUserAsync(user, model.Password);
-                    if (result != IdentityResult.Success)
-                    {
-                        ModelState.AddModelError(string.Empty, "The user couldn't be created.");
-                        return View(model);
-                    }
-
-                    //var loginModel = new LoginModel
-                    //{
-                    //    Password = model.Password,
-                    //    RememberMe = false,
-                    //    Email = model.Email
-                    //};
-
-                    //var result2 = await _signInManager.PasswordSignInAsync(
-                    //    model.Email,
-                    //    model.Password,
-                    //    true,
-                    //    false);
-
-                    //var result2 = await _userHelper.LoginAsync(loginModel);
-                    //if (result2.Succeeded)
-                    //{
-                    //    return RedirectToAction("Index", "Home");
-                    //}
-                    var myToken = await _userHelper.GenerateEmailConfirmationTokenAsync(user);
-                    var tokenLink = Url.Action("ConfirmEmail", "Account", new
-                    {
-                        userid = user.Id,
-                        token = myToken
-                    }, protocol: HttpContext.Request.Scheme);
-
-                    try
-                    {
-                        _mailHelper.SendMail(model.Email,
-                     "Tetas Email confirmation", $"<h1>Tetas Email confirmation</h1>" +
-                                                 $"For the activation of this account " +
-                                                 $"please click on the followed link:</br></br><a href = \"{tokenLink}\">Confirm Email Link</a>");
-
-                    }
-                    catch { }
-
-                    //  ModelState.AddModelError(string.Empty, "The instructions to activate your account was send it to your Email");
-
-                    return RedirectToAction("Index", "Home", new { message = "The instructions to activate your account was send it to your Email" });
-                    //  return View(model);
-                }
-
-                ModelState.AddModelError(string.Empty, "The username is already registered.");
+                return View(model);
             }
 
-            return View(model);
+            var (result, user) = await _accounts.RegisterAsync(model);
+            if (!result.Succeeded)
+            {
+                AddErrors(result);
+                return View(model);
+            }
+
+            await UserHelper.SignInAsync(user, true);
+            await _accounts.SendConfirmationAsync(user);
+            RememberZone(user.TimeZoneId);
+            return await ContinueAsync(user, model.Code, null);
+        }
+
+        private async Task<IActionResult> ContinueAsync(ApplicationUser user, string code, string returnUrl)
+        {
+            if (string.IsNullOrWhiteSpace(code))
+            {
+                return RedirectToLocal(returnUrl);
+            }
+
+            var joined = await _classes.JoinAsync(code, user);
+            if (joined.Status != JoinStatus.Pending)
+            {
+                Toast(ClassService.Describe(joined));
+            }
+
+            return joined.Status == JoinStatus.Joined || joined.Status == JoinStatus.AlreadyMember
+                ? Redirect($"/clases/{joined.GroupId}")
+                : Redirect("/");
+        }
+
+        private void RememberZone(string zone)
+        {
+            if (!Request.Cookies.ContainsKey(UserClock.Cookie) && !string.IsNullOrEmpty(zone))
+            {
+                Response.Cookies.Append(UserClock.Cookie, zone, new CookieOptions
+                {
+                    MaxAge = System.TimeSpan.FromDays(365),
+                    SameSite = SameSiteMode.Lax,
+                    Secure = Request.IsHttps
+                });
+            }
+        }
+
+        [HttpPost("/salir")]
+        public async Task<IActionResult> Logout()
+        {
+            await UserHelper.LogoutAsync();
+            return Redirect("/");
         }
 
         [AllowAnonymous]
-        public async Task<IActionResult> ConfirmEmail(string userId, string token)
+        [HttpGet("/olvide-mi-clave")]
+        public IActionResult Forgot()
         {
-            if (string.IsNullOrEmpty(userId) || string.IsNullOrEmpty(token))
+            return View(new ForgotPasswordModel());
+        }
+
+        [AllowAnonymous]
+        [HttpPost("/olvide-mi-clave")]
+        [EnableRateLimiting(RequestLimits.Sensitive)]
+        public async Task<IActionResult> Forgot(ForgotPasswordModel model)
+        {
+            if (!ModelState.IsValid)
             {
-                return NotFound();
+                return View(model);
             }
 
-            var user = await _userHelper.GetUserByIdAsync(userId);
-            if (user == null)
+            if (!await _accounts.SendPasswordResetAsync(model.Email))
             {
-                return NotFound();
+                ModelState.AddModelError(string.Empty, "No pudimos enviar el correo ahora mismo. Inténtalo en unos minutos.");
+                return View(model);
             }
 
-            var result = await _userHelper.ConfirmEmailAsync(user, token);
+            return View("ForgotSent", model);
+        }
+
+        [AllowAnonymous]
+        [HttpGet("/restablecer")]
+        public IActionResult Reset(string email, string token)
+        {
+            return View(new ResetPasswordModel { Email = email, Token = token });
+        }
+
+        [AllowAnonymous]
+        [HttpPost("/restablecer")]
+        [EnableRateLimiting(RequestLimits.Sensitive)]
+        public async Task<IActionResult> Reset(ResetPasswordModel model)
+        {
+            if (!ModelState.IsValid)
+            {
+                return View(model);
+            }
+
+            var result = await _accounts.ResetPasswordAsync(model);
             if (!result.Succeeded)
             {
-                return NotFound();
+                AddErrors(result);
+                return View(model);
             }
 
-            return View();
+            Toast("Tu contraseña cambió. Entra con la nueva.");
+            return Redirect("/entrar");
         }
 
-        public async Task<IActionResult> Profile(string id = "") //this id is the email
+        [AllowAnonymous]
+        [HttpGet("/confirmar-correo")]
+        public async Task<IActionResult> ConfirmEmail(string id, string token)
         {
-            if (string.IsNullOrEmpty(id))
-            {
-                id = User.Identity.Name;
-            }
-            var user = await _userHelper.GetUserByEmailAsync(id);
-            if (user == null)
-            {
-                return NotFound();
-            }
+            var result = await _accounts.ConfirmEmailAsync(id, token);
+            Toast(result.Succeeded
+                ? "Tu correo quedó confirmado."
+                : "Ese enlace ya se usó o venció. Pide otro desde tu cuenta.");
+            return Redirect(User.Identity.IsAuthenticated ? "/cuenta" : "/entrar");
+        }
 
-            var profile = new ProfileModel
+        [HttpPost("/cuenta/confirmar-correo")]
+        [EnableRateLimiting(RequestLimits.Sensitive)]
+        public async Task<IActionResult> SendConfirmation()
+        {
+            var sent = await _accounts.SendConfirmationAsync(await CurrentUser());
+            Toast(sent
+                ? "Te enviamos un correo con el enlace para confirmar."
+                : "No pudimos enviar el correo ahora mismo. Inténtalo en unos minutos.");
+            return Redirect("/cuenta");
+        }
+
+        [HttpGet("/cuenta")]
+        public async Task<IActionResult> Index()
+        {
+            return View(await BuildPageAsync(await CurrentUser()));
+        }
+
+        private async Task<AccountPage> BuildPageAsync(ApplicationUser user)
+        {
+            return new AccountPage
             {
-                Name = user.Name,
-                Lastname = user.Lastname,
-                NickName = user.NickName,
-                Phone = user.PhoneNumber,
-                PictureUrl = user.PictureUrl,
+                Person = PersonModel.From(user),
                 Email = user.Email,
-                Bio = (user.Bio ?? string.Empty).Replace(Environment.NewLine, "<br />")
+                EmailConfirmed = user.EmailConfirmed,
+                CanSendMail = _accounts.CanSendMail,
+                Profile = new ProfileForm
+                {
+                    Name = user.Name,
+                    Lastname = user.Lastname,
+                    NickName = user.NickName,
+                    Bio = user.Bio,
+                    Kind = user.Kind
+                },
+                Hours = AccountService.GetOfficeHours(user),
+                ZoneId = _clock.ZoneId,
+                Blocked = await _moderation.GetBlockedUsersAsync(user.Id)
             };
-
-            if (User.Identity.Name == id)
-            {
-                profile.IsMe = true;
-            }
-            else
-            {
-                var me = await _userHelper.GetUserByEmailAsync(User.Identity.Name);
-                ViewBag.IsBlocked = me != null && await _moderation.IsBlockedAsync(me.Id, user.Id);
-            }
-
-            return View(profile);
         }
 
-        public async Task<IActionResult> EditProfile()
+        [HttpPost("/cuenta")]
+        public async Task<IActionResult> Index([Bind(Prefix = "Profile")] ProfileForm profile)
         {
-            var user = await _userHelper.GetUserByEmailAsync(User.Identity.Name);
-            if (user == null)
-            {
-                return NotFound();
-            }
-
-            var profile = new ProfileModel
-            {
-                Name = user.Name,
-                Lastname = user.Lastname,
-                NickName = user.NickName,
-                Phone = user.PhoneNumber,
-                PictureUrl = user.PictureUrl,
-                Bio = user.Bio
-            };
-
-            return View(profile);
-        }
-
-        [HttpPost]
-        public async Task<IActionResult> EditProfile(ProfileModel model)
-        {
+            var user = await CurrentUser();
             if (ModelState.IsValid)
             {
-                // var user = await userManager.FindByEmailAsync(model.Email);
-                var user = await _userHelper.GetUserByEmailAsync(User.Identity.Name);
-
-                if (user != null)
-                {
-                    user.Name = model.Name;
-                    user.Lastname = model.Lastname;
-                    user.NickName = model.NickName;
-                    user.PhoneNumber = model.Phone;
-                    user.Bio = model.Bio;
-
-                    var result = await _userHelper.UpdateUserAsync(user);
-                    if (result != IdentityResult.Success)
-                    {
-                        ModelState.AddModelError(string.Empty, "The user couldn't be undated.");
-                        return View(model);
-                    }
-
-                    ModelState.AddModelError(string.Empty, "Changes Saved");
-                    return RedirectToAction("Profile", new { id = user.Email });
-                }
-                else
-                {
-                    return NotFound();
-                }
-
-
-            }
-
-            return View(model);
-        }
-
-        public IActionResult ChangePassword()
-        {
-            return View();
-        }
-
-        [HttpPost]
-        public async Task<IActionResult> ChangePassword(ChangePasswordModel model)
-        {
-            if (ModelState.IsValid)
-            {
-                var user = await _userHelper.GetUserByEmailAsync(User.Identity.Name);
-                if (user == null)
-                {
-                    return NotFound();
-                }
-
-                var result = await _userHelper.ChangePasswordAsync(user, model.OldPassword, model.NewPassword);
+                var result = await _accounts.UpdateProfileAsync(user, profile);
                 if (result.Succeeded)
                 {
-                    return RedirectToAction("Profile", new { id = user.Email });
+                    Toast("Guardamos tus datos.");
+                    return Redirect("/cuenta");
                 }
 
-                foreach (var error in result.Errors)
+                AddErrors(result);
+            }
+
+            var page = await BuildPageAsync(user);
+            page.Profile = profile;
+            return View(page);
+        }
+
+        [HttpPost("/cuenta/horario")]
+        public async Task<IActionResult> Hours([Bind(Prefix = "Hours")] OfficeHoursForm hours)
+        {
+            var user = await CurrentUser();
+            if (ModelState.IsValid)
+            {
+                await _accounts.UpdateOfficeHoursAsync(user, hours, _clock.ZoneId);
+                Toast(hours.Enabled ? "Tu horario de atención quedó activo." : "Quitaste tu horario de atención.");
+                return Redirect("/cuenta#horario");
+            }
+
+            var page = await BuildPageAsync(user);
+            page.Hours = hours;
+            return View("Index", page);
+        }
+
+        [HttpPost("/cuenta/foto")]
+        public async Task<IActionResult> Picture(IFormFile picture)
+        {
+            var result = await _accounts.SetPictureAsync(await CurrentUser(), picture);
+            Toast(result.Succeeded ? "Tu foto quedó guardada." : result.Message);
+            return GoTo("/cuenta");
+        }
+
+        [HttpPost("/cuenta/foto/quitar")]
+        public async Task<IActionResult> RemovePicture()
+        {
+            await _accounts.RemovePictureAsync(await CurrentUser());
+            Toast("Quitamos tu foto.");
+            return Redirect("/cuenta");
+        }
+
+        [HttpGet("/cuenta/clave")]
+        public IActionResult ChangePassword()
+        {
+            return View(new ChangePasswordModel());
+        }
+
+        [HttpPost("/cuenta/clave")]
+        [EnableRateLimiting(RequestLimits.Sensitive)]
+        public async Task<IActionResult> ChangePassword(ChangePasswordModel model)
+        {
+            if (!ModelState.IsValid)
+            {
+                return View(model);
+            }
+
+            var user = await CurrentUser();
+            var result = await _accounts.ChangePasswordAsync(user, model);
+            if (!result.Succeeded)
+            {
+                AddErrors(result);
+                return View(model);
+            }
+
+            await UserHelper.RefreshSignInAsync(user);
+            Toast("Tu contraseña cambió. Cerramos la sesión en tus otros dispositivos.");
+            return Redirect("/cuenta");
+        }
+
+        [HttpGet("/cuenta/eliminar")]
+        public IActionResult Delete()
+        {
+            return View(new DeleteAccountForm());
+        }
+
+        [HttpPost("/cuenta/eliminar")]
+        [EnableRateLimiting(RequestLimits.Sensitive)]
+        public async Task<IActionResult> Delete(DeleteAccountForm model)
+        {
+            if (!ModelState.IsValid)
+            {
+                return View(model);
+            }
+
+            var result = await _accounts.CloseAsync(await CurrentUser(), model.Password);
+            if (!result.Succeeded)
+            {
+                ModelState.AddModelError(nameof(model.Password), result.Message);
+                return View(model);
+            }
+
+            await UserHelper.LogoutAsync();
+            Toast("Eliminamos tu cuenta y tus datos. Gracias por haber estado aquí.");
+            return Redirect("/");
+        }
+
+        private void AddErrors(IdentityResult result)
+        {
+            foreach (var error in result.Errors)
+            {
+                if (error.Code != nameof(IdentityErrorDescriber.DuplicateUserName))
                 {
                     ModelState.AddModelError(string.Empty, error.Description);
                 }
             }
-
-            return View(model);
         }
 
-        [AllowAnonymous]
-        public IActionResult ForgotPassword()
+        private IActionResult RedirectToLocal(string returnUrl)
         {
-            return View();
+            return Redirect(Url.IsLocalUrl(returnUrl) ? returnUrl : "/");
         }
-
-        [HttpPost]
-        [AllowAnonymous]
-        public async Task<IActionResult> ForgotPassword(ForgotPasswordModel model)
-        {
-            if (ModelState.IsValid)
-            {
-                var user = await _userHelper.GetUserByEmailAsync(model.Email);
-                if (user != null)
-                {
-                    var token = await _userHelper.GeneratePasswordResetTokenAsync(user);
-                    var link = Url.Action("ResetPassword", "Account", new
-                    {
-                        token,
-                        email = user.Email
-                    }, protocol: HttpContext.Request.Scheme);
-
-                    try
-                    {
-                        _mailHelper.SendMail(user.Email,
-                            "Tetas Password Reset",
-                            $"<h1>Tetas Password Reset</h1>" +
-                            $"To reset your password please click on the followed link:</br></br>" +
-                            $"<a href = \"{link}\">Reset Password Link</a>");
-                    }
-                    catch { }
-                }
-
-                return RedirectToAction("Login", new { message = "If the email exists, password reset instructions were sent." });
-            }
-
-            return View(model);
-        }
-
-        [AllowAnonymous]
-        public IActionResult ResetPassword(string token, string email)
-        {
-            var model = new ResetPasswordModel
-            {
-                Token = token,
-                Email = email
-            };
-            return View(model);
-        }
-
-        [HttpPost]
-        [AllowAnonymous]
-        public async Task<IActionResult> ResetPassword(ResetPasswordModel model)
-        {
-            if (ModelState.IsValid)
-            {
-                var user = await _userHelper.GetUserByEmailAsync(model.Email);
-                if (user != null)
-                {
-                    var result = await _userHelper.ResetPasswordAsync(user, model.Token, model.Password);
-                    if (result.Succeeded)
-                    {
-                        return RedirectToAction("Login", new { message = "Your password has been reset." });
-                    }
-
-                    foreach (var error in result.Errors)
-                    {
-                        ModelState.AddModelError(string.Empty, error.Description);
-                    }
-
-                    return View(model);
-                }
-
-                return RedirectToAction("Login", new { message = "Your password has been reset." });
-            }
-
-            return View(model);
-        }
-
-        [HttpPost]
-        public async Task<IActionResult> Block(string email)
-        {
-            var me = await _userHelper.GetUserByEmailAsync(User.Identity.Name);
-            var target = await _userHelper.GetUserByEmailAsync(email);
-            if (me == null || target == null)
-            {
-                return NotFound();
-            }
-
-            await _moderation.BlockAsync(me.Id, target.Id);
-            return RedirectToAction(nameof(Profile), new { id = email });
-        }
-
-        [HttpPost]
-        public async Task<IActionResult> Unblock(string email)
-        {
-            var me = await _userHelper.GetUserByEmailAsync(User.Identity.Name);
-            var target = await _userHelper.GetUserByEmailAsync(email);
-            if (me == null || target == null)
-            {
-                return NotFound();
-            }
-
-            await _moderation.UnblockAsync(me.Id, target.Id);
-            return RedirectToAction(nameof(Profile), new { id = email });
-        }
-
-        [AllowAnonymous]
-        public IActionResult NotAuthorized()
-        {
-            return View();
-        }
-
     }
 }

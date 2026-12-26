@@ -1,51 +1,30 @@
-@model Tetas.Common.ViewModels.LoginModel
-
+@model LoginModel
 @{
-    ViewData["Title"] = "Log in";
+    ViewData["Title"] = "Entrar";
 }
 
-<div class="auth-wrap">
-    <div class="auth-card">
-        <h1>Welcome back</h1>
-        <p class="auth-sub">Log in to your Tetas account.</p>
-
-        <form id="account" method="post">
-            @if (!string.IsNullOrEmpty(ViewBag.Message as string))
-            {
-                <div class="alert alert-success">@ViewBag.Message</div>
-            }
-            <div asp-validation-summary="All" class="text-danger"></div>
-
-            <div class="form-group">
-                <label asp-for="Email"></label>
-                <input asp-for="Email" class="form-control" autofocus />
-                <span asp-validation-for="Email" class="text-danger"></span>
+<div class="door">
+    <h1>Entra a tus clases</h1>
+    <form class="stack" method="post" action="/entrar">
+        <div asp-validation-summary="ModelOnly"></div>
+        <input type="hidden" asp-for="ReturnUrl" />
+        <input type="hidden" asp-for="Code" />
+        <div class="field">
+            <label asp-for="Email"></label>
+            <input class="input" asp-for="Email" type="email" autocomplete="username" autofocus />
+            <span asp-validation-for="Email"></span>
+        </div>
+        <div class="field">
+            <label asp-for="Password"></label>
+            <div class="password">
+                <input class="input" asp-for="Password" autocomplete="current-password" />
+                <button class="round" type="button" data-reveal><icon name="eye" /><span class="sr">Mostrar contraseña</span></button>
             </div>
-            <div class="form-group">
-                <label asp-for="Password"></label>
-                <input asp-for="Password" type="password" class="form-control" />
-                <span asp-validation-for="Password" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label class="row-gap" style="font-weight:500;">
-                    <input asp-for="RememberMe" style="width:auto;" />
-                    Remember me
-                </label>
-            </div>
-
-            <button type="submit" class="btn btn-primary btn-block">Log in</button>
-
-            <div class="auth-alt">
-                <a asp-controller="Account" asp-action="ForgotPassword">Forgot your password?</a>
-            </div>
-        </form>
-    </div>
-    <div class="auth-alt">
-        Don't have an account?
-        <a asp-controller="Account" asp-action="Register">Join us</a>
-    </div>
+            <span asp-validation-for="Password"></span>
+        </div>
+        <label class="check"><input type="checkbox" asp-for="RememberMe" /> Mantener la sesión abierta</label>
+        <button class="button big wide">Entrar</button>
+        <a class="center" href="/olvide-mi-clave">Olvidé mi contraseña</a>
+    </form>
+    <p class="other">¿Todavía no tienes cuenta? <a href="/registro@(string.IsNullOrEmpty(Model.Code) ? "" : $"?codigo={Model.Code}")">Créala aquí</a></p>
 </div>
-
-@section Scripts {
-    <partial name="_ValidationScriptsPartial" />
-}

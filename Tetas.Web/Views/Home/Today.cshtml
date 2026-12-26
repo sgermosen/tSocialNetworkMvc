@@ -1,0 +1,194 @@
+@model TodayModel
+@{
+    ViewData["Title"] = "Hoy";
+    ViewData["ShowGroup"] = true;
+    var teaches = Model.Groups.Any(g => g.IsStaff);
+    var toGrade = Model.ToGrade.Sum(a => a.ToGradeCount);
+    var requests = Model.Groups.Sum(g => g.RequestCount);
+    var tomorrow = Clock.Now.Date.AddDays(1);
+    var urgent = Model.Pending.Count(a => a.DueAt.HasValue && Clock.ToLocal(a.DueAt.Value).Date <= tomorrow);
+    var live = Model.Quizzes.Where(q => q.IsLive).ToList();
+
+    string Bucket(AssignmentModel item)
+    {
+        if (item.Status == WorkStatus.Returned)
+        {
+            return "Para corregir";
+        }
+
+        if (!item.DueAt.HasValue)
+        {
+            return "Sin fecha";
+        }
+
+        var days = (Clock.ToLocal(item.DueAt.Value).Date - Clock.Now.Date).Days;
+        return item.DueAt < DateTime.UtcNow ? "Atrasadas" : days == 0 ? "Hoy" : days == 1 ? "Mañana" : days < 7 ? "Esta semana" : "Más adelante";
+    }
+
+    var order = new[] { "Atrasadas", "Para corregir", "Hoy", "Mañana", "Esta semana", "Más adelante", "Sin fecha" };
+}
+
+@if (Model.Waiting.Count > 0)
+{
+    <section class="stack tight waiting">
+        @foreach (var group in Model.Waiting)
+        {
+            <div class="notice">
+                <icon name="clock" />
+                <p class="grow">Le avisamos a <b>@group.Owner.Name</b> que quieres entrar a <b>@group.Name</b>. Te avisamos cuando te acepte.</p>
+                <form method="post" action="/clases/@group.Id/salir" data-confirm="¿Cancelar tu solicitud para @group.Name?" data-yes="Cancelar solicitud">
+                    <button class="linklike">Cancelar</button>
+                </form>
+            </div>
+        }
+    </section>
+}
+@if (!Model.HasClasses && Model.Waiting.Count > 0)
+{
+    <div class="board">
+        <h1>Ya casi entras</h1>
+        <p>Cuando tu docente te acepte, aquí verás tus tareas y los avisos de la clase.</p>
+    </div>
+    return;
+}
+@if (!Model.HasClasses)
+{
+    <div class="board first">
+        <div>
+            @if (Model.IsTeacher)
+            {
+                <h1>Aquí empieza tu clase</h1>
+                <p>Ponle nombre y un color. Te damos un código para que entren tus estudiantes, sin pedirles el número.</p>
+                <div class="row">
+                    <a class="button yellow big" href="/clases/nueva"><icon name="plus" /> Crear mi primera clase</a>
+                    <a class="button outline big" href="/unirse">Tengo un código</a>
+                </div>
+            }
+            else
+            {
+                <h1>Entra a tu primera clase</h1>
+                <p>Escribe el código que te dio tu docente. Son 6 letras y números.</p>
+                <div class="row">
+                    <a class="button yellow big" href="/unirse"><icon name="key-round" /> Escribir el código</a>
+                    <a class="button outline big" href="/clases/nueva">Crear una clase</a>
+                </div>
+            }
+        </div>
+        <div class="cover" data-color="amarillo" data-pattern="0" aria-hidden="true">
+            <span class="label"><strong>Mi clase</strong><span>@Clock.Now.Year</span></span>
+        </div>
+    </div>
+    return;
+}
+
+<div class="stack loose">
+    <div class="board">
+        <h1>@UserClock.Capital(Clock.Now.ToString("dddd d 'de' MMMM"))</h1>
+        <p>
+            @if (toGrade > 0)
+            {
+                <span>Tienes <b class="marker">@TextHelper.Count(toGrade, "entrega", "entregas")</b> por calificar. </span>
+            }
+            @if (urgent > 0)
+            {
+                <span>Te @(urgent == 1 ? "queda" : "quedan") <b class="marker">@TextHelper.Count(urgent, "tarea", "tareas")</b> para hoy o mañana. </span>
+            }
+            else if (Model.Pending.Count > 0)
+            {
+                <span>Tienes <b class="marker">@TextHelper.Count(Model.Pending.Count, "tarea", "tareas")</b> por entregar, ninguna para hoy. </span>
+            }
+            @if (requests > 0)
+            {
+                <span>@(requests == 1 ? "Hay 1 persona esperando que la dejes entrar." : $"Hay {requests} personas esperando que las dejes entrar.") </span>
+            }
+            @if (toGrade == 0 && Model.Pending.Count == 0 && requests == 0)
+            {
+                <span>Estás al día. @(teaches ? "No hay entregas por calificar." : "No tienes nada por entregar.")</span>
+            }
+        </p>
+    </div>
+
+    @foreach (var quiz in live)
+    {
+        <a class="live-banner" href="/quizzes/@quiz.Id/en-vivo">
+            <icon name="radio" />
+            <span class="grow"><b>Quiz en vivo: @quiz.Title</b><br />@quiz.GroupName</span>
+            <span class="button yellow">Entrar</span>
+        </a>
+    }
+
+    <div class="columns">
+        <div class="stack loose">
+            @if (Model.ToGrade.Count > 0)
+            {
+                <section>
+                    <div class="section-title"><h2>Por calificar</h2></div>
+                    <ul class="list">
+                        @foreach (var item in Model.ToGrade)
+                        {
+                            <partial name="_AssignmentLine" model="item" />
+                        }
+                    </ul>
+                </section>
+            }
+
+            @if (Model.Pending.Count > 0 || Model.Quizzes.Any(q => !q.IsLive))
+            {
+                <section class="stack">
+                    <h2>Por entregar</h2>
+                    @foreach (var bucket in Model.Pending.GroupBy(Bucket).OrderBy(g => Array.IndexOf(order, g.Key)))
+                    {
+                        <div>
+                            <h3 class="bucket @(bucket.Key == "Atrasadas" ? "late" : "")">@bucket.Key</h3>
+                            <ul class="list">
+                                @foreach (var item in bucket)
+                                {
+                                    <partial name="_AssignmentLine" model="item" />
+                                }
+                            </ul>
+                        </div>
+                    }
+                    @if (Model.Quizzes.Any(q => !q.IsLive))
+                    {
+                        <div>
+                            <h3 class="bucket">Quizzes para practicar</h3>
+                            <ul class="list">
+                                @foreach (var quiz in Model.Quizzes.Where(q => !q.IsLive))
+                                {
+                                    <partial name="_QuizLine" model="quiz" />
+                                }
+                            </ul>
+                        </div>
+                    }
+                </section>
+            }
+
+            <section>
+                <div class="section-title"><h2>Novedades</h2></div>
+                @if (Model.News.Count == 0)
+                {
+                    <div class="empty">
+                        <icon name="megaphone" />
+                        <p>Cuando alguien publique en tus clases, lo verás aquí.</p>
+                    </div>
+                }
+                <div class="feed">
+                    @foreach (var post in Model.News)
+                    {
+                        <partial name="_Post" model="post" />
+                    }
+                </div>
+            </section>
+        </div>
+
+        <section class="aside">
+            <div class="section-title"><h2>Tus clases</h2><a href="/clases">Ver todas</a></div>
+            <div class="shelf small-shelf">
+                @foreach (var group in Model.Groups.Take(6))
+                {
+                    <partial name="_Cover" model="group" />
+                }
+            </div>
+        </section>
+    </div>
+</div>

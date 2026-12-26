@@ -1,87 +1,44 @@
 @{
-    ViewData["Title"] = "Privacy Policy";
+    ViewData["Title"] = "Privacidad";
+    ViewData["Width"] = "narrow";
+    var brand = BrandOptions.Value;
 }
 
-<div class="form-wide">
-    <div class="card">
-        <div class="card-body">
-            <h1>Política de Privacidad de TETAS</h1>
-            <p class="text-muted">Última actualización: julio de 2026</p>
+<article class="prose">
+    <h1>Política de privacidad</h1>
+    <p class="soft">Vigente desde el 26 de diciembre de 2026.</p>
+    <p>@brand.Name es una herramienta para organizar clases. Guardamos solo lo que hace falta para que funcione, no vendemos tus datos, no mostramos publicidad y no usamos rastreadores de terceros.</p>
 
-            <p>
-                Esta política explica qué datos recopila TETAS (Tracking Education For
-                Teachers and Students), cómo los usamos y qué derechos tienes. Al usar
-                la aplicación aceptas lo aquí descrito.
-            </p>
+    <h2>Qué guardamos</h2>
+    <ul>
+        <li><b>Tu cuenta:</b> nombre, apellido, correo, contraseña (cifrada de forma que nadie puede leerla), si eres docente o estudiante, y tu zona horaria. La foto, el apodo y la descripción son opcionales.</li>
+        <li><b>Lo que haces en tus clases:</b> publicaciones, comentarios, reacciones, archivos, entregas, notas, respuestas de quizzes y qué avisos has visto.</li>
+        <li><b>Tus mensajes</b> con otras personas de tus clases.</li>
+        <li><b>Datos técnicos mínimos</b> para mantener tu sesión abierta y proteger el servicio de abusos, como la dirección IP durante unos minutos.</li>
+    </ul>
+    <p>No pedimos tu número de teléfono, tus contactos ni tu ubicación. Si subes una foto, borramos los datos ocultos que indican dónde y cuándo se tomó.</p>
 
-            <h3>1. Responsable</h3>
-            <p>
-                Responsable del tratamiento: <strong>sGermosen</strong>. Para cualquier
-                consulta sobre tus datos, escríbenos a
-                <a href="mailto:sgrysoft@gmail.com">sgrysoft@gmail.com</a>.
-            </p>
+    <h2>Quién ve qué</h2>
+    <ul>
+        <li>Tu correo no lo ve nadie de tus clases.</li>
+        <li>Tus entregas y notas las ven solo tú y los docentes o asistentes de esa clase.</li>
+        <li>Los docentes ven si abriste un aviso.</li>
+        <li>Tus mensajes los ven solo tú y la persona con quien hablas. Si alguien denuncia un mensaje, quien administra el servicio ve ese mensaje.</li>
+        <li>Lo que publiques en «Comunidad» lo ve cualquier persona con cuenta.</li>
+    </ul>
 
-            <h3>2. Datos que recopilamos</h3>
-            <ul>
-                <li><strong>Datos de cuenta:</strong> nombre, apodo, teléfono (opcional) y correo electrónico.</li>
-                <li><strong>Contenido que publicas:</strong> entradas, comentarios, reacciones y grupos.</li>
-                <li><strong>Datos técnicos mínimos</strong> necesarios para operar el servicio y mantener tu sesión.</li>
-            </ul>
-            <p>No recopilamos ubicación, datos financieros ni datos de salud.</p>
+    <h2>Menores de edad</h2>
+    <p>Las personas menores de 13 años (o de la edad que fije la ley de tu país) necesitan permiso de su madre, padre o tutor, o de su centro educativo, para tener una cuenta. Si crees que una menor abrió una cuenta sin ese permiso, escríbenos y la eliminamos.</p>
 
-            <h3>3. Para qué usamos tus datos</h3>
-            <p>
-                Para crear y gestionar tu cuenta, mostrar tu contenido a tu comunidad,
-                enviarte notificaciones y correos de confirmación o recuperación de
-                contraseña, y mantener la seguridad del servicio. No usamos tus datos
-                para publicidad ni para seguimiento entre aplicaciones.
-            </p>
+    <h2>Cuánto tiempo lo guardamos</h2>
+    <p>Mientras tengas tu cuenta. Puedes eliminarla cuando quieras desde <a href="/cuenta/eliminar">Tu cuenta → Eliminar mi cuenta</a>, en la web o en la aplicación. Al hacerlo borramos tu nombre, correo, foto, mensajes, comentarios, entregas, notas y resultados. Las clases que creaste quedan archivadas y sin tu nombre para que tus estudiantes conserven su trabajo. Las copias de seguridad se reemplazan en un máximo de 30 días.</p>
 
-            <h3>4. Almacenamiento y seguridad</h3>
-            <p>
-                Tus datos se almacenan en nuestros servidores y viajan cifrados mediante
-                HTTPS. Las contraseñas se guardan con algoritmos de <em>hash</em>; nunca
-                se conservan en texto plano.
-            </p>
+    <h2>Cookies</h2>
+    <p>Usamos solo las necesarias: una para tu sesión, una para proteger los formularios, y otras para recordar tu zona horaria y si prefieres el modo claro u oscuro.</p>
 
-            <h3>5. Compartición con terceros</h3>
-            <p>
-                No vendemos ni compartimos tus datos personales con terceros con fines
-                publicitarios. Solo podríamos divulgarlos si la ley lo exigiera.
-            </p>
+    <h2>Tus derechos</h2>
+    <p>Puedes ver y corregir tus datos en Tu cuenta, y pedir una copia o hacer una consulta @if (!string.IsNullOrEmpty(brand.ContactEmail)) { <span>escribiendo a <a href="mailto:@brand.ContactEmail">@brand.ContactEmail</a></span> } else { <span>a la persona que administra este servicio</span> }.</p>
 
-            <h3>6. Moderación y contenido de usuarios</h3>
-            <p>
-                TETAS incluye contenido generado por usuarios. Puedes <strong>denunciar</strong>
-                publicaciones y <strong>bloquear</strong> a otros usuarios. Revisamos las
-                denuncias para mantener un entorno respetuoso.
-            </p>
-
-            <h3>7. Tus derechos</h3>
-            <p>
-                Puedes solicitar acceso, corrección o eliminación de tus datos y de tu
-                cuenta escribiéndonos a
-                <a href="mailto:sgrysoft@gmail.com">sgrysoft@gmail.com</a>.
-            </p>
-
-            <h3>8. Menores</h3>
-            <p>
-                TETAS está dirigida a comunidades educativas. Si eres menor de edad, usa
-                la aplicación con el consentimiento de tu institución o de quien ejerza tu
-                tutela, según la legislación aplicable en tu país.
-            </p>
-
-            <h3>9. Cambios en esta política</h3>
-            <p>
-                Podemos actualizar esta política. Publicaremos la versión vigente en esta
-                misma página con su fecha de actualización.
-            </p>
-
-            <h3>10. Contacto</h3>
-            <p>
-                Para cualquier duda sobre esta política o sobre tus datos, contáctanos en
-                <a href="mailto:sgrysoft@gmail.com">sgrysoft@gmail.com</a>.
-            </p>
-        </div>
-    </div>
-</div>
+    <h2>Cambios</h2>
+    <p>Si cambiamos algo importante de esta política, lo avisaremos dentro de la aplicación antes de que entre en vigor.</p>
+</article>

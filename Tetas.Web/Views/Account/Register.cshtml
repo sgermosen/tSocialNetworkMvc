@@ -1,70 +1,58 @@
-@model Tetas.Common.ViewModels.RegisterModel
-
+@model RegisterModel
 @{
-    ViewData["Title"] = "Register";
+    ViewData["Title"] = "Crear cuenta";
 }
 
-<div class="form-wide">
-    <div class="auth-card">
-        <h1>Create your account</h1>
-        <p class="auth-sub">Join the Tetas community in a minute.</p>
-
-        <form method="post">
-            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
-
-            <div class="row">
-                <div class="form-group col-md-6">
-                    <label asp-for="FirstName"></label>
-                    <input asp-for="FirstName" class="form-control" />
-                    <span asp-validation-for="FirstName" class="text-danger"></span>
-                </div>
-                <div class="form-group col-md-6">
-                    <label asp-for="LastName"></label>
-                    <input asp-for="LastName" class="form-control" />
-                    <span asp-validation-for="LastName" class="text-danger"></span>
-                </div>
-                <div class="form-group col-md-6">
-                    <label asp-for="NickName"></label>
-                    <input asp-for="NickName" class="form-control" />
-                    <span asp-validation-for="NickName" class="text-danger"></span>
-                </div>
-                <div class="form-group col-md-6">
-                    <label asp-for="Phone"></label>
-                    <input asp-for="Phone" class="form-control" />
-                    <span asp-validation-for="Phone" class="text-danger"></span>
-                </div>
-                <div class="form-group col-md-12">
-                    <label asp-for="Email"></label>
-                    <input asp-for="Email" class="form-control" />
-                    <span asp-validation-for="Email" class="text-danger"></span>
-                </div>
-                <div class="form-group col-md-6">
-                    <label asp-for="Password"></label>
-                    <input asp-for="Password" type="password" class="form-control" />
-                    <span asp-validation-for="Password" class="text-danger"></span>
-                </div>
-                <div class="form-group col-md-6">
-                    <label asp-for="Confirm"></label>
-                    <input asp-for="Confirm" type="password" class="form-control" />
-                    <span asp-validation-for="Confirm" class="text-danger"></span>
-                </div>
+<div class="door">
+    <h1>Crea tu cuenta</h1>
+    @if (!string.IsNullOrEmpty(Model.Code))
+    {
+        <p class="notice"><icon name="key-round" /> Al terminar entras directo a la clase con el código <b>@Model.Code</b>.</p>
+    }
+    <form class="stack" method="post" action="/registro">
+        <div asp-validation-summary="ModelOnly"></div>
+        <input type="hidden" asp-for="Code" />
+        <input type="hidden" asp-for="TimeZoneId" data-zone />
+        <fieldset class="field">
+            <legend class="legend">Soy…</legend>
+            <div class="choices">
+                <label class="choice"><input type="radio" asp-for="Kind" value="Teacher" /> <span><b>Docente</b><small>Creo clases y califico</small></span></label>
+                <label class="choice"><input type="radio" asp-for="Kind" value="Student" /> <span><b>Estudiante</b><small>Entro con un código</small></span></label>
             </div>
-
-            <button type="submit" class="btn btn-primary">Register as new user</button>
-
-            <p class="text-muted" style="margin-top:1rem; font-size:0.85rem;">
-                By clicking on "Register", you accept our Conditions, the Data Policy and the
-                Cookies Policy. We may send you notifications by email, which you can deactivate
-                whenever you want.
-            </p>
-            <div class="auth-alt">
-                Already have an account?
-                <a asp-controller="Account" asp-action="Login">Log in</a>
+            <span asp-validation-for="Kind"></span>
+        </fieldset>
+        <div class="pair">
+            <div class="field">
+                <label asp-for="FirstName"></label>
+                <input class="input" asp-for="FirstName" autocomplete="given-name" />
+                <span asp-validation-for="FirstName"></span>
             </div>
-        </form>
-    </div>
+            <div class="field">
+                <label asp-for="LastName"></label>
+                <input class="input" asp-for="LastName" autocomplete="family-name" />
+                <span asp-validation-for="LastName"></span>
+            </div>
+        </div>
+        <div class="field">
+            <label asp-for="Email"></label>
+            <input class="input" asp-for="Email" type="email" autocomplete="username" aria-describedby="email-hint" />
+            <span class="hint" id="email-hint">Nadie de tus clases lo verá. Sirve para entrar y recuperar tu cuenta.</span>
+            <span asp-validation-for="Email"></span>
+        </div>
+        <div class="field">
+            <label asp-for="Password"></label>
+            <div class="password">
+                <input class="input" asp-for="Password" autocomplete="new-password" aria-describedby="password-hint" />
+                <button class="round" type="button" data-reveal><icon name="eye" /><span class="sr">Mostrar contraseña</span></button>
+            </div>
+            <span class="hint" id="password-hint">Al menos 8 caracteres y un número.</span>
+            <span asp-validation-for="Password"></span>
+        </div>
+        <div class="field">
+            <label class="check"><input type="checkbox" asp-for="AcceptTerms" /> <span>Acepto los <a href="/terminos" target="_blank">términos</a> y la <a href="/privacidad" target="_blank">política de privacidad</a>. Si tengo menos de 13 años, mi madre, padre o tutor me dio permiso.</span></label>
+            <span asp-validation-for="AcceptTerms"></span>
+        </div>
+        <button class="button big wide">Crear mi cuenta</button>
+    </form>
+    <p class="other">¿Ya tienes cuenta? <a href="/entrar@(string.IsNullOrEmpty(Model.Code) ? "" : $"?codigo={Model.Code}")">Entra aquí</a></p>
 </div>
-
-@section Scripts {
-    <partial name="_ValidationScriptsPartial" />
-}

@@ -1,0 +1,20 @@
+@model int
+@{
+    ViewData["Title"] = "Algo salió mal";
+    ViewData["Width"] = "narrow";
+    var (title, text, icon) = Model switch
+    {
+        404 => ("Esta página no existe", "Puede que la hayan borrado, que el enlace esté incompleto o que ya no estés en esa clase.", "search"),
+        403 => ("Esto no es para ti", "Tu cuenta no tiene permiso para ver esta página. Si crees que es un error, habla con tu docente.", "lock"),
+        400 => ("No pudimos completar eso", "La página estuvo abierta mucho tiempo o faltó un dato. Vuelve atrás, recárgala e inténtalo otra vez.", "rotate-ccw"),
+        429 => ("Vas muy rápido", "Recibimos demasiados intentos seguidos. Espera un minuto y vuelve a probar.", "timer"),
+        _ => ("Algo falló de nuestro lado", "Ya quedó registrado. Inténtalo otra vez en un momento.", "triangle-alert")
+    };
+}
+
+<div class="empty alone">
+    <icon name="@icon" />
+    <h1>@title</h1>
+    <p>@text</p>
+    <div class="row"><a class="button" href="/">Ir al inicio</a></div>
+</div>

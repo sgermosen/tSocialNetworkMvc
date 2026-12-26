@@ -1,0 +1,154 @@
+@model AccountPage
+@{
+    ViewData["Title"] = "Tu cuenta";
+    var days = new[] { "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom" };
+    var theme = Context.Request.Cookies["tema"] ?? "auto";
+}
+
+<div class="page-head"><h1>Tu cuenta</h1><a class="button plain" href="/personas/@Model.Person.Id">Ver mi perfil</a></div>
+
+@if (!Model.EmailConfirmed && Model.CanSendMail)
+{
+    <form class="notice yellow" method="post" action="/cuenta/confirmar-correo">
+        <icon name="mail" />
+        <div class="grow">
+            <p>Confirma tu correo <b>@Model.Email</b> para poder recuperar tu cuenta si olvidas la contraseña.</p>
+            <button class="linklike">Enviarme el enlace otra vez</button>
+        </div>
+    </form>
+    <br />
+}
+
+<section class="sheet">
+    <h2>Tu foto</h2>
+    <div class="row">
+        <avatar person="Model.Person" size="xl" />
+        <div class="stack tight">
+            <form method="post" action="/cuenta/foto" enctype="multipart/form-data">
+                <label class="button outline picker">
+                    <span class="row"><icon name="camera" /> @(Model.Person.PictureUrl == null ? "Poner una foto" : "Cambiar foto")</span>
+                    <input type="file" name="picture" accept="image/jpeg,image/png,image/webp" data-autosubmit />
+                </label>
+            </form>
+            @if (Model.Person.PictureUrl != null)
+            {
+                <form method="post" action="/cuenta/foto/quitar">
+                    <button class="button plain">Quitar</button>
+                </form>
+            }
+        </div>
+    </div>
+</section>
+
+<section class="sheet">
+    <h2>Tus datos</h2>
+    <form class="stack" method="post" action="/cuenta">
+        <div asp-validation-summary="ModelOnly"></div>
+        <div class="pair">
+            <div class="field">
+                <label asp-for="Profile.Name"></label>
+                <input class="input" asp-for="Profile.Name" autocomplete="given-name" />
+                <span asp-validation-for="Profile.Name"></span>
+            </div>
+            <div class="field">
+                <label asp-for="Profile.Lastname"></label>
+                <input class="input" asp-for="Profile.Lastname" autocomplete="family-name" />
+                <span asp-validation-for="Profile.Lastname"></span>
+            </div>
+        </div>
+        <div class="field">
+            <label asp-for="Profile.NickName"></label>
+            <input class="input" asp-for="Profile.NickName" placeholder="Opcional" />
+            <span asp-validation-for="Profile.NickName"></span>
+        </div>
+        <div class="field">
+            <label asp-for="Profile.Bio"></label>
+            <textarea class="area" asp-for="Profile.Bio" rows="3" maxlength="500" placeholder="Opcional. Lo ven las personas de tus clases."></textarea>
+            <span asp-validation-for="Profile.Bio"></span>
+        </div>
+        <fieldset>
+            <legend class="legend">Soy…</legend>
+            <div class="choices">
+                <label class="choice"><input type="radio" asp-for="Profile.Kind" value="Teacher" /> <b>Docente</b></label>
+                <label class="choice"><input type="radio" asp-for="Profile.Kind" value="Student" /> <b>Estudiante</b></label>
+            </div>
+        </fieldset>
+        <div class="row"><button class="button">Guardar datos</button></div>
+    </form>
+</section>
+
+<section class="sheet" id="horario">
+    <h2>Horario de atención</h2>
+    <form class="stack" method="post" action="/cuenta/horario">
+        <p class="soft">Fuera de este horario los mensajes te llegan sin sonar, y quien te escribe sabe cuándo responderás.</p>
+        <label class="check"><input type="checkbox" asp-for="Hours.Enabled" /> Usar horario de atención</label>
+        <div class="pair">
+            <div class="field">
+                <label asp-for="Hours.From"></label>
+                <input class="input" type="time" asp-for="Hours.From" />
+                <span asp-validation-for="Hours.From"></span>
+            </div>
+            <div class="field">
+                <label asp-for="Hours.To"></label>
+                <input class="input" type="time" asp-for="Hours.To" />
+                <span asp-validation-for="Hours.To"></span>
+            </div>
+        </div>
+        <fieldset>
+            <legend class="legend">Días</legend>
+            <div class="week">
+                @for (var i = 0; i < days.Length; i++)
+                {
+                    <label><input type="checkbox" name="Hours.Days" value="@i" checked="@Model.Hours.Days.Contains(i)" /><span>@days[i]</span></label>
+                }
+            </div>
+            <span asp-validation-for="Hours.Days"></span>
+        </fieldset>
+        <p class="hint soft small">Usamos la hora de tu dispositivo: @Model.ZoneId.Replace('_', ' ').</p>
+        <div class="row"><button class="button">Guardar horario</button></div>
+    </form>
+</section>
+
+<section class="sheet">
+    <h2>Apariencia</h2>
+    <div class="choices" data-theme-choices>
+        <label class="choice"><input type="radio" name="tema" value="auto" checked="@(theme == "auto")" /> <span><b>Como mi dispositivo</b></span></label>
+        <label class="choice"><input type="radio" name="tema" value="light" checked="@(theme == "light")" /> <span><b>Papel</b><small>Clara</small></span></label>
+        <label class="choice"><input type="radio" name="tema" value="dark" checked="@(theme == "dark")" /> <span><b>Pizarra</b><small>Oscura</small></span></label>
+    </div>
+</section>
+
+@if (Model.Blocked.Count > 0)
+{
+    <section class="sheet">
+        <h2>Personas bloqueadas</h2>
+        <ul class="stack tight">
+            @foreach (var person in Model.Blocked)
+            {
+                <li class="row">
+                    <avatar person="person" size="sm" />
+                    <span class="grow">@person.Name</span>
+                    <form method="post" action="/personas/@person.Id/desbloquear">
+                        <input type="hidden" name="volver" value="/cuenta" />
+                        <button class="button outline">Desbloquear</button>
+                    </form>
+                </li>
+            }
+        </ul>
+    </section>
+}
+
+<section class="sheet">
+    <h2>Seguridad</h2>
+    <p class="soft">Entras con <b>@Model.Email</b>.</p>
+    <br />
+    <div class="row">
+        <a class="button outline" href="/cuenta/clave"><icon name="key-round" /> Cambiar contraseña</a>
+        <form method="post" action="/salir">
+            <button class="button outline"><icon name="log-out" /> Cerrar sesión</button>
+        </form>
+        <a class="button danger" href="/cuenta/eliminar"><icon name="trash-2" /> Eliminar mi cuenta</a>
+    </div>
+</section>
+
+<p class="center small soft foot-links"><a href="/privacidad">Privacidad</a> · <a href="/terminos">Términos</a></p>

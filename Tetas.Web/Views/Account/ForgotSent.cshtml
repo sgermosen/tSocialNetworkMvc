@@ -1,0 +1,11 @@
+@model ForgotPasswordModel
+@{
+    ViewData["Title"] = "Revisa tu correo";
+}
+
+<div class="empty alone">
+    <icon name="mail" />
+    <h1>Revisa tu correo</h1>
+    <p>Si hay una cuenta con <b>@Model.Email</b>, te llegará un enlace que sirve por 3 horas. Mira también en la carpeta de correo no deseado.</p>
+    <div class="row"><a class="button outline" href="/entrar">Volver a entrar</a></div>
+</div>

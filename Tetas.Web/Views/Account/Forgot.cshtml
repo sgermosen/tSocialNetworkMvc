@@ -1,0 +1,19 @@
+@model ForgotPasswordModel
+@{
+    ViewData["Title"] = "Recuperar cuenta";
+}
+
+<div class="door">
+    <h1>Recupera tu cuenta</h1>
+    <p class="soft">Escribe tu correo y te mandamos un enlace para crear una contraseña nueva.</p>
+    <form class="stack" method="post" action="/olvide-mi-clave">
+        <div asp-validation-summary="ModelOnly"></div>
+        <div class="field">
+            <label asp-for="Email"></label>
+            <input class="input" asp-for="Email" type="email" autocomplete="username" autofocus />
+            <span asp-validation-for="Email"></span>
+        </div>
+        <button class="button big wide">Enviar el enlace</button>
+    </form>
+    <p class="other"><a href="/entrar">Volver a entrar</a></p>
+</div>

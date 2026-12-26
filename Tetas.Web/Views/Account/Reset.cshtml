@@ -1,0 +1,28 @@
+@model ResetPasswordModel
+@{
+    ViewData["Title"] = "Contraseña nueva";
+}
+
+<div class="door">
+    <h1>Crea una contraseña nueva</h1>
+    <form class="stack" method="post" action="/restablecer">
+        <div asp-validation-summary="ModelOnly"></div>
+        <input type="hidden" asp-for="Email" />
+        <input type="hidden" asp-for="Token" />
+        <div class="field">
+            <label asp-for="Password"></label>
+            <div class="password">
+                <input class="input" asp-for="Password" autocomplete="new-password" aria-describedby="password-hint" autofocus />
+                <button class="round" type="button" data-reveal><icon name="eye" /><span class="sr">Mostrar contraseña</span></button>
+            </div>
+            <span class="hint" id="password-hint">Al menos 8 caracteres y un número.</span>
+            <span asp-validation-for="Password"></span>
+        </div>
+        <div class="field">
+            <label asp-for="Confirm"></label>
+            <input class="input" asp-for="Confirm" autocomplete="new-password" />
+            <span asp-validation-for="Confirm"></span>
+        </div>
+        <button class="button big wide">Guardar contraseña</button>
+    </form>
+</div>
