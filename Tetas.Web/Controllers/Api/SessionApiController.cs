@@ -12,6 +12,7 @@ namespace Tetas.Web.Controllers.Api
     using Tetas.Web.Config;
     using Tetas.Web.Helpers;
     using Tetas.Web.Services;
+    using Tetas.Web.Services.Push;
 
     public class SessionApiController : ApiBaseController
     {
@@ -19,15 +20,17 @@ namespace Tetas.Web.Controllers.Api
         private readonly ClassService _classes;
         private readonly PostService _posts;
         private readonly ITokenHelper _tokens;
+        private readonly DeviceService _devices;
         private readonly BrandOptions _brand;
 
         public SessionApiController(IUserHelper userHelper, AccountService accounts, ClassService classes, PostService posts,
-            ITokenHelper tokens, IOptions<BrandOptions> brand) : base(userHelper)
+            ITokenHelper tokens, DeviceService devices, IOptions<BrandOptions> brand) : base(userHelper)
         {
             _accounts = accounts;
             _classes = classes;
             _posts = posts;
             _tokens = tokens;
+            _devices = devices;
             _brand = brand.Value;
         }
 
@@ -41,7 +44,8 @@ namespace Tetas.Web.Controllers.Api
                 Url = _brand.Link(Request, ""),
                 ContactEmail = _brand.ContactEmail,
                 CanSendMail = _accounts.CanSendMail,
-                Community = _posts.CommunityEnabled
+                Community = _posts.CommunityEnabled,
+                PhoneNotices = _devices.PhonesEnabled
             });
         }
 

@@ -279,7 +279,7 @@ namespace Tetas.Web.Services
                 Date = DateTime.UtcNow
             });
 
-            await _notifications.CommentCreatedAsync(post, author);
+            await _notifications.CommentCreatedAsync(post, comment, author);
             return await _posts.GetCommentModelAsync(comment, access, author.Id);
         }
 

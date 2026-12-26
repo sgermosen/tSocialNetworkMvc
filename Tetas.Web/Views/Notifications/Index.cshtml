@@ -11,6 +11,7 @@
         <form method="post" action="/avisos/leer"><button class="button plain"><icon name="check-check" /> Marcar todo como leído</button></form>
     }
 </div>
+<partial name="_PushCard" model="false" />
 @if (Model.Count == 0)
 {
     <div class="empty">

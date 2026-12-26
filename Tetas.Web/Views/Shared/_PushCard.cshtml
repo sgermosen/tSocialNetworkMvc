@@ -1,0 +1,31 @@
+@model bool
+<section class="notice push-card" data-push data-offer="@(Model ? "true" : "false")" aria-label="Avisos en este dispositivo" hidden>
+    <icon name="bell-ring" />
+    <div class="grow" data-push-state="off" hidden>
+        <p><b>Entérate aunque no tengas esto abierto</b></p>
+        <p>Te avisamos en este dispositivo cuando haya tareas, notas o mensajes nuevos.</p>
+        <div class="row">
+            <button class="button" type="button" data-push-do="on">Activar avisos</button>
+            @if (Model)
+            {
+                <button class="button plain" type="button" data-push-do="later">Ahora no</button>
+            }
+        </div>
+    </div>
+    <div class="grow" data-push-state="install" hidden>
+        <p><b>Para recibir avisos en tu iPhone</b></p>
+        <p>Toca Compartir en Safari y luego «Agregar a inicio». Abre @BrandOptions.Value.Name desde ese ícono y activa los avisos.</p>
+        @if (Model)
+        {
+            <div class="row"><button class="button plain" type="button" data-push-do="later">Entendido</button></div>
+        }
+    </div>
+    <div class="grow" data-push-state="blocked" hidden>
+        <p><b>Este navegador tiene bloqueados los avisos</b></p>
+        <p>Para recibirlos, toca el ícono que está junto a la dirección de la página y permite las notificaciones.</p>
+    </div>
+    <div class="grow" data-push-state="on" hidden>
+        <p>Los avisos están activados en este dispositivo.</p>
+        <button class="linklike" type="button" data-push-do="off">Desactivarlos</button>
+    </div>
+</section>

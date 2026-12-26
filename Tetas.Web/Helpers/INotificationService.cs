@@ -11,7 +11,7 @@ namespace Tetas.Web.Helpers
 
         Task PostCreatedAsync(Post post, ApplicationUser author, Group group);
 
-        Task CommentCreatedAsync(Post post, ApplicationUser author);
+        Task CommentCreatedAsync(Post post, PostComment comment, ApplicationUser author);
 
         Task ReactedAsync(Post post, ApplicationUser author);
 

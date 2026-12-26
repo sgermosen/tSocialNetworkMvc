@@ -49,6 +49,8 @@ namespace Tetas.Common.ViewModels
         public bool CanSendMail { get; set; }
 
         public bool Community { get; set; }
+
+        public bool PhoneNotices { get; set; }
     }
 
     public class TicketModel

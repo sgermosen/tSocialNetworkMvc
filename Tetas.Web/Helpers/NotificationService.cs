@@ -5,39 +5,80 @@ namespace Tetas.Web.Helpers
     using System.Linq;
     using System.Threading.Tasks;
     using Microsoft.AspNetCore.SignalR;
+    using Microsoft.Extensions.Options;
     using Tetas.Common.ViewModels;
     using Tetas.Domain.Entities;
     using Tetas.Domain.Helpers;
     using Tetas.Repositories.Contracts;
     using Tetas.Web.Hubs;
+    using Tetas.Web.Services.Push;
 
     public class NotificationService : INotificationService
     {
+        private const int PreviewLength = 180;
+
         private readonly INotification _notifications;
         private readonly IGroup _groups;
         private readonly IPost _posts;
         private readonly IHubContext<AppHub> _hub;
+        private readonly PushQueue _push;
+        private readonly BrandOptions _brand;
 
-        public NotificationService(INotification notifications, IGroup groups, IPost posts, IHubContext<AppHub> hub)
+        public NotificationService(INotification notifications, IGroup groups, IPost posts, IHubContext<AppHub> hub,
+            PushQueue push, IOptions<BrandOptions> brand)
         {
             _notifications = notifications;
             _groups = groups;
             _posts = posts;
             _hub = hub;
+            _push = push;
+            _brand = brand.Value;
         }
 
         public async Task NotifyAsync(IEnumerable<string> recipientIds, Notification notification)
         {
-            var recipients = await _notifications.AddAsync(recipientIds, notification);
-            if (recipients.Count > 0)
+            await NotifyAsync(recipientIds, notification, null, false);
+        }
+
+        private async Task NotifyAsync(IEnumerable<string> recipientIds, Notification notification, string preview, bool canMute)
+        {
+            var (recipients, waiting) = await _notifications.AddAsync(recipientIds, notification);
+            if (recipients.Count == 0)
             {
-                await _hub.Clients.Users(recipients).SendAsync("notify", new
+                return;
+            }
+
+            var group = notification.GroupId.HasValue ? await _groups.GetByIdAsync(notification.GroupId.Value) : null;
+            var muted = canMute && group != null ? await _groups.GetMutedIdsAsync(group.Id) : new List<string>();
+            var awake = recipients.Except(muted).ToList();
+
+            await SendAsync(awake, notification, false);
+            await SendAsync(recipients.Except(awake).ToList(), notification, true);
+
+            if (notification.Kind != NotificationKind.Reaction)
+            {
+                _push.Add(new PushNotice
+                {
+                    UserIds = notification.Kind == NotificationKind.QuizLive ? awake : awake.Except(waiting).ToList(),
+                    Title = group?.Name ?? _brand.Name,
+                    Body = preview ?? notification.Message.Replace($" en {group?.Name}", ""),
+                    Url = notification.Url
+                });
+            }
+        }
+
+        private async Task SendAsync(IReadOnlyList<string> userIds, Notification notification, bool quiet)
+        {
+            if (userIds.Count > 0)
+            {
+                await _hub.Clients.Users(userIds).SendAsync("notify", new
                 {
                     kind = notification.Kind,
                     message = notification.Message,
                     url = notification.Url,
                     groupId = notification.GroupId,
-                    targetId = notification.TargetId
+                    targetId = notification.TargetId,
+                    quiet
                 });
             }
         }
@@ -60,10 +101,10 @@ namespace Tetas.Web.Helpers
                 Url = $"/publicaciones/{post.Id}",
                 GroupId = group.Id,
                 TargetId = post.Id
-            });
+            }, Preview(author, string.IsNullOrWhiteSpace(post.Name) ? post.Body : post.Name), post.Kind != PostKind.Announcement);
         }
 
-        public async Task CommentCreatedAsync(Post post, ApplicationUser author)
+        public async Task CommentCreatedAsync(Post post, PostComment comment, ApplicationUser author)
         {
             var commenters = await _posts.GetCommenterIdsAsync(post.Id);
             var others = commenters.Count(id => id != post.OwnerId && id != author.Id);
@@ -80,9 +121,16 @@ namespace Tetas.Web.Helpers
                 recipients.Add(post.OwnerId);
             }
 
-            await NotifyAsync(recipients.Where(id => id == post.OwnerId), Comment(post, author, $"{who} tu publicación"));
+            var preview = Preview(author, comment.Body);
+            await NotifyAsync(recipients.Where(id => id == post.OwnerId),
+                Comment(post, author, $"{who} tu publicación"), preview, true);
             await NotifyAsync(recipients.Where(id => id != post.OwnerId),
-                Comment(post, author, $"{author.DisplayName} también comentó en una publicación que sigues"));
+                Comment(post, author, $"{author.DisplayName} también comentó en una publicación que sigues"), preview, true);
+        }
+
+        private static string Preview(ApplicationUser author, string text)
+        {
+            return string.IsNullOrWhiteSpace(text) ? null : $"{author.DisplayName}: {TextHelper.Excerpt(text, PreviewLength)}";
         }
 
         private static Notification Comment(Post post, ApplicationUser author, string message)
@@ -108,7 +156,7 @@ namespace Tetas.Web.Helpers
                 Url = $"/publicaciones/{post.Id}",
                 GroupId = post.GroupId,
                 TargetId = post.Id
-            });
+            }, null, true);
         }
 
         public async Task MessageSentAsync(Conversation conversation, ApplicationUser sender, MessageModel message)
@@ -132,6 +180,15 @@ namespace Tetas.Web.Helpers
                     Quiet = userId == receiver.Id && !OfficeHours.IsOpen(receiver, DateTime.UtcNow)
                 });
             }
+
+            _push.Add(new PushNotice
+            {
+                UserIds = new[] { receiver.Id },
+                Title = sender.DisplayName,
+                Body = string.IsNullOrWhiteSpace(message.Body) ? "Te envió un archivo" : TextHelper.Excerpt(message.Body, PreviewLength),
+                Url = $"/mensajes/{conversation.Id}",
+                MessageId = message.Id
+            });
         }
 
         public async Task MessagesReadAsync(Conversation conversation, string readerId)

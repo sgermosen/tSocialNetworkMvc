@@ -2,6 +2,7 @@ namespace Tetas.Repositories.Implementations
 {
     using Contracts;
     using Domain.Entities;
+    using Domain.Helpers;
     using Infraestructure;
     using Microsoft.EntityFrameworkCore;
     using System;
@@ -79,16 +80,21 @@ namespace Tetas.Repositories.Implementations
                 .ExecuteUpdateAsync(s => s.SetProperty(n => n.IsRead, true));
         }
 
-        public async Task<List<string>> AddAsync(IEnumerable<string> recipientIds, Notification template)
+        public async Task<(List<string> Recipients, List<string> Waiting)> AddAsync(IEnumerable<string> recipientIds, Notification template)
         {
             var recipients = recipientIds
                 .Where(id => !string.IsNullOrEmpty(id) && id != template.ActorId)
                 .Distinct()
                 .ToList();
 
+            if (template.Kind is NotificationKind.Post or NotificationKind.Comment or NotificationKind.Reaction)
+            {
+                recipients = recipients.Except(await GetBlockersAsync(recipients, template)).ToList();
+            }
+
             if (recipients.Count == 0)
             {
-                return recipients;
+                return (recipients, recipients);
             }
 
             var message = template.Message.Length > MaxMessage
@@ -125,7 +131,17 @@ namespace Tetas.Repositories.Implementations
             }
 
             await _context.SaveChangesAsync();
-            return recipients;
+            return (recipients, pending.Select(n => n.RecipientId).ToList());
+        }
+
+        private async Task<List<string>> GetBlockersAsync(List<string> recipients, Notification template)
+        {
+            return await _context.UserBlocks
+                .Where(b => b.BlockedId == template.ActorId && recipients.Contains(b.BlockerId)
+                            && !_context.GroupMembers.Any(m => m.GroupId == template.GroupId && m.UserId == b.BlockedId
+                                                               && (m.MemberType == MemberType.Admin || m.MemberType == MemberType.Moderator)))
+                .Select(b => b.BlockerId)
+                .ToListAsync();
         }
     }
 }

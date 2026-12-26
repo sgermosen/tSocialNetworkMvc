@@ -1,3 +1,4 @@
+@inject Tetas.Web.Services.Push.PushKeys PushKeys
 @{
     var signedIn = User.Identity.IsAuthenticated;
     var theme = Context.Request.Cookies["tema"];
@@ -8,6 +9,7 @@
 <head>
     <partial name="_Head" />
     <script src="~/js/site.js" asp-append-version="true" defer></script>
+    <script src="~/js/push.js" asp-append-version="true" defer></script>
     @if (signedIn)
     {
         <script src="~/js/lib/signalr.min.js" asp-append-version="true" defer></script>
@@ -15,7 +17,7 @@
     }
     @await RenderSectionAsync("Scripts", required: false)
 </head>
-<body class="@(signedIn ? "app" : "open")" data-user="@User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value">
+<body class="@(signedIn ? "app" : "open")" data-user="@User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value" data-push-key="@PushKeys.PublicKey">
     <a class="skip" href="#contenido">Saltar al contenido</a>
     @if (signedIn)
     {

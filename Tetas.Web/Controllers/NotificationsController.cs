@@ -5,6 +5,7 @@ namespace Tetas.Web.Controllers
     using System.Threading.Tasks;
     using Tetas.Repositories.Contracts;
     using Tetas.Web.Helpers;
+    using Tetas.Web.Services.Push;
 
     public class NotificationsController : PsBaseController
     {
@@ -12,11 +13,14 @@ namespace Tetas.Web.Controllers
 
         private readonly INotification _notifications;
         private readonly IChat _chats;
+        private readonly DeviceService _devices;
 
-        public NotificationsController(IUserHelper userHelper, INotification notifications, IChat chats) : base(userHelper)
+        public NotificationsController(IUserHelper userHelper, INotification notifications, IChat chats, DeviceService devices)
+            : base(userHelper)
         {
             _notifications = notifications;
             _chats = chats;
+            _devices = devices;
         }
 
         [HttpGet("/avisos")]
@@ -39,6 +43,25 @@ namespace Tetas.Web.Controllers
         {
             await _notifications.MarkReadAsync(UserId, id);
             return Redirect(Url.IsLocalUrl(a) ? a : "/avisos");
+        }
+
+        [HttpPost("/avisos/navegador")]
+        public async Task<IActionResult> AddBrowser(BrowserForm form)
+        {
+            if (!ModelState.IsValid)
+            {
+                return InvalidForm();
+            }
+
+            var result = await _devices.AddBrowserAsync(form, UserId);
+            return result.Succeeded ? NoContent() : Problem(result);
+        }
+
+        [HttpPost("/avisos/navegador/quitar")]
+        public async Task<IActionResult> RemoveBrowser(string endpoint)
+        {
+            await _devices.RemoveAsync(endpoint, UserId);
+            return NoContent();
         }
 
         [HttpGet("/contadores")]

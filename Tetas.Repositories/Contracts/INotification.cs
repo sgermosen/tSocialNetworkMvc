@@ -15,6 +15,6 @@ namespace Tetas.Repositories.Contracts
 
         Task MarkTargetReadAsync(string userId, string url);
 
-        Task<List<string>> AddAsync(IEnumerable<string> recipientIds, Notification template);
+        Task<(List<string> Recipients, List<string> Waiting)> AddAsync(IEnumerable<string> recipientIds, Notification template);
     }
 }

@@ -1,11 +1,18 @@
+using FirebaseAdmin;
+using FirebaseAdmin.Messaging;
+using Google.Apis.Auth.OAuth2;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using System;
+using System.Net.Http;
+using System.Threading;
 using Tetas.Infraestructure.Data;
 using Tetas.Repositories.Contracts;
 using Tetas.Repositories.Implementations;
 using Tetas.Web.Data;
 using Tetas.Web.Helpers;
 using Tetas.Web.Services;
+using Tetas.Web.Services.Push;
 
 public static class DependeciesContainer
 {
@@ -33,6 +40,7 @@ public static class DependeciesContainer
         services.AddScoped<IAttachment, AttachmentRepository>();
         services.AddScoped<IModeration, ModerationRepository>();
         services.AddScoped<IAccount, AccountRepository>();
+        services.AddScoped<IDevice, DeviceRepository>();
 
         #endregion
         #region My services
@@ -54,6 +62,30 @@ public static class DependeciesContainer
         services.AddHostedService<ReminderService>();
         services.AddTransient<SeedDb>();
         services.AddTransient<DemoData>();
+        #endregion
+        #region Push notices
+        services.AddScoped<DeviceService>();
+        services.AddSingleton<PushKeys>();
+        services.AddSingleton<PushQueue>();
+        services.AddHostedService<PushWorker>();
+        services.AddSingleton<IPushSender, BrowserPushSender>();
+        services.AddHttpClient(BrowserPushSender.ClientName, http => http.Timeout = TimeSpan.FromSeconds(15))
+            .SetHandlerLifetime(Timeout.InfiniteTimeSpan)
+            .ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler
+            {
+                AllowAutoRedirect = false,
+                PooledConnectionLifetime = TimeSpan.FromMinutes(5)
+            });
+
+        var credentials = configuration["Push:FirebaseCredentials"];
+        if (!string.IsNullOrWhiteSpace(credentials))
+        {
+            services.AddSingleton<IPushSender>(_ => new PhonePushSender(FirebaseMessaging.GetMessaging(FirebaseApp.Create(
+                new AppOptions
+                {
+                    Credential = CredentialFactory.FromFile<ServiceAccountCredential>(credentials).ToGoogleCredential()
+                }))));
+        }
         #endregion
     }
 }

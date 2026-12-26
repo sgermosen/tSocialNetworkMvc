@@ -22,3 +22,36 @@ self.addEventListener('fetch', event => {
         event.respondWith(fetch(event.request).catch(() => caches.match(event.request, { ignoreSearch: true })));
     }
 });
+
+async function notify(notice) {
+    const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    const mayBeSilent = /Chrome\/|Firefox\//.test(self.navigator.userAgent);
+    if (mayBeSilent && windows.some(page => page.visibilityState === 'visible')) {
+        return;
+    }
+
+    await self.registration.showNotification(notice.title, {
+        body: notice.body,
+        tag: notice.url,
+        renotify: notice.renotify,
+        icon: '/img/icon-192.png',
+        badge: '/img/icon-aviso.png',
+        lang: 'es',
+        data: notice.url
+    });
+}
+
+async function open(path) {
+    const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    const page = windows.find(item => new URL(item.url).pathname === path);
+    return page ? page.focus() : self.clients.openWindow(path);
+}
+
+self.addEventListener('push', event => {
+    event.waitUntil(notify(event.data.json()));
+});
+
+self.addEventListener('notificationclick', event => {
+    event.notification.close();
+    event.waitUntil(open(event.notification.data));
+});

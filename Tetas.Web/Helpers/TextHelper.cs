@@ -16,6 +16,20 @@ namespace Tetas.Web.Helpers
         private static readonly Regex Links = new Regex(@"https?://[^\s<>""]+",
             RegexOptions.Compiled | RegexOptions.IgnoreCase, TimeSpan.FromMilliseconds(200));
 
+        private static readonly Regex Spaces = new Regex(@"\s+", RegexOptions.Compiled);
+
+        public static string Excerpt(string text, int length)
+        {
+            var line = Spaces.Replace(text ?? string.Empty, " ").Trim();
+            if (line.Length <= length)
+            {
+                return line;
+            }
+
+            var end = char.IsHighSurrogate(line[length - 2]) ? length - 2 : length - 1;
+            return line.Substring(0, end).TrimEnd() + "…";
+        }
+
         public static IHtmlContent Rich(string text)
         {
             if (string.IsNullOrEmpty(text))

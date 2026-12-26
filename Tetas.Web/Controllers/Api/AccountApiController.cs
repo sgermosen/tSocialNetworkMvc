@@ -11,6 +11,7 @@ namespace Tetas.Web.Controllers.Api
     using Tetas.Web.Config;
     using Tetas.Web.Helpers;
     using Tetas.Web.Services;
+    using Tetas.Web.Services.Push;
 
     public class AccountApiController : ApiBaseController
     {
@@ -18,14 +19,16 @@ namespace Tetas.Web.Controllers.Api
         private readonly ClassService _classes;
         private readonly IChat _chats;
         private readonly INotification _notifications;
+        private readonly DeviceService _devices;
 
         public AccountApiController(IUserHelper userHelper, AccountService accounts, ClassService classes, IChat chats,
-            INotification notifications) : base(userHelper)
+            INotification notifications, DeviceService devices) : base(userHelper)
         {
             _accounts = accounts;
             _classes = classes;
             _chats = chats;
             _notifications = notifications;
+            _devices = devices;
         }
 
         private async Task<IActionResult> AccountAsync(ApplicationUser user)
@@ -87,6 +90,20 @@ namespace Tetas.Web.Controllers.Api
             var user = await CurrentUser();
             await _accounts.RemovePictureAsync(user);
             return await AccountAsync(user);
+        }
+
+        [HttpPost("me/phone")]
+        public async Task<IActionResult> AddPhone(PhoneForm form)
+        {
+            await _devices.AddPhoneAsync(form, UserId);
+            return NoContent();
+        }
+
+        [HttpPost("me/phone/remove")]
+        public async Task<IActionResult> RemovePhone(PhoneForm form)
+        {
+            await _devices.RemoveAsync(form.InstallationId, UserId);
+            return NoContent();
         }
 
         [HttpPost("me/confirmation")]
