@@ -1,4 +1,5 @@
 using System.Net;
+using System.Text.RegularExpressions;
 using Tetas.Tests.Support;
 
 namespace Tetas.Tests;
@@ -38,6 +39,18 @@ public class AccountTests : IClassFixture<Classroom>
 
         Assert.Contains(reason, page.Text);
         Assert.False(_room.App.Query(db => db.Users.Any(u => u.Email == pedro.Email)));
+    }
+
+    [Fact]
+    public async Task A_mistake_is_read_together_with_its_field()
+    {
+        var page = (await NewPerson().TryRegisterAsync(password: "corta1")).Expect(HttpStatusCode.OK);
+
+        var field = Regex.Match(page.Text, "<input[^>]*id=\"Password\"[^>]*>").Value;
+        Assert.Contains("aria-invalid=\"true\"", field);
+        Assert.Contains("aria-describedby=\"password-hint Password-error\"", field);
+        Assert.Matches("id=\"Password-error\"[^>]*>[^<]*8 caracteres", page.Text);
+        Assert.DoesNotContain("aria-invalid", Regex.Match(page.Text, "<input[^>]*id=\"Email\"[^>]*>").Value);
     }
 
     [Theory]

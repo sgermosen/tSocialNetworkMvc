@@ -66,8 +66,8 @@
                 <label for="Score">Nota <span class="soft">sobre @TextHelper.Score(Model.MaxScore)</span></label>
                 <input class="input score" type="number" id="Score" name="Score" min="0" max="@Model.MaxScore.ToString(System.Globalization.CultureInfo.InvariantCulture)" step="any" inputmode="decimal"
                        value="@work.Score?.ToString(System.Globalization.CultureInfo.InvariantCulture)" autofocus="@(work.Score == null)"
-                       data-val="true" data-val-range="La nota va de 0 a @TextHelper.Score(Model.MaxScore)." data-val-range-min="0" data-val-range-max="@Model.MaxScore.ToString(System.Globalization.CultureInfo.InvariantCulture)" />
-                <span class="field-validation-valid" data-valmsg-for="Score"></span>
+                       data-val="true" data-val-range="La nota va de 0 a @TextHelper.Score(Model.MaxScore)." data-val-range-min="0" data-val-range-max="@Model.MaxScore.ToString(System.Globalization.CultureInfo.InvariantCulture)" aria-describedby="Score-error" />
+                <span class="field-validation-valid" id="Score-error" data-valmsg-for="Score"></span>
             </div>
             <div class="field">
                 <label for="Feedback">Comentario</label>
