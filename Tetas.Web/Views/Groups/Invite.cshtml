@@ -1,0 +1,43 @@
+@model GroupDetailModel
+@{
+    ViewData["Title"] = "Invitar";
+    ViewData["Width"] = "narrow";
+    var link = (string)ViewData["Link"];
+    var host = new Uri(link).Authority;
+    var share = $"Entra a la clase {Model.Name} {Model.Section}".Trim() + $" con este enlace: {link} (código {Model.Code})";
+}
+
+<a class="back no-print" href="/clases/@Model.Id"><icon name="arrow-left" /> @Model.Name</a>
+
+@if (!Model.CodeEnabled)
+{
+    <div class="notice yellow no-print">
+        <icon name="lock" />
+        <p>El código está desactivado y nadie puede entrar. <a href="/clases/@Model.Id/ajustes">Actívalo en Ajustes</a>.</p>
+    </div>
+    <br />
+}
+
+<section class="poster" data-color="@Model.Color" data-pattern="@Model.Pattern">
+    <div class="label">
+        <h1>@Model.Name</h1>
+        <p>@(string.IsNullOrEmpty(Model.Section) ? "" : $"{Model.Section} · ")@Model.Owner.Name</p>
+        <img src="/clases/@Model.Id/qr.svg?c=@Model.Code" alt="Código QR para entrar a la clase" width="232" height="232" />
+        <p class="how">Escanea el QR o entra a <b>@host/unirse</b> y escribe</p>
+        <p class="code">@Model.Code</p>
+    </div>
+</section>
+
+<div class="row no-print invite-actions">
+    <button class="button" type="button" data-copy="@link"><icon name="link" /> Copiar enlace</button>
+    <a class="button outline" href="https://wa.me/?text=@Uri.EscapeDataString(share)" target="_blank" rel="noopener noreferrer"><icon name="share-2" /> Enviar por WhatsApp</a>
+    <button class="button outline" type="button" data-print><icon name="printer" /> Imprimir</button>
+    <button class="button outline" type="button" data-fullscreen=".poster"><icon name="maximize" /> Proyectar</button>
+</div>
+
+@if (Model.CanManage)
+{
+    <form class="no-print center" method="post" action="/clases/@Model.Id/codigo" data-confirm="¿Cambiar el código?" data-detail="El código y el enlace actuales dejan de funcionar. Quienes ya entraron siguen en la clase." data-yes="Cambiar código">
+        <button class="button plain"><icon name="refresh-cw" /> Cambiar el código</button>
+    </form>
+}

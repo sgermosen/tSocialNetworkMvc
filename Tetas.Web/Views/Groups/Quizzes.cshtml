@@ -1,0 +1,30 @@
+@model List<QuizModel>
+@{
+    Layout = "_ClassLayout";
+    ViewData["Title"] = "Quizzes";
+    var item = (GroupDetailModel)ViewData["Class"];
+}
+
+<div class="narrow-block stack loose">
+    @if (item.CanManage)
+    {
+        <div class="row"><a class="button" href="/clases/@item.Id/quizzes/nuevo"><icon name="plus" /> Crear un quiz</a></div>
+    }
+    @if (Model.Count == 0)
+    {
+        <div class="empty">
+            <icon name="trophy" />
+            <h2>No hay quizzes todavía</h2>
+            <p>@(item.IsStaff ? "Crea uno para jugarlo en vivo en el aula o para que practiquen en casa." : "Cuando tu docente publique uno, lo harás desde aquí.")</p>
+        </div>
+    }
+    else
+    {
+        <ul class="list">
+            @foreach (var quiz in Model)
+            {
+                <partial name="_QuizLine" model="quiz" />
+            }
+        </ul>
+    }
+</div>

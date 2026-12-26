@@ -1,0 +1,54 @@
+@model GroupPreviewModel
+@{
+    ViewData["Title"] = Model == null ? "Entrar a una clase" : $"Entrar a {Model.Name}";
+    ViewData["Width"] = "narrow";
+    var error = (string)ViewData["Error"];
+}
+
+@if (Model == null)
+{
+    <div class="door">
+        <h1>Entra a una clase</h1>
+        <p class="soft">Pídele el código a tu docente. Son 6 letras y números, como <b>K7M2QX</b>.</p>
+        <form class="stack" method="get" action="/unirse">
+            <div class="field">
+                <label for="codigo">Código de la clase</label>
+                <input class="input code" id="codigo" name="codigo" value="@ViewData["Code"]" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false" required autofocus aria-describedby="codigo-error" />
+                @if (error != null)
+                {
+                    <span class="field-validation-error" id="codigo-error">@error</span>
+                }
+            </div>
+            <button class="button big wide">Buscar la clase</button>
+        </form>
+    </div>
+}
+else
+{
+    <div class="door join">
+        <div class="cover" data-color="@Model.Color" data-pattern="@Model.Pattern">
+            <span class="label"><strong>@Model.Name</strong><span>@(Model.Section ?? Model.Owner.Name)</span></span>
+        </div>
+        <h1>@Model.Name</h1>
+        <div class="row who"><avatar person="Model.Owner" size="sm" /> @Model.Owner.Name · @TextHelper.Count(Model.StudentCount, "estudiante", "estudiantes")</div>
+        @if (Model.IsPending)
+        {
+            <div class="notice yellow"><icon name="clock" /><p>Ya pediste entrar. Te avisamos cuando te acepten.</p></div>
+        }
+        else if (User.Identity.IsAuthenticated)
+        {
+            <form method="post" action="/unirse/@Model.Code">
+                <button class="button big wide">@(Model.RequireApproval ? "Pedir entrar" : "Entrar a la clase")</button>
+            </form>
+            @if (Model.RequireApproval)
+            {
+                <p class="soft small">Tu docente revisa cada solicitud.</p>
+            }
+        }
+        else
+        {
+            <a class="button big wide" href="/registro?codigo=@Model.Code">Crear mi cuenta y entrar</a>
+            <a class="button outline big wide" href="/entrar?codigo=@Model.Code">Ya tengo cuenta</a>
+        }
+    </div>
+}

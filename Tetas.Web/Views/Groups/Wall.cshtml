@@ -1,0 +1,84 @@
+@model WallPage
+@{
+    Layout = "_ClassLayout";
+    ViewData["Title"] = Model.Class.Name;
+    var item = Model.Class;
+}
+
+@if (Model.Live != null)
+{
+    <a class="live-banner" href="/quizzes/@Model.Live.Id/en-vivo">
+        <icon name="radio" />
+        <span class="grow"><b>Quiz en vivo</b><br />@Model.Live.Title</span>
+        <span class="button yellow">Entrar</span>
+    </a>
+    <br />
+}
+
+<div class="columns">
+    <div class="feed" id="muro">
+        @if (item.CanPost)
+        {
+            <partial name="_Composer" model="item" />
+        }
+        @if (Model.Posts.Count == 0)
+        {
+            <div class="empty" data-empty>
+                <icon name="megaphone" />
+                <h2>El muro está en blanco</h2>
+                @if (item.IsStaff)
+                {
+                    <p>Publica tu primer aviso: a qué hora es la clase, qué hay que traer o una bienvenida. Todos recibirán una notificación.</p>
+                    @if (item.StudentCount == 0)
+                    {
+                        <div class="row"><a class="button outline" href="/clases/@item.Id/invitar">Primero, invita a tus estudiantes</a></div>
+                    }
+                }
+                else
+                {
+                    <p>Aquí verás los avisos y materiales de @item.Owner.Name.</p>
+                }
+            </div>
+        }
+        <partial name="_PostList" model="Model.Posts" />
+    </div>
+
+    <div class="aside stack">
+        @if (item.IsStaff && item.CodeEnabled && !item.Archived)
+        {
+            <section class="sheet stack tight">
+                <h2>Código para entrar</h2>
+                <p class="code">@item.Code</p>
+                <div class="row">
+                    <button class="button outline" type="button" data-copy="@item.Code"><icon name="copy" /> Copiar</button>
+                    <a class="button plain" href="/clases/@item.Id/invitar">Cartel y QR</a>
+                </div>
+            </section>
+        }
+        @if (Model.Upcoming.Count > 0)
+        {
+            <section>
+                <div class="section-title"><h2>@(item.IsStaff ? "Tareas activas" : "Por entregar")</h2></div>
+                <ul class="list">
+                    @foreach (var assignment in Model.Upcoming)
+                    {
+                        <partial name="_AssignmentLine" model="assignment" />
+                    }
+                </ul>
+            </section>
+        }
+        @if (!string.IsNullOrEmpty(item.Description))
+        {
+            <section class="sheet">
+                <h2>Sobre la clase</h2>
+                <div class="pretty">@TextHelper.Rich(item.Description)</div>
+            </section>
+        }
+        @if (!item.IsOwner)
+        {
+            <form method="post" action="/clases/@item.Id/salir" data-confirm="¿Salir de @item.Name?" data-detail="Dejarás de ver el muro, las tareas y tus notas de esta clase." data-yes="Salir de la clase">
+                <button class="button plain"><icon name="door-open" /> Salir de la clase</button>
+            </form>
+        }
+    </div>
+</div>

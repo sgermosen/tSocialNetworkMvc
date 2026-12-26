@@ -1,0 +1,35 @@
+@model List<PostModel>
+@{
+    ViewData["Title"] = "Comunidad";
+    ViewData["Width"] = "narrow";
+    ViewData["PickerHint"] = null;
+}
+
+<div class="page-head">
+    <div>
+        <h1>Comunidad</h1>
+        <p>Un muro para todas las personas de @BrandOptions.Value.Name, sin importar la clase.</p>
+    </div>
+</div>
+
+<div class="feed" id="muro">
+    <form class="sheet composer stack" method="post" action="/comunidad" enctype="multipart/form-data" data-remote data-target="#muro" data-swap="after-composer" data-reset>
+        <div>
+            <label class="sr" for="nuevo-cuerpo">Mensaje</label>
+            <textarea class="area" id="nuevo-cuerpo" name="Body" rows="2" maxlength="4000" data-autosize placeholder="Comparte algo con todos"></textarea>
+        </div>
+        <div class="extra">
+            <partial name="_FilePicker" model="null" />
+            <div class="row"><button class="button"><icon name="send" /> Publicar</button></div>
+        </div>
+    </form>
+    @if (Model.Count == 0)
+    {
+        <div class="empty" data-empty>
+            <icon name="school" />
+            <h2>Nadie ha escrito todavía</h2>
+            <p>Rompe el hielo: comparte un evento, un logro de tu clase o un recurso que te sirvió.</p>
+        </div>
+    }
+    <partial name="_PostList" model="Model" />
+</div>

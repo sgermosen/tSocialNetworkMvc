@@ -1,891 +1,431 @@
-﻿namespace Tetas.Web.Controllers
+namespace Tetas.Web.Controllers
 {
-    using Domain.Entities;
-    using Helpers;
+    using Common.ViewModels;
+    using Domain.Helpers;
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
-    using Microsoft.EntityFrameworkCore;
-    using Microsoft.Extensions.Configuration;
-    using Models;
-    using Repositories.Contracts;
-    using System;
+    using Microsoft.AspNetCore.Mvc.Rendering;
+    using Microsoft.AspNetCore.RateLimiting;
+    using Microsoft.Extensions.Options;
+    using QRCoder;
     using System.Linq;
+    using System.Text;
     using System.Threading.Tasks;
-    using Tetas.Domain.Helpers;
-    using Tetas.Infraestructure;
+    using Tetas.Repositories.Contracts;
+    using Tetas.Repositories.Implementations;
+    using Tetas.Web.Config;
+    using Tetas.Web.Helpers;
+    using Tetas.Web.Services;
 
-    [Authorize]
     public class GroupsController : PsBaseController
     {
-        private readonly IGroup _groupRepository;
-        // private readonly IConfiguration _configuration;
-        //  private readonly IPsSelectList _psSelectList;
+        private readonly ClassService _classes;
+        private readonly PostService _posts;
+        private readonly AssignmentService _assignments;
+        private readonly QuizService _quizzes;
+        private readonly IGroup _groups;
+        private readonly IPsSelectList _selectList;
+        private readonly INotification _notifications;
+        private readonly BrandOptions _brand;
 
-        //  private readonly Repository<Privacy> _privacyRepo;
-        // private readonly Repository<GroupType> _groupTypeRepo;
-        private readonly ApplicationDbContext _context;
-        private readonly IContentSanitizer _sanitizer;
-
-        public GroupsController(IUserHelper userHelper,
-            IConfiguration configuration,
-            IPsSelectList psSelectList,
-            IGroup groupRepository, ApplicationDbContext context,
-            IContentSanitizer sanitizer) : base(userHelper, configuration, psSelectList)
+        public GroupsController(IUserHelper userHelper, ClassService classes, PostService posts, AssignmentService assignments,
+            QuizService quizzes, IGroup groups, IPsSelectList selectList, INotification notifications,
+            IOptions<BrandOptions> brand) : base(userHelper)
         {
-            _groupRepository = groupRepository;
-            _context = context;
-            _sanitizer = sanitizer;
-            //  _configuration = configuration;
-            // _psSelectList = psSelectList;
-            // _genericSelectList = new GenericSelectList();
-            //  UserHelper = userHelper;
-            //  _privacyRepo = new Repository<Privacy>(context);
-            // _groupTypeRepo = new Repository<GroupType>(context);
+            _classes = classes;
+            _posts = posts;
+            _assignments = assignments;
+            _quizzes = quizzes;
+            _groups = groups;
+            _selectList = selectList;
+            _notifications = notifications;
+            _brand = brand.Value;
         }
 
-        private async Task<bool> CanPostOrComment(long groupId)
-        {
-            var user = await CurrentUser();
-
-            var gMember = await _context.GroupMembers.
-                Where(p => p.Group.Id == groupId
-                && p.User == user
-                && !p.Banned
-                && p.State)
-                .FirstOrDefaultAsync();
-
-            if (gMember == null)
-            {
-                return false;
-            }
-            return true;
-
-        }
-
-        #region PostComments
-
-        public async Task<IActionResult> Comment(long id, long groupId)
-        {
-
-            if (!await CanPostOrComment(groupId))
-            {
-                return Unauthorized();
-            }
-
-            var postComment = new GroupPostCommentViewModel
-            {
-                PostId = id,
-                GroupId = groupId
-            };
-
-            return View(postComment);
-        }
-
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Comment(GroupPostCommentViewModel vm)
-        {
-            if (ModelState.IsValid)
-            {
-                var user = await CurrentUser();
-
-                var post = await _groupRepository.GetPostByIdAsync(vm.PostId);
-                if (post == null)
-                {
-                    return NotFound();
-                }
-                var comment = new GroupPostComment
-                {
-                    Name = vm.Name,
-                    Body = _sanitizer.Sanitize(vm.Body),
-                    Post = post,
-                    Owner = user,
-                    CreationDate = DateTime.UtcNow
-                };
-
-                await _groupRepository.AddCommentAsync(comment);
-
-                return RedirectToAction(nameof(SwitchToTabs), new { tabname = "GroupPosts", id = vm.GroupId });
-            }
-            return View(vm);
-        }
-
-        public async Task<IActionResult> EditComment(long? id, long groupId)
-        {
-            if (id == null)
-            {
-                return NotFound();
-            }
-
-            var comment = await _groupRepository.GetPostCommentByIdAsync(id.Value);
-
-            if (comment == null)
-            {
-                return NotFound();
-            }
-
-            if (comment.Owner.Email != User.Identity.Name)
-            {
-                return Unauthorized();
-            }
-
-            var postComment = new GroupPostCommentViewModel
-            {
-                GroupId = groupId,
-                Id = comment.Id,
-                PostId = comment.Post.Id,
-                Body = comment.Body,
-                Name = comment.Name,
-                CreationDate = comment.CreationDate,
-                Owner = comment.Owner,
-                Post = comment.Post,
-                OwnerId = comment.Owner.Id
-            };
-            return View(postComment);
-
-        }
-
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> EditComment(long id, GroupPostCommentViewModel vm)
-        {
-            if (id != vm.Id)
-            {
-                return NotFound();
-            }
-
-            if (ModelState.IsValid)
-            {
-                var user = await CurrentUser();
-                if (user == null || user.Id != vm.OwnerId)
-                {
-                    return NotFound();
-                }
-                //var post = await _groupRepository.GetPostByIdAsync(vm.PostId);
-                //if (post == null)
-                //{
-                //    return NotFound();
-                //}
-
-                var comment = await _groupRepository.GetPostCommentByIdAsync(vm.Id);
-
-                comment.Name = vm.Name;
-                comment.Body = _sanitizer.Sanitize(vm.Body);
-                comment.UpdatedDate = DateTime.UtcNow;
-
-                try
-                {
-                    await _groupRepository.UpdateCommentAsync(comment);
-                }
-                catch (DbUpdateConcurrencyException)
-                {
-                    if (!await PostCommentExists(comment.Id))
-                    {
-                        return NotFound();
-                    }
-                    else
-                    {
-                        throw;
-                    }
-                }
-                return RedirectToAction(nameof(SwitchToTabs), new { tabname = "GroupPosts", id = vm.GroupId });
-
-            }
-            return View(vm);
-        }
-
-        public async Task<IActionResult> DeleteComment(long? id)
-        {
-            if (id == null)
-            {
-                return NotFound();
-            }
-
-            var comment = await _groupRepository.GetPostCommentByIdAsync(id.Value);
-
-            if (comment == null)
-            {
-                return NotFound();
-            }
-            if (comment.Owner.Email != User.Identity.Name)
-            {
-                return Unauthorized();
-            }
-
-            return View(comment);
-        }
-
-        [HttpPost, ActionName("DeleteComment")]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> DeleteCommentConfirmed(long id)
-        {
-            var comment = await _groupRepository.GetPostCommentByIdAsync(id);
-            var groupId = comment.Post.Group.Id;
-            await _groupRepository.DeleteCommentAsync(comment);
-            return RedirectToAction(nameof(Details), new { id = groupId });
-        }
-
-        private async Task<bool> PostCommentExists(long id)
-        {
-            return await _groupRepository.CommentExistAsync(id);
-        }
-        #endregion
-
-        #region Post
-        public async Task<IActionResult> PostInGroup(long id)
-        {
-            if (!await CanPostOrComment(id))
-            {
-                return Unauthorized();
-            }
-
-            var group = await _groupRepository.GetByIdAsync(id);
-            if (group == null)
-            {
-                return NotFound();
-            }
-            var postComment = new GroupPostViewModel
-            {
-                Group = group,
-                GroupId = group.Id
-            };
-            return View(postComment);
-        }
-
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> PostInGroup(GroupPostViewModel vm)
-        {
-            if (ModelState.IsValid)
-            {
-                var user = await UserHelper.GetUserByEmailAsync(User.Identity.Name);
-                if (user == null)
-                {
-                    return NotFound();
-                }
-                var group = await _groupRepository.GetByIdAsync(vm.GroupId);
-                if (group == null)
-                {
-                    return NotFound();
-                }
-                var post = new GroupPost
-                {
-                    Name = vm.Name,
-                    Body = _sanitizer.Sanitize(vm.Body),
-                    Group = group
-                };
-                post.Owner = user;
-                post.CreationDate = DateTime.UtcNow;
-
-                await _groupRepository.AddPostAsync(post);
-
-                return RedirectToAction(nameof(SwitchToTabs), new { tabname = "GroupPosts", group.Id });
-
-            }
-            return View(vm);
-        }
-
-        public async Task<IActionResult> EditPost(long? id, long groupId)
-        {
-            if (id == null)
-            {
-                return NotFound();
-            }
-
-            var post = await _groupRepository.GetPostByIdAsync(id.Value);
-
-            if (post == null)
-            {
-                return NotFound();
-            }
-
-            if (post.Owner.Email != User.Identity.Name)
-            {
-                return Unauthorized();
-            }
-
-            var vm = new GroupPostViewModel
-            {
-                GroupId = groupId,
-                Id = post.Id,
-                Body = post.Body,
-                Name = post.Name,
-                CreationDate = post.CreationDate,
-                Owner = post.Owner,
-                OwnerId = post.Owner.Id
-            };
-            return View(vm);
-
-        }
-
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> EditPost(long id, GroupPostViewModel vm)
-        {
-            if (id != vm.Id)
-            {
-                return NotFound();
-            }
-
-            if (ModelState.IsValid)
-            {
-                var user = await CurrentUser();
-                if (user == null || user.Id != vm.OwnerId)
-                {
-                    return NotFound();
-                }
-                var post = await _groupRepository.GetPostByIdAsync(vm.Id);
-                if (post == null)
-                {
-                    return NotFound();
-                }
-
-                post.Name = vm.Name;
-                post.Body = _sanitizer.Sanitize(vm.Body);
-                post.UpdatedDate = DateTime.UtcNow;
-
-                try
-                {
-                    await _groupRepository.UpdatePostAsync(post);
-                }
-                catch (DbUpdateConcurrencyException)
-                {
-                    if (!await PostCommentExists(post.Id))
-                    {
-                        return NotFound();
-                    }
-                    else
-                    {
-                        throw;
-                    }
-                }
-                return RedirectToAction(nameof(SwitchToTabs), new { tabname = "GroupPosts", id = vm.GroupId });
-
-            }
-            return View(vm);
-        }
-
-        public async Task<IActionResult> DeletePost(long? id)
-        {
-            if (id == null)
-            {
-                return NotFound();
-            }
-
-            var post = await _groupRepository.GetPostByIdAsync(id.Value);
-
-            if (post == null)
-            {
-                return NotFound();
-            }
-            if (post.Owner.Email != User.Identity.Name)
-            {
-                return Unauthorized();
-            }
-
-            return View(post);
-        }
-
-        [HttpPost, ActionName("DeletePost")]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> DeletePostConfirmed(long id)
-        {
-            var post = await _groupRepository.GetPostByIdAsync(id);
-            var groupId  = post.Group.Id;
-            await _groupRepository.DeletePostAsync(post);
-            return RedirectToAction(nameof(Details), new { id = groupId });
-        }
-
-        private async Task<bool> PostExists(long id)
-        {
-            return await _groupRepository.PostExistAsync(id);
-        }
-        #endregion              
-
-        #region Group
+        [HttpGet("/clases")]
         public async Task<IActionResult> Index()
         {
-            var user = await UserHelper.GetUserByEmailAsync(User.Identity.Name);
-            ViewBag.MyGroup = await _groupRepository.GetPublicAndMyGroupsAsync(user.Id);
-            return View();
+            ViewData["Kind"] = (await CurrentUser()).Kind;
+            return View(await _groups.GetMyGroupsAsync(UserId));
         }
 
-        public async Task<IActionResult> Aprove(long id)
-        {
-
-            var gMember = await _context.GroupMembers.Include(g => g.Group)
-                .Include(u => u.User)
-                .Where(p => p.Id == id).FirstOrDefaultAsync();
-
-            if (gMember == null)
-            {
-                return NotFound();
-            }
-
-            var user = await CurrentUser();
-
-            if (!_context.GroupMembers.Any(p => p.Group.Id == gMember.Group.Id &&
-                                          p.User.Id == user.Id &&
-                                          ((int)p.MemberType == 2 || (int)p.MemberType == 3)))
-            {
-                return Unauthorized();
-            }
-            if (gMember.Banned)
-            {
-                return Unauthorized();
-            }
-
-            if (gMember.State)
-            {
-                return RedirectToAction(nameof(SwitchToTabs), new { tabname = "GroupPosts", gMember.Group.Id });
-            }
-
-
-            gMember.State = true;
-
-            _context.Update(gMember);
-            await _context.SaveChangesAsync();
-
-
-            return RedirectToAction(nameof(SwitchToTabs), new { tabname = "GroupMember", gMember.Group.Id });
-        }
-
-        public async Task<IActionResult> Ban(long id)
-        {
-            var gMember = await _context.GroupMembers.Include(g => g.Group)
-                .Include(u => u.User)
-                .Where(p => p.Id == id).FirstOrDefaultAsync();
-
-            if (gMember == null)
-            {
-                return NotFound();
-            }
-
-            var user = await CurrentUser();
-
-            if (!_context.GroupMembers.Any(p => p.Group.Id == gMember.Group.Id &&
-                                          p.User.Id == user.Id &&
-                                          ((int)p.MemberType == 2 || (int)p.MemberType == 3)))
-            {
-                return Unauthorized();
-            }
-            if (gMember.Banned)
-            {
-                return Unauthorized();
-            }
-
-            gMember.Banned = true;
-
-            _context.Update(gMember);
-            await _context.SaveChangesAsync();
-
-            return RedirectToAction(nameof(SwitchToTabs), new { tabname = "GroupMember", gMember.Group.Id });
-        }
-
-        public async Task<IActionResult> RemoveBan(long id)
-        {
-            var gMember = await _context.GroupMembers.Include(g => g.Group)
-                .Include(u => u.User)
-                .Where(p => p.Id == id).FirstOrDefaultAsync();
-
-            if (gMember == null)
-            {
-                return NotFound();
-            }
-
-            var user = await CurrentUser();
-
-            if (!_context.GroupMembers.Any(p => p.Group.Id == gMember.Group.Id &&
-                                          p.User.Id == user.Id &&
-                                          ((int)p.MemberType == 2 || (int)p.MemberType == 3)))
-            {
-                return Unauthorized();
-            }
-
-            gMember.Banned = false;
-
-            _context.Update(gMember);
-            await _context.SaveChangesAsync();
-
-            return RedirectToAction(nameof(SwitchToTabs), new { tabname = "GroupMember", gMember.Group.Id });
-        }
-
-        public async Task<IActionResult> Reject(long id)
-        {
-
-            var gMember = await _context.GroupMembers.Include(g => g.Group)
-                .Include(u => u.User)
-                .Where(p => p.Id == id).FirstOrDefaultAsync();
-
-            if (gMember == null)
-            {
-                return NotFound();
-            }
-
-            var user = await CurrentUser();
-
-            if (!_context.GroupMembers.Any(p => p.Group.Id == gMember.Group.Id &&
-                                          p.User.Id == user.Id &&
-                                          ((int)p.MemberType == 2 || (int)p.MemberType == 3)))
-            {
-                return Unauthorized();
-            }
-
-            if (gMember.Banned)
-            {
-                return Unauthorized();
-            }
-
-            gMember.State = true;
-
-            _context.Remove(gMember);
-            await _context.SaveChangesAsync();
-
-            return RedirectToAction(nameof(SwitchToTabs), new { tabname = "GroupMember", gMember.Group.Id });
-        }
-
-        public async Task<IActionResult> Join(long id, string reason = "")
-        {
-            var group = await _context.Groups.FindAsync(id);
-            if (group == null)
-            {
-                return NotFound();
-            }
-
-            var user = await CurrentUser();
-
-            var gMember = await _context.GroupMembers.Where(p => p.Group.Id == id && p.User.Id == user.Id).FirstOrDefaultAsync();
-
-            if (gMember != null && gMember.Banned)
-            {
-                return Unauthorized();
-            }
-
-            if (gMember != null && !gMember.State)
-            {
-                return RedirectToAction(nameof(SwitchToTabs), new { tabname = "GroupPosts", group.Id });
-            }
-
-            if (gMember == null)
-            {
-                if (string.IsNullOrEmpty(reason))
-                {
-                    reason = "I Want to be Joined to this group";
-                }
-
-                gMember = new GroupMember
-                {
-                    Name = reason,
-                    Group = group,
-                    ApplicationDate = DateTime.UtcNow,
-                    User = user,
-                    Banned = false,
-                    State = false,
-                    Applied = true,
-                    MemberType = (MemberType)1,
-                };
-
-                await _context.GroupMembers.AddAsync(gMember);
-                await _context.SaveChangesAsync();
-            }
-
-            return RedirectToAction(nameof(Index));
-        }
-
-        public async Task<IActionResult> Leave(long id)
-        {
-            var group = await _context.Groups.FindAsync(id);
-            if (group == null)
-            {
-                return NotFound();
-            }
-
-            var user = await CurrentUser();
-
-            var gMember = await _context.GroupMembers.Where(p => p.Group.Id == id && p.User.Id == user.Id).FirstOrDefaultAsync();
-
-            if (gMember != null && gMember.Banned)
-            {
-                return Unauthorized();
-            }
-
-            //if (gMember != null && !gMember.State)
-            //{
-            //    return RedirectToAction(nameof(SwitchToTabs), new { tabname = "GroupPosts", group.Id });
-            //}
-
-            if (gMember != null)
-            {
-                _context.GroupMembers.Remove(gMember);
-                await _context.SaveChangesAsync();
-            }
-
-            return RedirectToAction(nameof(Index));
-        }
-
-        public async Task<IActionResult> Details(long? id, GroupTabViewModel vm)
-        {
-            if (id == null)
-            {
-                return NotFound();
-            }
-
-            if (vm == null)
-            {
-                vm = new GroupTabViewModel
-                {
-                    ActiveTab = Tab.GroupPosts
-                };
-            }
-
-            var group = await _groupRepository.GetGroupWithPostsAndComments(id.Value);
-
-            if (group == null)
-            {
-                return NotFound();
-            }
-
-            vm.Name = group.Name;
-            vm.Description = group.Description;
-            vm.Id = id.Value;
-            vm.Owner = group.Owner;
-
-            return View(vm);
-        }
-
-        public IActionResult SwitchToTabs(string tabname, long id)
-        {
-            var vm = new GroupTabViewModel
-            {
-                Id = id
-            };
-            switch (tabname)
-            {
-                case "Info":
-                    vm.ActiveTab = Tab.Info;
-                    break;
-                case "GroupsMembers":
-                    vm.ActiveTab = Tab.GroupMembers;
-                    break;
-                case "GroupPosts":
-                    vm.ActiveTab = Tab.GroupPosts;
-                    break;
-                default:
-                    vm.ActiveTab = Tab.GroupPosts;
-                    break;
-            }
-            return RedirectToAction("Details", vm);
-        }
-
+        [HttpGet("/clases/nueva")]
         public async Task<IActionResult> Create()
         {
-            var groupTypes = await PsSelectList.GetListGroupTypes();
-
-            var privacies = await PsSelectList.GetListPrivacies();
-
-            var group = new GroupViewModel
-            {
-                Privacies = GenericSelectList.CreateSelectList(privacies, x => x.Id, x => x.Name),
-                GroupTypes = GenericSelectList.CreateSelectList(groupTypes, x => x.Id, x => x.Name)
-            };
-
-            return View(group);
+            await LoadTypesAsync();
+            var used = (await _groups.GetMyGroupsAsync(UserId)).Select(g => g.Color).ToList();
+            var start = ClassColors.All.ToList().IndexOf(ClassColors.Default);
+            var free = ClassColors.All.Skip(start).Concat(ClassColors.All.Take(start)).FirstOrDefault(c => !used.Contains(c));
+            return View(new GroupForm { Color = free ?? ClassColors.Default });
         }
 
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create(GroupViewModel vm)
+        [HttpPost("/clases/nueva")]
+        public async Task<IActionResult> Create(GroupForm form)
         {
-            if (ModelState.IsValid)
+            if (!ModelState.IsValid)
             {
-                var user = await UserHelper.GetUserByEmailAsync(User.Identity.Name);
-                if (user == null)
+                await LoadTypesAsync();
+                return View(form);
+            }
+
+            var group = (await _classes.CreateAsync(form, UserId)).Value;
+            return Redirect($"/clases/{group.Id}/invitar");
+        }
+
+        private async Task LoadTypesAsync()
+        {
+            ViewData["Types"] = await _selectList.GetListGroupTypes();
+        }
+
+        private async Task<GroupDetailModel> LoadAsync(long id, string tab)
+        {
+            var result = await _classes.GetDetailAsync(id, UserId);
+            if (result.Succeeded)
+            {
+                ViewData["Tab"] = tab;
+                ViewData["Class"] = result.Value;
+            }
+
+            return result.Value;
+        }
+
+        [HttpGet("/clases/{id:long}")]
+        public async Task<IActionResult> Wall(long id)
+        {
+            var detail = await LoadAsync(id, "muro");
+            if (detail == null)
+            {
+                return NotFound();
+            }
+
+            var assignments = (await _assignments.GetForGroupAsync(id, UserId)).Value;
+            var page = new WallPage
+            {
+                Class = detail,
+                Posts = (await _posts.GetWallAsync(id, UserId, null)).Value,
+                Upcoming = assignments
+                    .Where(a => detail.IsStaff
+                        ? a.ToGradeCount > 0 || a.DueAt == null || a.DueAt > System.DateTime.UtcNow
+                        : a.Status == WorkStatus.Pending || a.Status == WorkStatus.Missing || a.Status == WorkStatus.Returned)
+                    .OrderBy(a => a.DueAt ?? System.DateTime.MaxValue).Take(4).ToList(),
+                Live = (await _quizzes.GetForGroupAsync(id, UserId)).Value.FirstOrDefault(q => q.IsLive)
+            };
+            await _notifications.MarkTargetReadAsync(UserId, $"/clases/{id}");
+            return View(page);
+        }
+
+        [HttpGet("/clases/{id:long}/publicaciones")]
+        public async Task<IActionResult> MorePosts(long id, long antes)
+        {
+            var result = await _posts.GetWallAsync(id, UserId, antes);
+            return result.Succeeded ? PartialView("_PostList", result.Value) : Problem(result);
+        }
+
+        [HttpGet("/clases/{id:long}/tareas")]
+        public async Task<IActionResult> Assignments(long id)
+        {
+            if (await LoadAsync(id, "tareas") == null)
+            {
+                return NotFound();
+            }
+
+            return View((await _assignments.GetForGroupAsync(id, UserId)).Value);
+        }
+
+        [HttpGet("/clases/{id:long}/quizzes")]
+        public async Task<IActionResult> Quizzes(long id)
+        {
+            if (await LoadAsync(id, "quizzes") == null)
+            {
+                return NotFound();
+            }
+
+            return View((await _quizzes.GetForGroupAsync(id, UserId)).Value);
+        }
+
+        [HttpGet("/clases/{id:long}/personas")]
+        public async Task<IActionResult> Members(long id)
+        {
+            if (await LoadAsync(id, "personas") == null)
+            {
+                return NotFound();
+            }
+
+            await _notifications.MarkTargetReadAsync(UserId, $"/clases/{id}/personas");
+            return View((await _classes.GetMembersAsync(id, UserId)).Value);
+        }
+
+        [HttpGet("/clases/{id:long}/notas")]
+        public async Task<IActionResult> Grades(long id)
+        {
+            if (await LoadAsync(id, "notas") == null)
+            {
+                return NotFound();
+            }
+
+            return View((await _classes.GetGradebookAsync(id, UserId)).Value);
+        }
+
+        [HttpGet("/clases/{id:long}/notas.csv")]
+        public async Task<IActionResult> GradesFile(long id)
+        {
+            var detail = (await _classes.GetDetailAsync(id, UserId)).Value;
+            if (detail == null || !detail.IsStaff)
+            {
+                return NotFound();
+            }
+
+            var book = (await _classes.GetGradebookAsync(id, UserId)).Value;
+            var csv = new StringBuilder();
+            csv.AppendLine(string.Join(",", new[] { "Estudiante" }
+                .Concat(book.Assignments.Select(a => $"{a.Title} ({TextHelper.Score(a.MaxScore)})"))
+                .Append("Promedio %").Select(Cell)));
+
+            foreach (var row in book.Rows)
+            {
+                csv.AppendLine(string.Join(",", new[] { row.Student.Name }
+                    .Concat(book.Assignments.Select(a => Number(row.Cells[a.Id].Score)))
+                    .Append(Number(row.Average)).Select(Cell)));
+            }
+
+            var bytes = Encoding.UTF8.GetPreamble().Concat(Encoding.UTF8.GetBytes(csv.ToString())).ToArray();
+            return File(bytes, "text/csv; charset=utf-8", $"notas-{Slug(detail.Name)}.csv");
+        }
+
+        private static string Number(double? value)
+        {
+            return value?.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture) ?? "";
+        }
+
+        private static string Cell(string value)
+        {
+            var text = value ?? "";
+            if (text.Length > 0 && "=+-@\t\r".Contains(text[0]))
+            {
+                text = "'" + text;
+            }
+
+            return $"\"{text.Replace("\"", "\"\"")}\"";
+        }
+
+        private static string Slug(string text)
+        {
+            var slug = new string(text.ToLowerInvariant().Select(c => char.IsAsciiLetterOrDigit(c) ? c : '-').ToArray()).Trim('-');
+            return slug.Length == 0 ? "clase" : slug;
+        }
+
+        [HttpGet("/clases/{id:long}/ajustes")]
+        public async Task<IActionResult> Settings(long id)
+        {
+            var detail = await LoadAsync(id, "ajustes");
+            if (detail == null)
+            {
+                return NotFound();
+            }
+
+            if (!detail.IsStaff)
+            {
+                return Problem(Result.Forbidden());
+            }
+
+            await LoadTypesAsync();
+            var access = await _classes.GetAccessAsync(id, UserId);
+            return View(new GroupForm
+            {
+                Name = detail.Name,
+                Section = detail.Section,
+                Description = detail.Description,
+                Color = detail.Color,
+                TypeId = access.Group.Type?.Id ?? 0,
+                RequireApproval = detail.RequireApproval,
+                CodeEnabled = detail.CodeEnabled,
+                StudentsCanPost = detail.StudentsCanPost,
+                StudentsCanMessage = detail.StudentsCanMessage
+            });
+        }
+
+        [HttpPost("/clases/{id:long}/ajustes")]
+        public async Task<IActionResult> Settings(long id, GroupForm form)
+        {
+            if (!ModelState.IsValid)
+            {
+                if (await LoadAsync(id, "ajustes") == null)
                 {
                     return NotFound();
                 }
 
-                var group = await MakeGroup(vm, user, true);
-
-                await _groupRepository.AddAsync(group);
-
-                var gMember = new GroupMember
-                {
-                    Name = "I am the Admin",
-                    Group = group,
-                    ApplicationDate = DateTime.UtcNow,
-                    User = user,
-                    Banned = false,
-                    State = true,
-                    Applied = true,
-                    MemberType = MemberType.Admin,
-                };
-
-                await _context.GroupMembers.AddAsync(gMember);
-                await _context.SaveChangesAsync();
-
-                return RedirectToAction(nameof(SwitchToTabs), new { tabname = "GroupPosts", group.Id });
+                await LoadTypesAsync();
+                return View(form);
             }
 
-            return View(vm);
+            var result = await _classes.UpdateAsync(id, form, UserId);
+            if (!result.Succeeded)
+            {
+                return Problem(result);
+            }
+
+            Toast("Guardamos los cambios de la clase.");
+            return Redirect($"/clases/{id}/ajustes");
         }
 
-        public async Task<Group> MakeGroup(GroupViewModel view,
-            ApplicationUser user, bool creating)
+        [HttpPost("/clases/{id:long}/archivar")]
+        public async Task<IActionResult> Archive(long id, bool archivada)
         {
-            var group = new Group
+            var result = await _classes.SetArchivedAsync(id, archivada, UserId);
+            if (!result.Succeeded)
             {
-                Name = view.Name,
-                Description = view.Description,
-                Type = await PsSelectList.GetGroupTypeAsync(view.TypeId),
-                Privacy = await PsSelectList.GetPrivacyAsync(view.PrivacyId)
+                return Problem(result);
+            }
+
+            Toast(archivada
+                ? "Archivaste la clase. Todos pueden leerla, pero nadie puede escribir."
+                : "La clase está activa otra vez.");
+            return Redirect($"/clases/{id}/ajustes");
+        }
+
+        [HttpPost("/clases/{id:long}/codigo")]
+        public async Task<IActionResult> RegenerateCode(long id)
+        {
+            var result = await _classes.RegenerateCodeAsync(id, UserId);
+            if (!result.Succeeded)
+            {
+                return Problem(result);
+            }
+
+            Toast("Este es tu código nuevo. El anterior ya no funciona.");
+            return Redirect($"/clases/{id}/invitar");
+        }
+
+        [HttpGet("/clases/{id:long}/invitar")]
+        public async Task<IActionResult> Invite(long id)
+        {
+            var detail = await LoadAsync(id, "invitar");
+            if (detail == null || !detail.IsStaff)
+            {
+                return NotFound();
+            }
+
+            ViewData["Link"] = InviteLink(detail.Code);
+            return View(detail);
+        }
+
+        [HttpGet("/clases/{id:long}/qr.svg")]
+        public async Task<IActionResult> QrCode(long id)
+        {
+            var detail = (await _classes.GetDetailAsync(id, UserId)).Value;
+            if (detail == null || !detail.IsStaff)
+            {
+                return NotFound();
+            }
+
+            using var generator = new QRCodeGenerator();
+            using var data = generator.CreateQrCode(InviteLink(detail.Code), QRCodeGenerator.ECCLevel.M);
+            var svg = new SvgQRCode(data).GetGraphic(8, "#16241d", "#fffdf6", true, SvgQRCode.SizingMode.ViewBoxAttribute);
+            return Content(svg, "image/svg+xml", Encoding.UTF8);
+        }
+
+        private string InviteLink(string code)
+        {
+            return _brand.Link(Request, $"/unirse/{code}");
+        }
+
+        [HttpPost("/clases/{id:long}/salir")]
+        public async Task<IActionResult> Leave(long id)
+        {
+            var wasMember = (await _classes.GetAccessAsync(id, UserId)).IsMember;
+            var result = await _classes.LeaveAsync(id, UserId);
+            if (!result.Succeeded)
+            {
+                Toast(result.Message);
+                return Redirect($"/clases/{id}");
+            }
+
+            Toast(wasMember ? "Saliste de la clase." : "Cancelaste tu solicitud.");
+            return Redirect(wasMember ? "/clases" : "/");
+        }
+
+        [HttpPost("/clases/{id:long}/personas/{memberId:long}/{accion}")]
+        public async Task<IActionResult> ChangeMember(long id, long memberId, string accion, MemberType rol)
+        {
+            var (result, message) = accion switch
+            {
+                "aprobar" => (await _classes.ApproveAsync(id, memberId, UserId), "Ya está en la clase."),
+                "quitar" => (await _classes.RemoveAsync(id, memberId, UserId), "Ya no está en la clase."),
+                "bloquear" => (await _classes.SetBanAsync(id, memberId, true, UserId), "No podrá volver a entrar."),
+                "desbloquear" => (await _classes.SetBanAsync(id, memberId, false, UserId), "Puede volver a la clase."),
+                "rol" => (await _classes.SetRoleAsync(id, memberId, rol, UserId), "Cambiamos su rol."),
+                _ => (Result.NotFound(), null)
             };
 
-            if (creating)
+            if (!result.Succeeded && result.Status != ResultStatus.Forbidden)
             {
-                group.Link = $"{Configuration["Tokens:UrlBase"]}{view.Name.Replace(" ", "")}";
-                group.Owner = user;
-                group.CreationDate = DateTime.UtcNow;
-            }
-            else
-            {
-                group.Id = view.Id;
-                group.Link = view.Link;
-                group.Owner = view.Owner;
+                return Problem(result);
             }
 
-            return group;
+            Toast(result.Succeeded ? message : result.Message);
+            return Redirect($"/clases/{id}/personas");
         }
 
-        public async Task<IActionResult> Edit(long? id)
+        [AllowAnonymous]
+        [HttpGet("/unirse")]
+        [EnableRateLimiting(RequestLimits.Codes)]
+        public async Task<IActionResult> JoinByCode(string codigo)
         {
-
-            if (id == null)
+            var code = GroupRepository.NormalizeCode(codigo);
+            if (code.Length == 0)
             {
-                return NotFound();
+                return View("Join", null);
             }
 
-            var group = await _groupRepository.GetGroupWithPostsAndComments(id.Value);
-
-            if (group == null)
+            if (await _groups.GetPreviewAsync(code, UserId) == null)
             {
-                return NotFound();
+                ViewData["Code"] = code;
+                ViewData["Error"] = ClassService.Describe(new JoinResult { Status = JoinStatus.NotFound });
+                return View("Join", null);
             }
 
-            if (group.Owner.Email != User.Identity.Name)
+            return Redirect($"/unirse/{code}");
+        }
+
+        [AllowAnonymous]
+        [HttpGet("/unirse/{codigo}")]
+        [EnableRateLimiting(RequestLimits.Codes)]
+        public async Task<IActionResult> Join(string codigo)
+        {
+            var preview = await _groups.GetPreviewAsync(codigo, UserId);
+            if (preview == null)
             {
-                return Unauthorized();
+                ViewData["Code"] = GroupRepository.NormalizeCode(codigo);
+                ViewData["Error"] = ClassService.Describe(new JoinResult { Status = JoinStatus.NotFound });
+            }
+            else if (preview.IsMember)
+            {
+                return Redirect($"/clases/{preview.Id}");
+            }
+            else if (!User.Identity.IsAuthenticated)
+            {
+                preview.Owner.PictureUrl = null;
             }
 
-            var groupTypes = await PsSelectList.GetListGroupTypes();
+            return View(preview);
+        }
 
-            var privacies = await PsSelectList.GetListPrivacies();
-
-
-            var pList = GenericSelectList.CreateSelectList(privacies, x => x.Id, x => x.Name);
-
-            var vm = new GroupViewModel
+        [HttpPost("/unirse/{codigo}")]
+        [EnableRateLimiting(RequestLimits.Codes)]
+        public async Task<IActionResult> ConfirmJoin(string codigo)
+        {
+            var result = await _classes.JoinAsync(codigo, await CurrentUser());
+            if (result.Status != JoinStatus.Pending)
             {
-                Name = group.Name,
-                Description = group.Description,
-                Link = group.Link,
-                CreationDate = group.CreationDate,
-                PictureUrl = group.PictureUrl,
-                Type = group.Type,
-                Privacy = group.Privacy,
-                Owner = group.Owner,
-                TypeId = group.Type.Id,
-                PrivacyId = group.Privacy.Id,
-                Id = group.Id,
-                Privacies = pList,
-                GroupTypes = GenericSelectList.CreateSelectList(groupTypes, x => x.Id, x => x.Name)
+                Toast(ClassService.Describe(result));
+            }
+
+            return result.Status switch
+            {
+                JoinStatus.Joined or JoinStatus.AlreadyMember => Redirect($"/clases/{result.GroupId}"),
+                JoinStatus.NotFound => Redirect("/unirse"),
+                _ => Redirect("/")
             };
-
-            return View(vm);
         }
-
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit(long id, GroupViewModel vm)
-        {
-            if (id != vm.Id)
-            {
-                return NotFound();
-            }
-
-            if (ModelState.IsValid)
-            {
-
-                try
-                {
-                    var user = await CurrentUser();
-                    if (user == null)
-                    {
-                        return NotFound();
-                    }
-                    var group = await MakeGroup(vm, user, false);
-                    await _groupRepository.UpdateAsync(group);
-                    //vm.Id = group.Id;
-
-                }
-                catch (DbUpdateConcurrencyException)
-                {
-                    if (!GroupExists(vm.Id))
-                    {
-                        return NotFound();
-                    }
-                    else
-                    {
-                        throw;
-                    }
-                }
-                return RedirectToAction(nameof(SwitchToTabs), new { tabname = "GroupPosts", vm.Id });
-
-            }
-            return View(vm);
-        }
-
-        public async Task<IActionResult> MyGroups()
-        {
-            var user = await UserHelper.GetUserByEmailAsync(User.Identity.Name);
-            var myGroups = await _groupRepository.GetPublicAndMyGroupsAsync(user.Id);
-            return PartialView("_MyGroups", myGroups);
-        }
-
-        public async Task<IActionResult> Delete(long? id)
-        {
-            if (id == null)
-            {
-                return NotFound();
-            }
-
-            var group = await _groupRepository.GetGroupWithPostsAndComments(id.Value);
-
-            if (group == null)
-            {
-                return NotFound();
-            }
-            if (group.Owner.Email != User.Identity.Name)
-            {
-                return Unauthorized();
-            }
-
-            return View(group);
-        }
-
-        [HttpPost, ActionName("Delete")]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> DeleteConfirmed(long id)
-        {
-            var group = await _groupRepository.FindByIdAsync(id);
-            await _groupRepository.DeleteAsync(group);
-            return RedirectToAction(nameof(Index));
-        }
-
-        private bool GroupExists(long id)
-        {
-            return _groupRepository.Exists(id);
-        }
-        #endregion
-
     }
 }

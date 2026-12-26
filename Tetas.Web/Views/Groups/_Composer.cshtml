@@ -1,0 +1,30 @@
+@model GroupDetailModel
+
+<form class="sheet composer stack" method="post" action="/clases/@Model.Id/publicaciones" enctype="multipart/form-data" data-remote data-target="#muro" data-swap="after-composer" data-reset>
+    <div>
+        <label class="sr" for="nuevo-cuerpo">Mensaje</label>
+        <textarea class="area" id="nuevo-cuerpo" name="Body" rows="2" maxlength="4000" data-autosize placeholder="@(Model.IsStaff ? "Escribe un aviso para la clase" : "Pregunta o comparte algo con la clase")"></textarea>
+    </div>
+    <div class="extra">
+        <div class="field">
+            <label for="nuevo-titulo">Título <span class="soft">(opcional)</span></label>
+            <input class="input" id="nuevo-titulo" name="Name" maxlength="100" />
+        </div>
+        <fieldset>
+            <legend class="sr">Tipo de publicación</legend>
+            <div class="pills">
+                @if (Model.IsStaff)
+                {
+                    <label><input type="radio" name="Kind" value="Announcement" checked /><span><icon name="megaphone" /> Aviso</span></label>
+                    <label><input type="radio" name="Kind" value="Material" /><span><icon name="book-open" /> Material</span></label>
+                }
+                <label><input type="radio" name="Kind" value="General" checked="@(!Model.IsStaff)" /><span><icon name="message-square" /> Mensaje</span></label>
+                <label><input type="radio" name="Kind" value="Question" /><span><icon name="circle-question-mark" /> Pregunta</span></label>
+            </div>
+        </fieldset>
+        <div class="send-row">
+            <partial name="_FilePicker" model="null" />
+            <button class="button"><icon name="send" /> Publicar</button>
+        </div>
+    </div>
+</form>

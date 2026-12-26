@@ -1,26 +1,46 @@
-﻿@model IEnumerable<Tetas.Common.ViewModels.GroupModel>
-
+@model List<GroupCardModel>
 @{
-    ViewData["Title"] = "My Groups"; 
+    ViewData["Title"] = "Clases";
+    var active = Model.Where(g => !g.Archived).ToList();
+    var archived = Model.Where(g => g.Archived).ToList();
 }
- 
-<div id="myGroups">
-    
+
+<div class="page-head">
+    <h1>Tus clases</h1>
+    <div class="row">
+        <a class="button outline" href="/unirse"><icon name="key-round" /> Tengo un código</a>
+        <a class="button" href="/clases/nueva"><icon name="plus" /> Crear clase</a>
+    </div>
 </div>
- 
-<script src="https://ajax.aspnetcdn.com/ajax/jQuery/jquery-3.2.1.min.js"></script>
 
-@section Scripts {
-    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+@if (active.Count == 0)
+{
+    <div class="empty">
+        <icon name="notebook-text" />
+        <h2>@(archived.Count > 0 ? "No tienes clases activas" : "Todavía no tienes clases")</h2>
+        <p>Si das clases, crea la primera y comparte el código. Si eres estudiante, escribe el código que te dio tu docente.</p>
+    </div>
 }
-<script>
-    var url = '@Url.Action("MyGroups", "Groups")';
-    $.ajax({
-        url: url,
-        type: "GET",
-        success: function (response) {
-            $('#myGroups').html(response);
+else
+{
+    <div class="shelf">
+        @foreach (var group in active)
+        {
+            <partial name="_Cover" model="group" />
         }
-    }); 
+        <a class="cover new" href="/clases/nueva"><icon name="plus" /> Crear otra clase</a>
+    </div>
+}
 
-</script>
+@if (archived.Count > 0)
+{
+    <br /><br />
+    <h2>Archivadas</h2>
+    <br />
+    <div class="shelf">
+        @foreach (var group in archived)
+        {
+            <partial name="_Cover" model="group" />
+        }
+    </div>
+}

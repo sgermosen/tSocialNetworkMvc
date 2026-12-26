@@ -1,0 +1,160 @@
+@model List<MemberModel>
+@{
+    Layout = "_ClassLayout";
+    ViewData["Title"] = "Personas";
+    var item = (GroupDetailModel)ViewData["Class"];
+    var pending = Model.Where(m => m.Pending).ToList();
+    var staff = Model.Where(m => !m.Pending && !m.Banned && m.Role.IsStaff()).ToList();
+    var students = Model.Where(m => !m.Pending && !m.Banned && !m.Role.IsStaff()).ToList();
+    var banned = Model.Where(m => m.Banned).ToList();
+    bool CanChange(MemberModel m) => item.CanManage && !m.IsMe && !m.IsOwner && (item.IsOwner || !m.Role.IsStaff());
+}
+
+@functions {
+    public async Task MemberAction(long groupId, long memberId, string action, string css, string icon, string text, string confirm = null, string detail = null, string role = null)
+    {
+        <form method="post" action="/clases/@groupId/personas/@memberId/@action" data-confirm="@confirm" data-detail="@detail" data-yes="@text">
+            @if (role != null)
+            {
+                <input type="hidden" name="rol" value="@role" />
+            }
+            <button class="@css"><icon name="@icon" /> @text</button>
+        </form>
+        await Task.CompletedTask;
+    }
+
+    public async Task Row(GroupDetailModel item, MemberModel member, bool canChange)
+    {
+        <li class="person">
+            <avatar person="member.Person" />
+            <div class="grow">
+                <a href="/personas/@member.Person.Id">@member.Person.Name</a>
+                @if (member.IsMe)
+                {
+                    <span class="soft">(tú)</span>
+                }
+                <div class="soft small">@TextHelper.Role(member.Role)</div>
+            </div>
+            @if (member.CanMessage)
+            {
+                <form method="post" action="/mensajes/con/@member.Person.Id">
+                    <button class="round" title="Escribirle a @member.Person.Name"><icon name="message-circle" /><span class="sr">Escribirle a @member.Person.Name</span></button>
+                </form>
+            }
+            @if (canChange)
+            {
+                <details class="menu">
+                    <summary class="round"><icon name="ellipsis" /><span class="sr">Opciones de @member.Person.Name</span></summary>
+                    <div class="pop">
+                        @if (item.IsOwner)
+                        {
+                            @if (member.Role != MemberType.Admin)
+                            {
+                                await MemberAction(item.Id, member.Id, "rol", "item", "graduation-cap", "Hacer docente", $"¿Hacer docente a {member.Person.Name}?", "Podrá publicar, poner tareas, ver todas las entregas y calificar.", "Admin");
+                            }
+                            @if (member.Role != MemberType.Moderator)
+                            {
+                                await MemberAction(item.Id, member.Id, "rol", "item", "hand", "Hacer asistente", $"¿Hacer asistente a {member.Person.Name}?", "Podrá publicar, poner tareas, ver todas las entregas y calificar.", "Moderator");
+                            }
+                        }
+                        @if (member.Role != MemberType.Publisher)
+                        {
+                            await MemberAction(item.Id, member.Id, "rol", "item", "user-round", "Hacer estudiante", null, null, "Publisher");
+                        }
+                        @if (member.Role != MemberType.Consultant)
+                        {
+                            await MemberAction(item.Id, member.Id, "rol", "item", "eye", "Hacer oyente", null, null, "Consultant");
+                        }
+                        @{
+                            await MemberAction(item.Id, member.Id, "quitar", "item red", "user-x", "Sacar de la clase", $"¿Sacar a {member.Person.Name} de la clase?", "Dejará de ver la clase. Podrá volver a entrar con el código.");
+                            await MemberAction(item.Id, member.Id, "bloquear", "item red", "ban", "Bloquear en la clase", $"¿Bloquear a {member.Person.Name} en esta clase?", "Sale de la clase y no podrá volver a entrar, ni siquiera con el código.");
+                        }
+                    </div>
+                </details>
+            }
+        </li>
+    }
+}
+
+<div class="narrow-block stack loose">
+    @if (item.IsStaff && pending.Count > 0)
+    {
+        <section>
+            <div class="section-title"><h2>Quieren entrar</h2></div>
+            <ul class="list">
+                @foreach (var member in pending)
+                {
+                    <li class="person">
+                        <avatar person="member.Person" />
+                        <span class="grow strong">@member.Person.Name</span>
+                        @{
+                            await MemberAction(item.Id, member.Id, "aprobar", "button", "check", "Aceptar");
+                            await MemberAction(item.Id, member.Id, "quitar", "button plain", "x", "Rechazar");
+                        }
+                    </li>
+                }
+            </ul>
+        </section>
+    }
+
+    <section>
+        <div class="section-title"><h2>@(staff.Count == 1 ? "Docente" : "Docentes")</h2></div>
+        <ul class="list">
+            @foreach (var member in staff)
+            {
+                await Row(item, member, CanChange(member));
+            }
+        </ul>
+    </section>
+
+    <section>
+        <div class="section-title">
+            <h2>Estudiantes <span class="soft">@students.Count</span></h2>
+            @if (item.CanManage)
+            {
+                <a href="/clases/@item.Id/invitar">Invitar</a>
+            }
+        </div>
+        @if (students.Count == 0)
+        {
+            <div class="empty">
+                <icon name="users-round" />
+                <h2>Aún no entra nadie</h2>
+                @if (item.CanManage)
+                {
+                    <p>Escribe el código <b>@item.Code</b> en la pizarra o comparte el enlace.</p>
+                    <div class="row"><a class="button" href="/clases/@item.Id/invitar">Ver cómo invitar</a></div>
+                }
+            </div>
+        }
+        else
+        {
+            <ul class="list">
+                @foreach (var member in students)
+                {
+                    await Row(item, member, CanChange(member));
+                }
+            </ul>
+        }
+    </section>
+
+    @if (item.IsStaff && banned.Count > 0)
+    {
+        <section>
+            <div class="section-title"><h2>Bloqueadas en la clase</h2></div>
+            <ul class="list">
+                @foreach (var member in banned)
+                {
+                    <li class="person">
+                        <avatar person="member.Person" />
+                        <span class="grow">@member.Person.Name</span>
+                        @if (item.CanManage)
+                        {
+                            await MemberAction(item.Id, member.Id, "desbloquear", "button outline", "undo-2", "Desbloquear");
+                        }
+                    </li>
+                }
+            </ul>
+        </section>
+    }
+</div>

@@ -1,0 +1,117 @@
+@model GradebookModel
+@{
+    Layout = "_ClassLayout";
+    ViewData["Title"] = "Notas";
+    var item = (GroupDetailModel)ViewData["Class"];
+}
+
+@if (item.IsStaff)
+{
+    if (Model.Assignments.Count == 0 || Model.Rows.Count == 0)
+    {
+        <div class="empty">
+            <icon name="table-2" />
+            <h2>Tu registro de notas se llena solo</h2>
+            <p>Aparecerá aquí cuando la clase tenga estudiantes y al menos una tarea.</p>
+        </div>
+    }
+    else
+    {
+        <div class="row apart">
+            <p class="soft">Toca una casilla para ver la entrega o cambiar la nota. El promedio cuenta solo las tareas con nota.</p>
+            <a class="button outline" href="/clases/@item.Id/notas.csv" download><icon name="download" /> Descargar para Excel</a>
+        </div>
+        <br />
+        <div class="table-wrap" tabindex="0" role="region" aria-label="Registro de notas">
+            <table class="grades">
+                <thead>
+                    <tr>
+                        <th scope="col">Estudiante</th>
+                        @foreach (var assignment in Model.Assignments)
+                        {
+                            <th scope="col"><a href="/tareas/@assignment.Id">@assignment.Title</a><small>sobre @TextHelper.Score(assignment.MaxScore)</small></th>
+                        }
+                        <th scope="col">Promedio</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var row in Model.Rows)
+                    {
+                        <tr>
+                            <th scope="row">@row.Student.Name</th>
+                            @foreach (var assignment in Model.Assignments)
+                            {
+                                var cell = row.Cells[assignment.Id];
+                                <td>
+                                    <a href="/tareas/@assignment.Id/entregas/@row.Student.Id" title="@TextHelper.Status(cell.Status)">
+                                        @if (cell.Score.HasValue)
+                                        {
+                                            @TextHelper.Score(cell.Score)
+                                        }
+                                        else if (cell.Status == WorkStatus.Submitted || cell.Status == WorkStatus.SubmittedLate)
+                                        {
+                                            <span class="tag yellow">Calificar</span>
+                                        }
+                                        else if (cell.Status == WorkStatus.Missing)
+                                        {
+                                            <span class="tag red">Falta</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="soft">–</span>
+                                        }
+                                        <span class="sr">@TextHelper.Status(cell.Status)</span>
+                                    </a>
+                                </td>
+                            }
+                            <td class="strong">@(row.Average.HasValue ? $"{TextHelper.Score(row.Average)} %" : "–")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+}
+else
+{
+    var mine = Model.Rows.FirstOrDefault();
+    <div class="narrow-block stack">
+        @if (mine == null || Model.Assignments.Count == 0)
+        {
+            <div class="empty">
+                <icon name="award" />
+                <h2>Todavía no hay notas</h2>
+                <p>Cuando tu docente califique una entrega, la verás aquí.</p>
+            </div>
+        }
+        else
+        {
+            @if (mine.Average.HasValue)
+            {
+                <div class="sheet average">
+                    <span class="grade big">@TextHelper.Score(mine.Average)<small> %</small></span>
+                    <p>Tu promedio con las tareas que ya tienen nota.</p>
+                </div>
+            }
+            <ul class="list">
+                @foreach (var assignment in Model.Assignments.AsEnumerable().Reverse())
+                {
+                    var cell = mine.Cells[assignment.Id];
+                    <li>
+                        <a class="line" href="/tareas/@assignment.Id">
+                            <span class="grow title">@assignment.Title</span>
+                            @if (cell.Score.HasValue)
+                            {
+                                <span class="grade">@TextHelper.Score(cell.Score)<small>/@TextHelper.Score(assignment.MaxScore)</small></span>
+                            }
+                            else
+                            {
+                                <span class="tag @(cell.Status == WorkStatus.Missing || cell.Status == WorkStatus.Returned ? "red" : cell.Status == WorkStatus.Pending ? "" : "green")">@TextHelper.Status(cell.Status)</span>
+                            }
+                        </a>
+                    </li>
+                }
+            </ul>
+        }
+    </div>
+}

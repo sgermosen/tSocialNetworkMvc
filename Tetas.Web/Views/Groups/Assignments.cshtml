@@ -1,0 +1,50 @@
+@model List<AssignmentModel>
+@{
+    Layout = "_ClassLayout";
+    ViewData["Title"] = "Tareas";
+    var item = (GroupDetailModel)ViewData["Class"];
+    var open = Model.Where(a => item.IsStaff
+        ? a.ToGradeCount > 0 || a.DueAt == null || a.DueAt > DateTime.UtcNow
+        : a.Status == WorkStatus.Pending || a.Status == WorkStatus.Missing || a.Status == WorkStatus.Returned)
+        .OrderBy(a => a.DueAt ?? DateTime.MaxValue).ToList();
+    var done = Model.Except(open).ToList();
+}
+
+<div class="narrow-block stack loose">
+    @if (item.CanManage)
+    {
+        <div class="row"><a class="button" href="/clases/@item.Id/tareas/nueva"><icon name="plus" /> Poner una tarea</a></div>
+    }
+    @if (Model.Count == 0)
+    {
+        <div class="empty">
+            <icon name="clipboard-list" />
+            <h2>No hay tareas todavía</h2>
+            <p>@(item.IsStaff ? "Pon la primera con su fecha de entrega. La clase recibe un aviso y un recordatorio un día antes." : "Cuando tu docente ponga una, te avisamos.")</p>
+        </div>
+    }
+    @if (open.Count > 0)
+    {
+        <section>
+            <div class="section-title"><h2>@(item.IsStaff ? "Activas" : "Por entregar")</h2></div>
+            <ul class="list">
+                @foreach (var assignment in open)
+                {
+                    <partial name="_AssignmentLine" model="assignment" />
+                }
+            </ul>
+        </section>
+    }
+    @if (done.Count > 0)
+    {
+        <section>
+            <div class="section-title"><h2>@(item.IsStaff ? "Terminadas" : "Entregadas")</h2></div>
+            <ul class="list">
+                @foreach (var assignment in done)
+                {
+                    <partial name="_AssignmentLine" model="assignment" />
+                }
+            </ul>
+        </section>
+    }
+</div>

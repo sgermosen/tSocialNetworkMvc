@@ -1,0 +1,33 @@
+@model GroupForm
+@{
+    Layout = "_ClassLayout";
+    ViewData["Title"] = "Ajustes de la clase";
+    var item = (GroupDetailModel)ViewData["Class"];
+}
+
+<div class="narrow-block">
+    @if (item.CanManage)
+    {
+        <section class="sheet">
+            <h2>Ajustes</h2>
+            <form class="stack" method="post" action="/clases/@item.Id/ajustes">
+                <partial name="_Form" model="Model" />
+                <div class="row"><button class="button">Guardar cambios</button></div>
+            </form>
+        </section>
+    }
+    @if (item.IsOwner)
+    {
+        <section class="sheet stack">
+            <h2>@(item.Archived ? "Volver a abrir la clase" : "Archivar la clase")</h2>
+            <p class="soft">@(item.Archived
+                ? "Podrán publicar y entregar otra vez."
+                : "Hazlo cuando termine el año. Todos podrán leerla y ver sus notas, pero nadie podrá publicar ni entregar.")</p>
+            <form method="post" action="/clases/@item.Id/archivar" data-confirm="@(item.Archived ? null : $"¿Archivar {item.Name}?")"
+                  data-detail="Nadie podrá publicar ni entregar. Puedes abrirla otra vez cuando quieras." data-yes="Archivar clase">
+                <input type="hidden" name="archivada" value="@(item.Archived ? "false" : "true")" />
+                <button class="button outline"><icon name="@(item.Archived ? "archive-restore" : "archive")" /> @(item.Archived ? "Abrir otra vez" : "Archivar")</button>
+            </form>
+        </section>
+    }
+</div>

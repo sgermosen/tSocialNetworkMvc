@@ -1,0 +1,57 @@
+@model GroupForm
+@{
+    var types = (List<GroupType>)ViewData["Types"];
+    var isNew = ViewData["Class"] == null;
+}
+
+<div asp-validation-summary="ModelOnly"></div>
+<div class="field">
+    <label asp-for="Name"></label>
+    <input class="input" asp-for="Name" placeholder="Matemática" autofocus="@isNew" />
+    <span asp-validation-for="Name"></span>
+</div>
+<div class="pair">
+    <div class="field">
+        <label asp-for="Section"></label>
+        <input class="input" asp-for="Section" placeholder="4.º B" />
+        <span asp-validation-for="Section"></span>
+    </div>
+    <div class="field">
+        <label asp-for="TypeId"></label>
+        <select class="select" asp-for="TypeId">
+            @foreach (var type in types)
+            {
+                <option value="@type.Id">@type.Name</option>
+            }
+        </select>
+    </div>
+</div>
+<div class="field">
+    <label asp-for="Description"></label>
+    <textarea class="area" asp-for="Description" rows="3" placeholder="Opcional: horario, aula, materiales que hacen falta…"></textarea>
+    <span asp-validation-for="Description"></span>
+</div>
+<fieldset>
+    <legend class="legend">Color del cuaderno</legend>
+    <div class="swatches">
+        @foreach (var color in ClassColors.All)
+        {
+            <label data-color="@color"><input type="radio" asp-for="Color" value="@color" id="color-@color" /><span><icon name="check" /><b class="sr">@color</b></span></label>
+        }
+    </div>
+    <span asp-validation-for="Color"></span>
+</fieldset>
+<fieldset>
+    <legend class="legend">Cómo funciona la clase</legend>
+    @if (!isNew)
+    {
+        <label class="check"><input type="checkbox" asp-for="CodeEnabled" /> <span>Permitir entrar con el código</span></label>
+    }
+    else
+    {
+        <input type="hidden" asp-for="CodeEnabled" value="true" />
+    }
+    <label class="check"><input type="checkbox" asp-for="RequireApproval" /> <span>Revisar cada solicitud antes de dejar entrar</span></label>
+    <label class="check"><input type="checkbox" asp-for="StudentsCanPost" /> <span>Los estudiantes pueden publicar en el muro</span></label>
+    <label class="check"><input type="checkbox" asp-for="StudentsCanMessage" /> <span>Los estudiantes pueden escribirse entre ellos<small class="soft"><br />Siempre pueden escribirte a ti.</small></span></label>
+</fieldset>

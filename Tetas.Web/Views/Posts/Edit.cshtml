@@ -1,46 +1,30 @@
-﻿@model Tetas.Domain.Entities.Post
-
+@model PostForm
 @{
-    ViewData["Title"] = "Edit Post";
+    ViewData["Title"] = "Editar publicación";
+    ViewData["Width"] = "narrow";
+    var post = (PostModel)ViewData["Post"];
 }
 
- 
-<hr />
-<div class="row">
-    <div class="col-md-8">
-        <form asp-action="Edit">
-            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
-             
-            <input type="hidden" asp-for="Id" />
-            <input type="hidden" asp-for="Date" />
-            <input type="hidden" asp-for="Owner" />
-            <input type="hidden" asp-for="UpdatedDate" />
-
-            <div class="form-group">
-                <label>Post Title</label>
-                <input asp-for="Name" class="form-control" />
-                <span asp-validation-for="Name" class="text-danger"></span>
-            </div>
-
-            <div class="form-group">
-                <label asp-for="Body" class="control-label"></label>
-
-                <textarea rows="6" asp-for="Body" class="form-control"></textarea>
-
-                <span asp-validation-for="Body" class="text-danger"></span>
-            </div>
-            
-            <div class="form-group">
-                <input type="submit" value="Edit Post" class="btn btn-primary" />
-                <a asp-controller="Posts" asp-action="Index" class="btn btn-default">Cancel Edition</a>
-            </div>
-           
-        </form>
-    </div>
+<a class="back" href="/publicaciones/@post.Id"><icon name="arrow-left" /> Volver a la publicación</a>
+<div class="sheet">
+    <h1>Edita tu publicación</h1>
+    <br />
+    <form class="stack" method="post" action="/publicaciones/@post.Id/editar">
+        <input type="hidden" asp-for="Kind" />
+        <div class="field">
+            <label asp-for="Name"></label>
+            <input class="input" asp-for="Name" />
+            <span asp-validation-for="Name"></span>
+        </div>
+        <div class="field">
+            <label asp-for="Body"></label>
+            <textarea class="area" asp-for="Body" rows="6" data-autosize></textarea>
+            <span asp-validation-for="Body"></span>
+        </div>
+        <partial name="_Attachments" model="post.Attachments" />
+        <div class="row">
+            <button class="button">Guardar cambios</button>
+            <a class="button plain" href="/publicaciones/@post.Id">Cancelar</a>
+        </div>
+    </form>
 </div>
-
- 
-
-@section Scripts {
-    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
-}
