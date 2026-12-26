@@ -1,5 +1,6 @@
 namespace Tetas.Web.Controllers.Api
 {
+    using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.AspNetCore.RateLimiting;
     using Microsoft.Extensions.Options;
@@ -123,14 +124,23 @@ namespace Tetas.Web.Controllers.Api
             return Answer(await _classes.GetGradebookAsync(id, UserId));
         }
 
+        [AllowAnonymous]
         [HttpGet("join/{code}")]
         [EnableRateLimiting(RequestLimits.Codes)]
         public async Task<IActionResult> Preview(string code)
         {
             var preview = await _groups.GetPreviewAsync(code, UserId);
-            return preview == null
-                ? NotFound(new { message = ClassService.Describe(new JoinResult { Status = JoinStatus.NotFound }) })
-                : Ok(preview);
+            if (preview == null)
+            {
+                return NotFound(new { message = ClassService.Describe(new JoinResult { Status = JoinStatus.NotFound }) });
+            }
+
+            if (UserId == null)
+            {
+                preview.Owner.PictureUrl = null;
+            }
+
+            return Ok(preview);
         }
 
         [HttpPost("join/{code}")]

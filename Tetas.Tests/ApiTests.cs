@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.DependencyInjection;
 using System.Net;
 using System.Text;
+using System.Text.Json;
 using System.Text.RegularExpressions;
 using Tetas.Tests.Support;
 using Tetas.Web.Helpers;
@@ -39,7 +40,7 @@ public class ApiTests : IClassFixture<Classroom>
         var nobody = new Phone(_room.App);
         var endpoints = Endpoints();
         Assert.True(endpoints.Count > 60, $"Solo hay {endpoints.Count}");
-        Assert.Equal(["/api/v1/session", "/api/v1/session/forgot", "/api/v1/session/refresh", "/api/v1/session/register", "/api/v1/site"],
+        Assert.Equal(["/api/v1/join/1", "/api/v1/session", "/api/v1/session/forgot", "/api/v1/session/refresh", "/api/v1/session/register", "/api/v1/site"],
             endpoints.Where(e => e.Open).Select(e => e.Path).Order());
 
         foreach (var (method, path, _) in endpoints.Where(e => !e.Open))
@@ -55,6 +56,25 @@ public class ApiTests : IClassFixture<Classroom>
         (await _room.Ana.GetAsync("/api/v1/me")).Expect(HttpStatusCode.Unauthorized);
         var form = new StringContent("{\"name\":\"Ajena\",\"color\":\"azul\"}", Encoding.UTF8, "application/json");
         (await _room.Ana.SendAsync(new HttpRequestMessage(HttpMethod.Post, "/api/v1/classes") { Content = form })).Expect(HttpStatusCode.Unauthorized);
+    }
+
+    [Fact]
+    public async Task An_invitation_shows_the_class_before_signing_up()
+    {
+        var teacher = await PhoneOf(_room.Bruno);
+        (await teacher.UploadAsync("me/picture", "yo.png", Samples.Picture())).Expect(HttpStatusCode.OK);
+        var code = _room.CodeOf(_room.OtherClassId);
+
+        var nobody = new Phone(_room.App);
+        var seen = (await nobody.GetAsync($"join/{code.ToLowerInvariant()}")).Expect(HttpStatusCode.OK).Json;
+        Assert.Equal("Historia", seen.GetProperty("name").GetString());
+        Assert.Equal("Bruno Soto", seen.GetProperty("owner").GetProperty("name").GetString());
+        Assert.Equal(JsonValueKind.Null, seen.GetProperty("owner").GetProperty("pictureUrl").ValueKind);
+        (await nobody.GetAsync("join/ZZZZZZ")).Expect(HttpStatusCode.NotFound);
+        (await nobody.PostAsync($"join/{code}")).Expect(HttpStatusCode.Unauthorized);
+
+        var signedIn = (await (await PhoneOf(_room.Olga)).GetAsync($"join/{code}")).Expect(HttpStatusCode.OK).Json;
+        Assert.NotNull(signedIn.GetProperty("owner").GetProperty("pictureUrl").GetString());
     }
 
     [Fact]
