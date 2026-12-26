@@ -189,6 +189,8 @@ namespace Tetas.Web
 
             services.AddRequestLimits(configuration);
 
+            services.AddHealthChecks().AddCheck<DatabaseCheck>("base de datos");
+
             services.AddResponseCompression(options =>
             {
                 options.EnableForHttps = true;
@@ -274,6 +276,8 @@ namespace Tetas.Web
             app.MapControllers();
 
             app.MapHub<Hubs.AppHub>("/hub");
+
+            app.MapHealthChecks("/salud");
 
             app.MapControllerRoute(
                 name: "default",

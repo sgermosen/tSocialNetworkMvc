@@ -16,6 +16,7 @@ public class StartupTests
             builder.UseEnvironment("Production");
             builder.UseSetting("ConnectionStrings:SqliteCnn", $"Data Source={Path.Combine(folder, "tetas.db")}");
             builder.UseSetting("DataProtection:Path", Path.Combine(folder, "llaves"));
+            builder.UseSetting("Push:KeyPath", Path.Combine(folder, "avisos.key"));
             foreach (var (key, value) in settings)
             {
                 builder.UseSetting(key, value);
@@ -72,5 +73,17 @@ public class StartupTests
         Assert.Contains("Vas muy rápido", page.Text);
         (await thief.GetAsync("/unirse/ABCDE9")).Expect(HttpStatusCode.TooManyRequests);
         (await thief.GetAsync("/privacidad")).Expect(HttpStatusCode.OK);
+    }
+
+    [Fact]
+    public async Task A_monitor_can_tell_if_the_site_is_working()
+    {
+        using var app = new TetasApp();
+        var monitor = new Person(app, "Monitor", "Externo");
+
+        Assert.Equal("Healthy", (await monitor.GetAsync("/salud")).Expect(HttpStatusCode.OK).Text);
+
+        app.Query(db => db.Database.EnsureDeleted());
+        Assert.Equal("Unhealthy", (await monitor.GetAsync("/salud")).Expect(HttpStatusCode.ServiceUnavailable).Text);
     }
 }
