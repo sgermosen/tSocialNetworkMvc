@@ -5,15 +5,18 @@ on:
     branches: ["**"]
   pull_request:
 
+permissions:
+  contents: read
+
 jobs:
   backend:
     name: Backend (.NET 10)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
 
       - name: Setup .NET
-        uses: actions/setup-dotnet@v4
+        uses: actions/setup-dotnet@v5
         with:
           dotnet-version: "10.0.x"
 
@@ -30,7 +33,7 @@ jobs:
     name: Mobile (Flutter)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
 
       - name: Setup Flutter
         uses: subosito/flutter-action@v2
@@ -48,3 +51,54 @@ jobs:
       - name: Test
         working-directory: mobile
         run: flutter test
+
+  android:
+    name: Test app for Android
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Setup Java
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+
+      - name: Build
+        working-directory: mobile
+        run: flutter build apk --debug
+
+      - name: Keep the APK
+        uses: actions/upload-artifact@v6
+        with:
+          name: tetas-prueba
+          path: mobile/build/app/outputs/flutter-apk/app-debug.apk
+          if-no-files-found: error
+
+  image:
+    name: Docker image
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Build
+        run: docker build -t tetas .
+
+      - name: Start it as in production
+        run: |
+          docker run -d --name tetas -p 8080:8080 \
+            -e Brand__UrlBase=https://clases.example.com \
+            -e Tokens__Key="$(openssl rand -base64 48)" \
+            -e ReverseProxy__Trusted=true \
+            tetas
+          for i in $(seq 30); do
+            curl -fsS -H "X-Forwarded-Proto: https" http://localhost:8080/salud && exit 0
+            sleep 1
+          done
+          docker logs tetas
+          exit 1
