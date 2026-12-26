@@ -20,5 +20,7 @@ namespace Tetas.Web.Helpers
         Task MessagesReadAsync(Conversation conversation, string readerId);
 
         Task MessageDeletedAsync(ChatMessage message);
+
+        Task ClassChangedAsync(long groupId, string userId, bool isMember);
     }
 }

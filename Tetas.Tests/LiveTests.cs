@@ -131,6 +131,27 @@ public class LiveTests : IClassFixture<Classroom>
     }
 
     [Fact]
+    public async Task Whoever_is_removed_from_a_class_finds_out_at_once()
+    {
+        var room = await _room.CreateClassAsync(_room.Ana, "Con cambios");
+        var iris = await new Person(_room.App, "Iris", "Paz").RegisterAsync(code: _room.CodeOf(room));
+        var member = _room.MemberId(room, iris);
+        var changes = new ConcurrentQueue<string>();
+        var seat = await ConnectAsync(iris);
+        seat.Hub.On<System.Text.Json.JsonElement>("class", c => changes.Enqueue($"{c.GetProperty("id").GetInt64()} {c.GetProperty("isMember").GetBoolean()}"));
+
+        (await _room.Ana.PostAsync($"/clases/{room}/personas/{member}/rol", ("rol", nameof(Tetas.Domain.Helpers.MemberType.Moderator)))).Expect(HttpStatusCode.Redirect);
+        (await _room.Ana.PostAsync($"/clases/{room}/personas/{member}/quitar")).Expect(HttpStatusCode.Redirect);
+
+        for (var i = 0; i < 100 && changes.Count < 2; i++)
+        {
+            await Task.Delay(50);
+        }
+
+        Assert.Equal([$"{room} True", $"{room} False"], changes);
+    }
+
+    [Fact]
     public async Task The_hub_accepts_the_key_in_the_address_only_when_it_is_valid()
     {
         var phone = await Phone.OfAsync(_room.App, _room.Luis);

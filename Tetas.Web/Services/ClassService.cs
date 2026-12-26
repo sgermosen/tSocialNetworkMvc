@@ -243,6 +243,7 @@ namespace Tetas.Web.Services
             }
 
             await _groups.RemoveAsync(member);
+            await _notifications.ClassChangedAsync(groupId, member.UserId, false);
             return Result.Ok();
         }
 
@@ -255,6 +256,11 @@ namespace Tetas.Web.Services
             }
 
             await _groups.SetBanAsync(member, banned);
+            if (banned)
+            {
+                await _notifications.ClassChangedAsync(groupId, member.UserId, false);
+            }
+
             return Result.Ok();
         }
 
@@ -277,6 +283,7 @@ namespace Tetas.Web.Services
             }
 
             await _groups.SetRoleAsync(member, role);
+            await _notifications.ClassChangedAsync(groupId, member.UserId, true);
             return Result.Ok();
         }
 

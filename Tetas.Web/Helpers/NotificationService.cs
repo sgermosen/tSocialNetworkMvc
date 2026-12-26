@@ -145,5 +145,10 @@ namespace Tetas.Web.Helpers
             var users = new[] { message.Conversation.FirstUserId, message.Conversation.SecondUserId };
             await _hub.Clients.Users(users).SendAsync("messageDeleted", new { id = message.Id, conversationId = message.ConversationId });
         }
+
+        public async Task ClassChangedAsync(long groupId, string userId, bool isMember)
+        {
+            await _hub.Clients.User(userId).SendAsync("class", new { id = groupId, isMember });
+        }
     }
 }

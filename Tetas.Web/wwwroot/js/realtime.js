@@ -76,6 +76,14 @@
     });
 
     connection.on('read', refresh);
+
+    connection.on('class', data => {
+        const url = `/clases/${data.id}`;
+        if (!data.isMember && (location.pathname === url || location.pathname.startsWith(`${url}/`))) {
+            location.reload();
+        }
+    });
+
     connection.onreconnected(() => {
         refresh();
         ready.forEach(action => action());
