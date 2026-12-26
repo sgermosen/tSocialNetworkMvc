@@ -659,12 +659,12 @@ body.open > main {
     height: 24px;
     flex: none;
     margin: 0;
-    accent-color: #338a53;
+    accent-color: #2e8049;
 }
 
 .option:has(input:checked) .input {
-    border-color: #338a53;
-    box-shadow: inset 0 0 0 1px #338a53;
+    border-color: #2e8049;
+    box-shadow: inset 0 0 0 1px #2e8049;
 }
 
 fieldset[disabled] .question {
@@ -715,7 +715,7 @@ fieldset[disabled] [data-add-question] {
 }
 
 .choice.right {
-    border-color: #338a53;
+    border-color: #2e8049;
     background: var(--ok-soft);
 }
 

@@ -1545,11 +1545,11 @@ dialog .foot {
 }
 
 .meter.ok::-webkit-progress-value {
-    background: #338a53;
+    background: #2e8049;
 }
 
 .meter.ok::-moz-progress-bar {
-    background: #338a53;
+    background: #2e8049;
 }
 
 .code {

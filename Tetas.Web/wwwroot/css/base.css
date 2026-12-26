@@ -57,7 +57,7 @@
     --ink: #16241d;
     --ink-soft: #4a5b52;
     --line: #d0dbd4;
-    --line-strong: #8fa197;
+    --line-strong: #778a7f;
     --board: #1f5a45;
     --board-hover: #17493a;
     --board-deep: #143d2f;
@@ -163,7 +163,7 @@
 }
 
 [data-color="verde"] {
-    --c: #338a53;
+    --c: #2e8049;
     --c-deep: #22643a;
     --c-on: #ffffff;
 }
@@ -181,7 +181,7 @@
 }
 
 [data-color="rosado"] {
-    --c: #cb4680;
+    --c: #c43f78;
     --c-deep: #962d5b;
     --c-on: #ffffff;
 }
