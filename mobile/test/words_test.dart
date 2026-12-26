@@ -1,0 +1,56 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:tetas_mobile/utils/dates.dart';
+import 'package:tetas_mobile/utils/words.dart';
+
+void main() {
+  test('las notas se leen con coma o con punto', () {
+    expect(Words.parseScore('18,5'), 18.5);
+    expect(Words.parseScore(' 7.25 '), 7.25);
+    expect(Words.parseScore('diez'), isNull);
+    expect(Words.score(18), '18');
+    expect(Words.score(18.5), '18.5');
+    expect(Words.score(null), '');
+  });
+
+  test('singular y plural', () {
+    expect(Words.count(1, 'tarea', 'tareas'), '1 tarea');
+    expect(Words.count(2, 'tarea', 'tareas'), '2 tareas');
+    expect(Words.points(1), '1 punto');
+  });
+
+  test('buscar no depende de tildes ni mayúsculas', () {
+    expect(Words.contains('Sofía Guzmán', 'sofia'), isTrue);
+    expect(Words.contains('Núñez', 'NUN'), isTrue);
+    expect(Words.contains('Leo', 'marta'), isFalse);
+  });
+
+  test('tamaño de los archivos', () {
+    expect(Words.fileSize(10), '1 KB');
+    expect(Words.fileSize(2 * 1024 * 1024 + 300 * 1024), '2.3 MB');
+  });
+
+  test('las fechas del servidor son UTC aunque no lo digan', () {
+    expect(Dates.parse('2026-03-01T15:00:00'), Dates.parse('2026-03-01T15:00:00Z'));
+    expect(Dates.tryParse(null), isNull);
+    expect(Dates.tryParse(''), isNull);
+  });
+
+  test('las fechas cercanas se dicen con palabras', () {
+    final now = DateTime.now();
+    final noon = DateTime(now.year, now.month, now.day, 12);
+
+    expect(Dates.when(noon), startsWith('hoy, '));
+    expect(Dates.when(DateTime(now.year, now.month, now.day + 1, 12)), startsWith('mañana, '));
+    expect(Dates.day(DateTime(now.year, now.month, now.day - 1)), 'Ayer');
+    expect(Dates.ago(now.subtract(const Duration(seconds: 20))), 'ahora');
+    expect(Dates.ago(now.subtract(const Duration(minutes: 5))), 'hace 5 min');
+  });
+
+  test('la hora sigue el formato del teléfono', () {
+    addTearDown(() => Dates.use24Hours = false);
+
+    expect(Dates.clock('18:00'), '6:00\u00a0p.\u00a0m.');
+    Dates.use24Hours = true;
+    expect(Dates.clock('18:00'), '18:00');
+  });
+}

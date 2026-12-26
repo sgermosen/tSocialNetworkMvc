@@ -1,0 +1,2860 @@
+{
+ "session": {
+  "accessToken": "llave",
+  "expiresIn": 3599,
+  "refreshToken": "renovar",
+  "account": {
+   "person": {
+    "id": "a1b7ded9-f3ed-4623-b508-7b8c18ef1f8a",
+    "pictureUrl": null,
+    "name": "Marta Rosario",
+    "initials": "MR",
+    "tone": 5
+   },
+   "email": "marta@ejemplo.test",
+   "emailConfirmed": true,
+   "canSendMail": true,
+   "profile": {
+    "name": "Marta",
+    "lastname": "Rosario",
+    "nickName": null,
+    "bio": "Profesora de Matemáticas y Ciencias. Contesto los mensajes en horario de clase.",
+    "kind": "teacher"
+   },
+   "hours": {
+    "enabled": true,
+    "from": "08:00",
+    "to": "18:00",
+    "days": [
+     0,
+     1,
+     2,
+     3,
+     4
+    ]
+   },
+   "zoneId": "America/Santo_Domingo",
+   "blocked": []
+  },
+  "joined": null
+ },
+ "site": {
+  "name": "Tetas",
+  "url": "http://localhost:5082",
+  "contactEmail": "",
+  "canSendMail": true,
+  "community": true
+ },
+ "today": {
+  "isTeacher": true,
+  "hasClasses": true,
+  "groups": [
+   {
+    "id": 2,
+    "name": "Ciencias Naturales",
+    "section": "6.º A",
+    "color": "verde",
+    "pattern": 2,
+    "archived": false,
+    "role": "admin",
+    "isStaff": true,
+    "owner": {
+     "id": "a1b7ded9-f3ed-4623-b508-7b8c18ef1f8a",
+     "pictureUrl": null,
+     "name": "Marta Rosario",
+     "initials": "MR",
+     "tone": 5
+    },
+    "studentCount": 9,
+    "pendingCount": 0,
+    "unreadCount": 0,
+    "requestCount": 0
+   },
+   {
+    "id": 1,
+    "name": "Matemáticas",
+    "section": "6.º A",
+    "color": "azul",
+    "pattern": 1,
+    "archived": false,
+    "role": "admin",
+    "isStaff": true,
+    "owner": {
+     "id": "a1b7ded9-f3ed-4623-b508-7b8c18ef1f8a",
+     "pictureUrl": null,
+     "name": "Marta Rosario",
+     "initials": "MR",
+     "tone": 5
+    },
+    "studentCount": 9,
+    "pendingCount": 2,
+    "unreadCount": 0,
+    "requestCount": 1
+   }
+  ],
+  "waiting": [],
+  "pending": [],
+  "toGrade": [
+   {
+    "id": 3,
+    "groupId": 1,
+    "groupName": "Matemáticas",
+    "groupColor": "azul",
+    "title": "Problemas de fracciones, página 42",
+    "createdAt": "2026-12-23T18:03:43.7719891Z",
+    "dueAt": "2026-12-28T00:00:00Z",
+    "maxScore": 20,
+    "allowLate": true,
+    "isStaff": true,
+    "status": "pending",
+    "score": null,
+    "submittedAt": null,
+    "studentCount": 9,
+    "submittedCount": 2,
+    "toGradeCount": 2
+   }
+  ],
+  "quizzes": [],
+  "news": [
+   {
+    "id": 3,
+    "groupId": 1,
+    "groupName": "Matemáticas",
+    "groupColor": "azul",
+    "owner": {
+     "id": "12d2ba08-5fc0-4d9c-a256-d4fd2d40e9f1",
+     "pictureUrl": null,
+     "name": "Camila Ortiz",
+     "initials": "CO",
+     "tone": 1
+    },
+    "ownerIsStaff": false,
+    "title": null,
+    "body": "En el ejercicio 3, ¿hay que simplificar el resultado o se deja así?",
+    "kind": "question",
+    "pinned": false,
+    "date": "2026-12-25T20:03:43.7719891Z",
+    "updatedDate": null,
+    "attachments": [],
+    "reactions": [],
+    "commentCount": 2,
+    "comments": [
+     {
+      "id": 1,
+      "postId": 3,
+      "owner": {
+       "id": "a1b7ded9-f3ed-4623-b508-7b8c18ef1f8a",
+       "pictureUrl": null,
+       "name": "Marta Rosario",
+       "initials": "MR",
+       "tone": 5
+      },
+      "ownerIsStaff": true,
+      "body": "Siempre simplificado, Camila. Si no se puede simplificar más, lo dejas como está.",
+      "date": "2026-12-25T21:03:43.7719891Z",
+      "updatedDate": null,
+      "isMine": true,
+      "canDelete": true
+     },
+     {
+      "id": 2,
+      "postId": 3,
+      "owner": {
+       "id": "0d11f10e-4ef6-4f63-b701-97b975b64b43",
+       "pictureUrl": null,
+       "name": "Leo Castillo",
+       "initials": "LC",
+       "tone": 4
+      },
+      "ownerIsStaff": false,
+      "body": "Yo tenía la misma duda, gracias.",
+      "date": "2026-12-25T22:03:43.7719891Z",
+      "updatedDate": null,
+      "isMine": false,
+      "canDelete": true
+     }
+    ],
+    "readCount": 6,
+    "audienceCount": 9,
+    "isNew": false,
+    "isMine": false,
+    "canEdit": false,
+    "canDelete": true,
+    "canPin": true,
+    "canComment": true,
+    "showReads": false
+   }
+  ]
+ },
+ "counters": {
+  "messages": 1,
+  "notifications": 3
+ },
+ "classes": [
+  {
+   "id": 2,
+   "name": "Ciencias Naturales",
+   "section": "6.º A",
+   "color": "verde",
+   "pattern": 2,
+   "archived": false,
+   "role": "admin",
+   "isStaff": true,
+   "owner": {
+    "id": "a1b7ded9-f3ed-4623-b508-7b8c18ef1f8a",
+    "pictureUrl": null,
+    "name": "Marta Rosario",
+    "initials": "MR",
+    "tone": 5
+   },
+   "studentCount": 9,
+   "pendingCount": 0,
+   "unreadCount": 0,
+   "requestCount": 0
+  },
+  {
+   "id": 1,
+   "name": "Matemáticas",
+   "section": "6.º A",
+   "color": "azul",
+   "pattern": 1,
+   "archived": false,
+   "role": "admin",
+   "isStaff": true,
+   "owner": {
+    "id": "a1b7ded9-f3ed-4623-b508-7b8c18ef1f8a",
+    "pictureUrl": null,
+    "name": "Marta Rosario",
+    "initials": "MR",
+    "tone": 5
+   },
+   "studentCount": 9,
+   "pendingCount": 2,
+   "unreadCount": 0,
+   "requestCount": 1
+  },
+  {
+   "id": 4,
+   "name": "Matemáticas",
+   "section": "5.º A, año pasado",
+   "color": "morado",
+   "pattern": 4,
+   "archived": true,
+   "role": "admin",
+   "isStaff": true,
+   "owner": {
+    "id": "a1b7ded9-f3ed-4623-b508-7b8c18ef1f8a",
+    "pictureUrl": null,
+    "name": "Marta Rosario",
+    "initials": "MR",
+    "tone": 5
+   },
+   "studentCount": 6,
+   "pendingCount": 0,
+   "unreadCount": 0,
+   "requestCount": 0
+  }
+ ],
+ "classes/types": [
+  {
+   "id": 1,
+   "name": "Clase"
+  },
+  {
+   "id": 2,
+   "name": "Grupo de estudio"
+  },
+  {
+   "id": 3,
+   "name": "Club"
+  }
+ ],
+ "classes/1": {
+  "description": "Lunes, miércoles y viernes a las 8:00 a. m.\nTrae siempre regla, lápiz y calculadora.",
+  "type": "Clase",
+  "code": "6YN253",
+  "codeEnabled": true,
+  "requireApproval": true,
+  "studentsCanPost": true,
+  "studentsCanMessage": false,
+  "isOwner": true,
+  "isStudent": false,
+  "canPost": true,
+  "canWrite": true,
+  "canManage": true,
+  "inviteUrl": "http://localhost:5082/unirse/6YN253",
+  "id": 1,
+  "name": "Matemáticas",
+  "section": "6.º A",
+  "color": "azul",
+  "pattern": 1,
+  "archived": false,
+  "role": "admin",
+  "isStaff": true,
+  "owner": {
+   "id": "a1b7ded9-f3ed-4623-b508-7b8c18ef1f8a",
+   "pictureUrl": null,
+   "name": "Marta Rosario",
+   "initials": "MR",
+   "tone": 5
+  },
+  "studentCount": 9,
+  "pendingCount": 2,
+  "unreadCount": 0,
+  "requestCount": 1
+ },
+ "classes/1/posts": [
+  {
+   "id": 1,
+   "groupId": 1,
+   "groupName": "Matemáticas",
+   "groupColor": "azul",
+   "owner": {
+    "id": "a1b7ded9-f3ed-4623-b508-7b8c18ef1f8a",
+    "pictureUrl": null,
+    "name": "Marta Rosario",
+    "initials": "MR",
+    "tone": 5
+   },
+   "ownerIsStaff": true,
+   "title": "Bienvenidos a la clase",
+   "body": "Por aquí voy a publicar los avisos, el material y las tareas. Si tienes una duda, pregúntala en el muro: seguro alguien más la tiene.",
+   "kind": "announcement",
+   "pinned": true,
+   "date": "2026-12-14T18:03:43.7719891Z",
+   "updatedDate": null,
+   "attachments": [],
+   "reactions": [
+    {
+     "type": "like",
+     "count": 3,
+     "mine": false
+    },
+    {
+     "type": "love",
+     "count": 1,
+     "mine": false
+    }
+   ],
+   "commentCount": 0,
+   "comments": [],
+   "readCount": 9,
+   "audienceCount": 9,
+   "isNew": false,
+   "isMine": true,
+   "canEdit": true,
+   "canDelete": true,
+   "canPin": true,
+   "canComment": true,
+   "showReads": true
+  },
+  {
+   "id": 4,
+   "groupId": 1,
+   "groupName": "Matemáticas",
+   "groupColor": "azul",
+   "owner": {
+    "id": "a1b7ded9-f3ed-4623-b508-7b8c18ef1f8a",
+    "pictureUrl": null,
+    "name": "Marta Rosario",
+    "initials": "MR",
+    "tone": 5
+   },
+   "ownerIsStaff": true,
+   "title": "Mañana, papel cuadriculado",
+   "body": "Vamos a dibujar fracciones, así que traigan papel cuadriculado y tres colores distintos.",
+   "kind": "announcement",
+   "pinned": false,
+   "date": "2026-12-26T16:03:43.7719891Z",
+   "updatedDate": null,
+   "attachments": [],
+   "reactions": [
+    {
+     "type": "like",
+     "count": 2,
+     "mine": false
+    }
+   ],
+   "commentCount": 0,
+   "comments": [],
+   "readCount": 5,
+   "audienceCount": 9,
+   "isNew": false,
+   "isMine": true,
+   "canEdit": true,
+   "canDelete": true,
+   "canPin": true,
+   "canComment": true,
+   "showReads": true
+  },
+  {
+   "id": 3,
+   "groupId": 1,
+   "groupName": "Matemáticas",
+   "groupColor": "azul",
+   "owner": {
+    "id": "12d2ba08-5fc0-4d9c-a256-d4fd2d40e9f1",
+    "pictureUrl": null,
+    "name": "Camila Ortiz",
+    "initials": "CO",
+    "tone": 1
+   },
+   "ownerIsStaff": false,
+   "title": null,
+   "body": "En el ejercicio 3, ¿hay que simplificar el resultado o se deja así?",
+   "kind": "question",
+   "pinned": false,
+   "date": "2026-12-25T20:03:43.7719891Z",
+   "updatedDate": null,
+   "attachments": [],
+   "reactions": [],
+   "commentCount": 2,
+   "comments": [
+    {
+     "id": 1,
+     "postId": 3,
+     "owner": {
+      "id": "a1b7ded9-f3ed-4623-b508-7b8c18ef1f8a",
+      "pictureUrl": null,
+      "name": "Marta Rosario",
+      "initials": "MR",
+      "tone": 5
+     },
+     "ownerIsStaff": true,
+     "body": "Siempre simplificado, Camila. Si no se puede simplificar más, lo dejas como está.",
+     "date": "2026-12-25T21:03:43.7719891Z",
+     "updatedDate": null,
+     "isMine": true,
+     "canDelete": true
+    },
+    {
+     "id": 2,
+     "postId": 3,
+     "owner": {
+      "id": "0d11f10e-4ef6-4f63-b701-97b975b64b43",
+      "pictureUrl": null,
+      "name": "Leo Castillo",
+      "initials": "LC",
+      "tone": 4
+     },
+     "ownerIsStaff": false,
+     "body": "Yo tenía la misma duda, gracias.",
+     "date": "2026-12-25T22:03:43.7719891Z",
+     "updatedDate": null,
+     "isMine": false,
+     "canDelete": true
+    }
+   ],
+   "readCount": 6,
+   "audienceCount": 9,
+   "isNew": false,
+   "isMine": false,
+   "canEdit": false,
+   "canDelete": true,
+   "canPin": true,
+   "canComment": true,
+   "showReads": false
+  },
+  {
+   "id": 2,
+   "groupId": 1,
+   "groupName": "Matemáticas",
+   "groupColor": "azul",
+   "owner": {
+    "id": "a1b7ded9-f3ed-4623-b508-7b8c18ef1f8a",
+    "pictureUrl": null,
+    "name": "Marta Rosario",
+    "initials": "MR",
+    "tone": 5
+   },
+   "ownerIsStaff": true,
+   "title": "Pared de fracciones",
+   "body": "Úsala para comparar fracciones de un vistazo. También les dejo la guía con los cinco ejercicios de esta semana.",
+   "kind": "material",
+   "pinned": false,
+   "date": "2026-12-23T18:03:43.7719891Z",
+   "updatedDate": null,
+   "attachments": [
+    {
+     "key": "9a1e789938b341d6ac8b1ea0a3f97df0",
+     "fileName": "pared-de-fracciones.png",
+     "contentType": "image/png",
+     "size": 66625,
+     "width": 1400,
+     "height": 980,
+     "isImage": true,
+     "url": "/archivos/9a1e789938b341d6ac8b1ea0a3f97df0/pared-de-fracciones.png"
+    },
+    {
+     "key": "cd3b4dc811ff48819b6076d020f51e8f",
+     "fileName": "guia-de-fracciones.pdf",
+     "contentType": "application/pdf",
+     "size": 48593,
+     "width": null,
+     "height": null,
+     "isImage": false,
+     "url": "/archivos/cd3b4dc811ff48819b6076d020f51e8f/guia-de-fracciones.pdf"
+    }
+   ],
+   "reactions": [
+    {
+     "type": "like",
+     "count": 2,
+     "mine": false
+    },
+    {
+     "type": "love",
+     "count": 1,
+     "mine": false
+    }
+   ],
+   "commentCount": 0,
+   "comments": [],
+   "readCount": 8,
+   "audienceCount": 9,
+   "isNew": false,
+   "isMine": true,
+   "canEdit": true,
+   "canDelete": true,
+   "canPin": true,
+   "canComment": true,
+   "showReads": true
+  }
+ ],
+ "classes/1/assignments": [
+  {
+   "id": 3,
+   "groupId": 1,
+   "groupName": "Matemáticas",
+   "groupColor": "azul",
+   "title": "Problemas de fracciones, página 42",
+   "createdAt": "2026-12-23T18:03:43.7719891Z",
+   "dueAt": "2026-12-28T00:00:00Z",
+   "maxScore": 20,
+   "allowLate": true,
+   "isStaff": true,
+   "status": "pending",
+   "score": null,
+   "submittedAt": null,
+   "studentCount": 9,
+   "submittedCount": 2,
+   "toGradeCount": 2
+  },
+  {
+   "id": 2,
+   "groupId": 1,
+   "groupName": "Matemáticas",
+   "groupColor": "azul",
+   "title": "La receta a la mitad",
+   "createdAt": "2026-12-17T18:03:43.7719891Z",
+   "dueAt": "2026-12-24T18:03:43.7719891Z",
+   "maxScore": 20,
+   "allowLate": true,
+   "isStaff": true,
+   "status": "missing",
+   "score": null,
+   "submittedAt": null,
+   "studentCount": 9,
+   "submittedCount": 8,
+   "toGradeCount": 0
+  },
+  {
+   "id": 1,
+   "groupId": 1,
+   "groupName": "Matemáticas",
+   "groupColor": "azul",
+   "title": "Tabla de equivalencias",
+   "createdAt": "2026-12-12T18:03:43.7719891Z",
+   "dueAt": "2026-12-18T18:03:43.7719891Z",
+   "maxScore": 10,
+   "allowLate": true,
+   "isStaff": true,
+   "status": "missing",
+   "score": null,
+   "submittedAt": null,
+   "studentCount": 9,
+   "submittedCount": 9,
+   "toGradeCount": 0
+  }
+ ],
+ "classes/1/quizzes": [
+  {
+   "id": 3,
+   "groupId": 1,
+   "groupName": "Matemáticas",
+   "groupColor": "azul",
+   "title": "Porcentajes, primera parte",
+   "description": null,
+   "createdAt": "2026-12-26T17:03:43.7719891Z",
+   "published": false,
+   "closesAt": null,
+   "maxAttempts": 2,
+   "secondsPerQuestion": 20,
+   "shuffleQuestions": false,
+   "questionCount": 2,
+   "isStaff": true,
+   "canManage": true,
+   "attemptsUsed": 0,
+   "bestCorrect": null,
+   "bestTotal": null,
+   "openAttemptId": null,
+   "lastAttemptId": null,
+   "participantCount": 0,
+   "studentCount": 9,
+   "isLive": false,
+   "isClosed": false,
+   "canStart": false
+  },
+  {
+   "id": 2,
+   "groupId": 1,
+   "groupName": "Matemáticas",
+   "groupColor": "azul",
+   "title": "Decimales a toda velocidad",
+   "description": "Para jugarlo en vivo, en clase.",
+   "createdAt": "2026-12-26T12:03:43.7719891Z",
+   "published": true,
+   "closesAt": null,
+   "maxAttempts": 2,
+   "secondsPerQuestion": 20,
+   "shuffleQuestions": false,
+   "questionCount": 4,
+   "isStaff": true,
+   "canManage": true,
+   "attemptsUsed": 0,
+   "bestCorrect": null,
+   "bestTotal": null,
+   "openAttemptId": null,
+   "lastAttemptId": null,
+   "participantCount": 0,
+   "studentCount": 9,
+   "isLive": false,
+   "isClosed": false,
+   "canStart": false
+  },
+  {
+   "id": 1,
+   "groupId": 1,
+   "groupName": "Matemáticas",
+   "groupColor": "azul",
+   "title": "Repaso de fracciones",
+   "description": "Cinco preguntas para llegar tranquilos al examen.",
+   "createdAt": "2026-12-22T18:03:43.7719891Z",
+   "published": true,
+   "closesAt": null,
+   "maxAttempts": 2,
+   "secondsPerQuestion": 20,
+   "shuffleQuestions": false,
+   "questionCount": 5,
+   "isStaff": true,
+   "canManage": true,
+   "attemptsUsed": 0,
+   "bestCorrect": null,
+   "bestTotal": null,
+   "openAttemptId": null,
+   "lastAttemptId": null,
+   "participantCount": 7,
+   "studentCount": 9,
+   "isLive": false,
+   "isClosed": false,
+   "canStart": false
+  }
+ ],
+ "classes/1/members": [
+  {
+   "id": 1,
+   "person": {
+    "id": "a1b7ded9-f3ed-4623-b508-7b8c18ef1f8a",
+    "pictureUrl": null,
+    "name": "Marta Rosario",
+    "initials": "MR",
+    "tone": 5
+   },
+   "role": "admin",
+   "isOwner": true,
+   "pending": false,
+   "banned": false,
+   "reason": null,
+   "since": "2026-12-26T18:03:45.0301951Z",
+   "canMessage": false,
+   "isMe": true
+  },
+  {
+   "id": 2,
+   "person": {
+    "id": "0d11f10e-4ef6-4f63-b701-97b975b64b43",
+    "pictureUrl": null,
+    "name": "Leo Castillo",
+    "initials": "LC",
+    "tone": 4
+   },
+   "role": "publisher",
+   "isOwner": false,
+   "pending": false,
+   "banned": false,
+   "reason": null,
+   "since": "2026-11-12T18:03:43.7719891Z",
+   "canMessage": true,
+   "isMe": false
+  },
+  {
+   "id": 3,
+   "person": {
+    "id": "adc30505-8740-4902-bf6f-fc9f5168b046",
+    "pictureUrl": null,
+    "name": "Valentina Cruz",
+    "initials": "VC",
+    "tone": 7
+   },
+   "role": "publisher",
+   "isOwner": false,
+   "pending": false,
+   "banned": false,
+   "reason": null,
+   "since": "2026-11-12T18:03:43.7719891Z",
+   "canMessage": true,
+   "isMe": false
+  },
+  {
+   "id": 7,
+   "person": {
+    "id": "490931ba-b956-4c20-81b5-d42c833a6e53",
+    "pictureUrl": null,
+    "name": "Sofía Guzmán",
+    "initials": "SG",
+    "tone": 7
+   },
+   "role": "publisher",
+   "isOwner": false,
+   "pending": false,
+   "banned": false,
+   "reason": null,
+   "since": "2026-11-12T18:03:43.7719891Z",
+   "canMessage": true,
+   "isMe": false
+  },
+  {
+   "id": 9,
+   "person": {
+    "id": "c97deacb-b9f6-4681-b540-9277e8a19867",
+    "pictureUrl": null,
+    "name": "Isabela Luna",
+    "initials": "IL",
+    "tone": 1
+   },
+   "role": "publisher",
+   "isOwner": false,
+   "pending": false,
+   "banned": false,
+   "reason": null,
+   "since": "2026-11-12T18:03:43.7719891Z",
+   "canMessage": true,
+   "isMe": false
+  },
+  {
+   "id": 11,
+   "person": {
+    "id": "a72f4224-ed04-4a4b-bd4a-0b81e65d2439",
+    "pictureUrl": null,
+    "name": "Paula Medrano",
+    "initials": "PM",
+    "tone": 4
+   },
+   "role": "publisher",
+   "isOwner": false,
+   "pending": true,
+   "banned": false,
+   "reason": null,
+   "since": "2026-12-26T15:03:43.7719891Z",
+   "canMessage": false,
+   "isMe": false
+  },
+  {
+   "id": 6,
+   "person": {
+    "id": "a39c71cc-4472-4cb5-90a7-e7f3bef66d8d",
+    "pictureUrl": null,
+    "name": "Andrés Mejía",
+    "initials": "AM",
+    "tone": 0
+   },
+   "role": "publisher",
+   "isOwner": false,
+   "pending": false,
+   "banned": false,
+   "reason": null,
+   "since": "2026-11-12T18:03:43.7719891Z",
+   "canMessage": true,
+   "isMe": false
+  },
+  {
+   "id": 5,
+   "person": {
+    "id": "12d2ba08-5fc0-4d9c-a256-d4fd2d40e9f1",
+    "pictureUrl": null,
+    "name": "Camila Ortiz",
+    "initials": "CO",
+    "tone": 1
+   },
+   "role": "publisher",
+   "isOwner": false,
+   "pending": false,
+   "banned": false,
+   "reason": null,
+   "since": "2026-11-12T18:03:43.7719891Z",
+   "canMessage": true,
+   "isMe": false
+  },
+  {
+   "id": 8,
+   "person": {
+    "id": "03107f8c-ba1d-454a-98cc-4107bf6f8475",
+    "pictureUrl": null,
+    "name": "Mateo Rivas",
+    "initials": "MR",
+    "tone": 5
+   },
+   "role": "publisher",
+   "isOwner": false,
+   "pending": false,
+   "banned": false,
+   "reason": null,
+   "since": "2026-11-12T18:03:43.7719891Z",
+   "canMessage": true,
+   "isMe": false
+  },
+  {
+   "id": 4,
+   "person": {
+    "id": "b4a928a4-3210-4aea-ad06-ce003baf64c3",
+    "pictureUrl": null,
+    "name": "Diego Santana",
+    "initials": "DS",
+    "tone": 3
+   },
+   "role": "publisher",
+   "isOwner": false,
+   "pending": false,
+   "banned": false,
+   "reason": null,
+   "since": "2026-11-12T18:03:43.7719891Z",
+   "canMessage": true,
+   "isMe": false
+  },
+  {
+   "id": 10,
+   "person": {
+    "id": "0b1f00d8-bcea-40c0-a048-c6bcf85b77a6",
+    "pictureUrl": null,
+    "name": "Samuel Tejada",
+    "initials": "ST",
+    "tone": 0
+   },
+   "role": "publisher",
+   "isOwner": false,
+   "pending": false,
+   "banned": false,
+   "reason": null,
+   "since": "2026-11-12T18:03:43.7719891Z",
+   "canMessage": true,
+   "isMe": false
+  }
+ ],
+ "classes/1/grades": {
+  "assignments": [
+   {
+    "id": 1,
+    "groupId": 1,
+    "groupName": null,
+    "groupColor": null,
+    "title": "Tabla de equivalencias",
+    "createdAt": "0001-01-01T00:00:00",
+    "dueAt": "2026-12-18T18:03:43.7719891Z",
+    "maxScore": 10,
+    "allowLate": false,
+    "isStaff": false,
+    "status": "pending",
+    "score": null,
+    "submittedAt": null,
+    "studentCount": 0,
+    "submittedCount": 0,
+    "toGradeCount": 0
+   },
+   {
+    "id": 2,
+    "groupId": 1,
+    "groupName": null,
+    "groupColor": null,
+    "title": "La receta a la mitad",
+    "createdAt": "0001-01-01T00:00:00",
+    "dueAt": "2026-12-24T18:03:43.7719891Z",
+    "maxScore": 20,
+    "allowLate": false,
+    "isStaff": false,
+    "status": "pending",
+    "score": null,
+    "submittedAt": null,
+    "studentCount": 0,
+    "submittedCount": 0,
+    "toGradeCount": 0
+   },
+   {
+    "id": 3,
+    "groupId": 1,
+    "groupName": null,
+    "groupColor": null,
+    "title": "Problemas de fracciones, página 42",
+    "createdAt": "0001-01-01T00:00:00",
+    "dueAt": "2026-12-28T00:00:00Z",
+    "maxScore": 20,
+    "allowLate": false,
+    "isStaff": false,
+    "status": "pending",
+    "score": null,
+    "submittedAt": null,
+    "studentCount": 0,
+    "submittedCount": 0,
+    "toGradeCount": 0
+   }
+  ],
+  "rows": [
+   {
+    "student": {
+     "id": "0d11f10e-4ef6-4f63-b701-97b975b64b43",
+     "pictureUrl": null,
+     "name": "Leo Castillo",
+     "initials": "LC",
+     "tone": 4
+    },
+    "cells": {
+     "1": {
+      "status": "graded",
+      "score": 9
+     },
+     "2": {
+      "status": "graded",
+      "score": 18
+     },
+     "3": {
+      "status": "submitted",
+      "score": null
+     }
+    },
+    "average": 90
+   },
+   {
+    "student": {
+     "id": "adc30505-8740-4902-bf6f-fc9f5168b046",
+     "pictureUrl": null,
+     "name": "Valentina Cruz",
+     "initials": "VC",
+     "tone": 7
+    },
+    "cells": {
+     "1": {
+      "status": "graded",
+      "score": 10
+     },
+     "2": {
+      "status": "graded",
+      "score": 19
+     },
+     "3": {
+      "status": "pending",
+      "score": null
+     }
+    },
+    "average": 97.5
+   },
+   {
+    "student": {
+     "id": "490931ba-b956-4c20-81b5-d42c833a6e53",
+     "pictureUrl": null,
+     "name": "Sofía Guzmán",
+     "initials": "SG",
+     "tone": 7
+    },
+    "cells": {
+     "1": {
+      "status": "graded",
+      "score": 10
+     },
+     "2": {
+      "status": "graded",
+      "score": 20
+     },
+     "3": {
+      "status": "submitted",
+      "score": null
+     }
+    },
+    "average": 100
+   },
+   {
+    "student": {
+     "id": "c97deacb-b9f6-4681-b540-9277e8a19867",
+     "pictureUrl": null,
+     "name": "Isabela Luna",
+     "initials": "IL",
+     "tone": 1
+    },
+    "cells": {
+     "1": {
+      "status": "graded",
+      "score": 8.5
+     },
+     "2": {
+      "status": "graded",
+      "score": 17
+     },
+     "3": {
+      "status": "pending",
+      "score": null
+     }
+    },
+    "average": 85
+   },
+   {
+    "student": {
+     "id": "a39c71cc-4472-4cb5-90a7-e7f3bef66d8d",
+     "pictureUrl": null,
+     "name": "Andrés Mejía",
+     "initials": "AM",
+     "tone": 0
+    },
+    "cells": {
+     "1": {
+      "status": "graded",
+      "score": 6
+     },
+     "2": {
+      "status": "graded",
+      "score": 12
+     },
+     "3": {
+      "status": "pending",
+      "score": null
+     }
+    },
+    "average": 60
+   },
+   {
+    "student": {
+     "id": "12d2ba08-5fc0-4d9c-a256-d4fd2d40e9f1",
+     "pictureUrl": null,
+     "name": "Camila Ortiz",
+     "initials": "CO",
+     "tone": 1
+    },
+    "cells": {
+     "1": {
+      "status": "graded",
+      "score": 8
+     },
+     "2": {
+      "status": "graded",
+      "score": 16.5
+     },
+     "3": {
+      "status": "pending",
+      "score": null
+     }
+    },
+    "average": 81.2
+   },
+   {
+    "student": {
+     "id": "03107f8c-ba1d-454a-98cc-4107bf6f8475",
+     "pictureUrl": null,
+     "name": "Mateo Rivas",
+     "initials": "MR",
+     "tone": 5
+    },
+    "cells": {
+     "1": {
+      "status": "graded",
+      "score": 9.5
+     },
+     "2": {
+      "status": "missing",
+      "score": null
+     },
+     "3": {
+      "status": "pending",
+      "score": null
+     }
+    },
+    "average": 95
+   },
+   {
+    "student": {
+     "id": "b4a928a4-3210-4aea-ad06-ce003baf64c3",
+     "pictureUrl": null,
+     "name": "Diego Santana",
+     "initials": "DS",
+     "tone": 3
+    },
+    "cells": {
+     "1": {
+      "status": "graded",
+      "score": 7.5
+     },
+     "2": {
+      "status": "graded",
+      "score": 14
+     },
+     "3": {
+      "status": "pending",
+      "score": null
+     }
+    },
+    "average": 72.5
+   },
+   {
+    "student": {
+     "id": "0b1f00d8-bcea-40c0-a048-c6bcf85b77a6",
+     "pictureUrl": null,
+     "name": "Samuel Tejada",
+     "initials": "ST",
+     "tone": 0
+    },
+    "cells": {
+     "1": {
+      "status": "graded",
+      "score": 7
+     },
+     "2": {
+      "status": "graded",
+      "score": 15
+     },
+     "3": {
+      "status": "pending",
+      "score": null
+     }
+    },
+    "average": 72.5
+   }
+  ]
+ },
+ "classes/2": {
+  "description": "Martes y jueves a las 10:00 a. m., en el laboratorio.",
+  "type": "Clase",
+  "code": "YZ6WAM",
+  "codeEnabled": true,
+  "requireApproval": false,
+  "studentsCanPost": true,
+  "studentsCanMessage": false,
+  "isOwner": true,
+  "isStudent": false,
+  "canPost": true,
+  "canWrite": true,
+  "canManage": true,
+  "inviteUrl": "http://localhost:5082/unirse/YZ6WAM",
+  "id": 2,
+  "name": "Ciencias Naturales",
+  "section": "6.º A",
+  "color": "verde",
+  "pattern": 2,
+  "archived": false,
+  "role": "admin",
+  "isStaff": true,
+  "owner": {
+   "id": "a1b7ded9-f3ed-4623-b508-7b8c18ef1f8a",
+   "pictureUrl": null,
+   "name": "Marta Rosario",
+   "initials": "MR",
+   "tone": 5
+  },
+  "studentCount": 9,
+  "pendingCount": 0,
+  "unreadCount": 0,
+  "requestCount": 0
+ },
+ "posts/1": {
+  "id": 1,
+  "groupId": 1,
+  "groupName": "Matemáticas",
+  "groupColor": "azul",
+  "owner": {
+   "id": "a1b7ded9-f3ed-4623-b508-7b8c18ef1f8a",
+   "pictureUrl": null,
+   "name": "Marta Rosario",
+   "initials": "MR",
+   "tone": 5
+  },
+  "ownerIsStaff": true,
+  "title": "Bienvenidos a la clase",
+  "body": "Por aquí voy a publicar los avisos, el material y las tareas. Si tienes una duda, pregúntala en el muro: seguro alguien más la tiene.",
+  "kind": "announcement",
+  "pinned": true,
+  "date": "2026-12-14T18:03:43.7719891Z",
+  "updatedDate": null,
+  "attachments": [],
+  "reactions": [
+   {
+    "type": "like",
+    "count": 3,
+    "mine": false
+   },
+   {
+    "type": "love",
+    "count": 1,
+    "mine": false
+   }
+  ],
+  "commentCount": 0,
+  "comments": [],
+  "readCount": 9,
+  "audienceCount": 9,
+  "isNew": false,
+  "isMine": true,
+  "canEdit": true,
+  "canDelete": true,
+  "canPin": true,
+  "canComment": true,
+  "showReads": true
+ },
+ "posts/1/readers": {
+  "read": [
+   {
+    "id": "0d11f10e-4ef6-4f63-b701-97b975b64b43",
+    "pictureUrl": null,
+    "name": "Leo Castillo",
+    "initials": "LC",
+    "tone": 4
+   },
+   {
+    "id": "adc30505-8740-4902-bf6f-fc9f5168b046",
+    "pictureUrl": null,
+    "name": "Valentina Cruz",
+    "initials": "VC",
+    "tone": 7
+   },
+   {
+    "id": "490931ba-b956-4c20-81b5-d42c833a6e53",
+    "pictureUrl": null,
+    "name": "Sofía Guzmán",
+    "initials": "SG",
+    "tone": 7
+   },
+   {
+    "id": "c97deacb-b9f6-4681-b540-9277e8a19867",
+    "pictureUrl": null,
+    "name": "Isabela Luna",
+    "initials": "IL",
+    "tone": 1
+   },
+   {
+    "id": "a39c71cc-4472-4cb5-90a7-e7f3bef66d8d",
+    "pictureUrl": null,
+    "name": "Andrés Mejía",
+    "initials": "AM",
+    "tone": 0
+   },
+   {
+    "id": "12d2ba08-5fc0-4d9c-a256-d4fd2d40e9f1",
+    "pictureUrl": null,
+    "name": "Camila Ortiz",
+    "initials": "CO",
+    "tone": 1
+   },
+   {
+    "id": "03107f8c-ba1d-454a-98cc-4107bf6f8475",
+    "pictureUrl": null,
+    "name": "Mateo Rivas",
+    "initials": "MR",
+    "tone": 5
+   },
+   {
+    "id": "b4a928a4-3210-4aea-ad06-ce003baf64c3",
+    "pictureUrl": null,
+    "name": "Diego Santana",
+    "initials": "DS",
+    "tone": 3
+   },
+   {
+    "id": "0b1f00d8-bcea-40c0-a048-c6bcf85b77a6",
+    "pictureUrl": null,
+    "name": "Samuel Tejada",
+    "initials": "ST",
+    "tone": 0
+   }
+  ],
+  "unread": []
+ },
+ "community": [
+  {
+   "id": 7,
+   "groupId": null,
+   "groupName": null,
+   "groupColor": null,
+   "owner": {
+    "id": "22f5cd4d-4fd9-4854-a857-ce57beaf3952",
+    "pictureUrl": null,
+    "name": "Julio Peña",
+    "initials": "JP",
+    "tone": 0
+   },
+   "ownerIsStaff": false,
+   "title": null,
+   "body": "¿Alguien ha probado hacer la línea de tiempo con cuerdas y tarjetas en el patio? A mis estudiantes les encantó y lo recordaron en el examen.",
+   "kind": "general",
+   "pinned": false,
+   "date": "2026-12-24T18:03:43.7719891Z",
+   "updatedDate": null,
+   "attachments": [],
+   "reactions": [],
+   "commentCount": 1,
+   "comments": [
+    {
+     "id": 3,
+     "postId": 7,
+     "owner": {
+      "id": "a1b7ded9-f3ed-4623-b508-7b8c18ef1f8a",
+      "pictureUrl": null,
+      "name": "Marta Rosario",
+      "initials": "MR",
+      "tone": 5
+     },
+     "ownerIsStaff": false,
+     "body": "¡Qué buena idea! Lo voy a copiar para el ciclo del agua.",
+     "date": "2026-12-25T18:03:43.7719891Z",
+     "updatedDate": null,
+     "isMine": true,
+     "canDelete": true
+    }
+   ],
+   "readCount": 0,
+   "audienceCount": 0,
+   "isNew": false,
+   "isMine": false,
+   "canEdit": false,
+   "canDelete": false,
+   "canPin": false,
+   "canComment": true,
+   "showReads": false
+  }
+ ],
+ "quizzes/1": {
+  "id": 1,
+  "groupId": 1,
+  "groupName": "Matemáticas",
+  "groupColor": "azul",
+  "title": "Repaso de fracciones",
+  "description": "Cinco preguntas para llegar tranquilos al examen.",
+  "createdAt": "2026-12-22T18:03:43.7719891Z",
+  "published": true,
+  "closesAt": null,
+  "maxAttempts": 2,
+  "secondsPerQuestion": 20,
+  "shuffleQuestions": false,
+  "questionCount": 5,
+  "isStaff": true,
+  "canManage": true,
+  "attemptsUsed": 0,
+  "bestCorrect": null,
+  "bestTotal": null,
+  "openAttemptId": null,
+  "lastAttemptId": null,
+  "participantCount": 7,
+  "studentCount": 9,
+  "isLive": false,
+  "isClosed": false,
+  "canStart": false
+ },
+ "quizzes/1/form": {
+  "form": {
+   "name": "Repaso de fracciones",
+   "description": "Cinco preguntas para llegar tranquilos al examen.",
+   "secondsPerQuestion": 20,
+   "maxAttempts": 2,
+   "shuffleQuestions": false,
+   "closesAt": null,
+   "published": true,
+   "questions": [
+    {
+     "id": 1,
+     "text": "¿Cuánto es 3/4 de 20?",
+     "explanation": "20 ÷ 4 = 5 y 5 × 3 = 15.",
+     "options": [
+      {
+       "id": 1,
+       "text": "15",
+       "isCorrect": true
+      },
+      {
+       "id": 2,
+       "text": "12",
+       "isCorrect": false
+      },
+      {
+       "id": 3,
+       "text": "16",
+       "isCorrect": false
+      },
+      {
+       "id": 4,
+       "text": "18",
+       "isCorrect": false
+      }
+     ]
+    },
+    {
+     "id": 2,
+     "text": "¿Qué fracción vale lo mismo que 1/2?",
+     "explanation": "Si multiplicas arriba y abajo por 4, sale 4/8.",
+     "options": [
+      {
+       "id": 6,
+       "text": "2/3",
+       "isCorrect": false
+      },
+      {
+       "id": 5,
+       "text": "4/8",
+       "isCorrect": true
+      },
+      {
+       "id": 7,
+       "text": "3/5",
+       "isCorrect": false
+      },
+      {
+       "id": 8,
+       "text": "1/4",
+       "isCorrect": false
+      }
+     ]
+    },
+    {
+     "id": 3,
+     "text": "¿Cuánto es 2/7 + 3/7?",
+     "explanation": "Con el mismo denominador se suman los numeradores.",
+     "options": [
+      {
+       "id": 10,
+       "text": "5/14",
+       "isCorrect": false
+      },
+      {
+       "id": 11,
+       "text": "6/7",
+       "isCorrect": false
+      },
+      {
+       "id": 9,
+       "text": "5/7",
+       "isCorrect": true
+      },
+      {
+       "id": 12,
+       "text": "1/7",
+       "isCorrect": false
+      }
+     ]
+    },
+    {
+     "id": 4,
+     "text": "¿Cuál es la mayor?",
+     "explanation": "Mientras más partes tiene el entero, más pequeña es cada una.",
+     "options": [
+      {
+       "id": 14,
+       "text": "1/3",
+       "isCorrect": false
+      },
+      {
+       "id": 15,
+       "text": "1/4",
+       "isCorrect": false
+      },
+      {
+       "id": 16,
+       "text": "1/8",
+       "isCorrect": false
+      },
+      {
+       "id": 13,
+       "text": "1/2",
+       "isCorrect": true
+      }
+     ]
+    },
+    {
+     "id": 5,
+     "text": "Una fracción propia es menor que 1.",
+     "explanation": "El numerador es más pequeño que el denominador.",
+     "options": [
+      {
+       "id": 17,
+       "text": "Verdadero",
+       "isCorrect": true
+      },
+      {
+       "id": 18,
+       "text": "Falso",
+       "isCorrect": false
+      }
+     ]
+    }
+   ]
+  },
+  "locked": true
+ },
+ "quizzes/1/report": {
+  "quiz": {
+   "id": 1,
+   "groupId": 1,
+   "groupName": "Matemáticas",
+   "groupColor": "azul",
+   "title": "Repaso de fracciones",
+   "description": "Cinco preguntas para llegar tranquilos al examen.",
+   "createdAt": "2026-12-22T18:03:43.7719891Z",
+   "published": true,
+   "closesAt": null,
+   "maxAttempts": 2,
+   "secondsPerQuestion": 20,
+   "shuffleQuestions": false,
+   "questionCount": 5,
+   "isStaff": true,
+   "canManage": true,
+   "attemptsUsed": 0,
+   "bestCorrect": null,
+   "bestTotal": null,
+   "openAttemptId": null,
+   "lastAttemptId": null,
+   "participantCount": 7,
+   "studentCount": 9,
+   "isLive": false,
+   "isClosed": false,
+   "canStart": false
+  },
+  "questions": [
+   {
+    "id": 1,
+    "text": "¿Cuánto es 3/4 de 20?",
+    "explanation": "20 ÷ 4 = 5 y 5 × 3 = 15.",
+    "options": [
+     {
+      "id": 1,
+      "text": "15",
+      "count": 5
+     },
+     {
+      "id": 2,
+      "text": "12",
+      "count": 2
+     },
+     {
+      "id": 3,
+      "text": "16",
+      "count": 0
+     },
+     {
+      "id": 4,
+      "text": "18",
+      "count": 0
+     }
+    ],
+    "chosenId": null,
+    "correctId": 1,
+    "answerCount": 7,
+    "correctCount": 5
+   },
+   {
+    "id": 2,
+    "text": "¿Qué fracción vale lo mismo que 1/2?",
+    "explanation": "Si multiplicas arriba y abajo por 4, sale 4/8.",
+    "options": [
+     {
+      "id": 6,
+      "text": "2/3",
+      "count": 3
+     },
+     {
+      "id": 5,
+      "text": "4/8",
+      "count": 4
+     },
+     {
+      "id": 7,
+      "text": "3/5",
+      "count": 0
+     },
+     {
+      "id": 8,
+      "text": "1/4",
+      "count": 0
+     }
+    ],
+    "chosenId": null,
+    "correctId": 5,
+    "answerCount": 7,
+    "correctCount": 4
+   },
+   {
+    "id": 3,
+    "text": "¿Cuánto es 2/7 + 3/7?",
+    "explanation": "Con el mismo denominador se suman los numeradores.",
+    "options": [
+     {
+      "id": 10,
+      "text": "5/14",
+      "count": 1
+     },
+     {
+      "id": 11,
+      "text": "6/7",
+      "count": 0
+     },
+     {
+      "id": 9,
+      "text": "5/7",
+      "count": 6
+     },
+     {
+      "id": 12,
+      "text": "1/7",
+      "count": 0
+     }
+    ],
+    "chosenId": null,
+    "correctId": 9,
+    "answerCount": 7,
+    "correctCount": 6
+   },
+   {
+    "id": 4,
+    "text": "¿Cuál es la mayor?",
+    "explanation": "Mientras más partes tiene el entero, más pequeña es cada una.",
+    "options": [
+     {
+      "id": 14,
+      "text": "1/3",
+      "count": 2
+     },
+     {
+      "id": 15,
+      "text": "1/4",
+      "count": 0
+     },
+     {
+      "id": 16,
+      "text": "1/8",
+      "count": 0
+     },
+     {
+      "id": 13,
+      "text": "1/2",
+      "count": 5
+     }
+    ],
+    "chosenId": null,
+    "correctId": 13,
+    "answerCount": 7,
+    "correctCount": 5
+   },
+   {
+    "id": 5,
+    "text": "Una fracción propia es menor que 1.",
+    "explanation": "El numerador es más pequeño que el denominador.",
+    "options": [
+     {
+      "id": 17,
+      "text": "Verdadero",
+      "count": 6
+     },
+     {
+      "id": 18,
+      "text": "Falso",
+      "count": 1
+     }
+    ],
+    "chosenId": null,
+    "correctId": 17,
+    "answerCount": 7,
+    "correctCount": 6
+   }
+  ],
+  "attempts": [
+   {
+    "id": 1,
+    "quiz": null,
+    "person": {
+     "id": "adc30505-8740-4902-bf6f-fc9f5168b046",
+     "pictureUrl": null,
+     "name": "Valentina Cruz",
+     "initials": "VC",
+     "tone": 7
+    },
+    "startedAt": "2026-12-22T22:03:43.7719891Z",
+    "finishedAt": "2026-12-22T22:07:43.7719891Z",
+    "correct": 5,
+    "total": 5,
+    "live": false,
+    "questions": []
+   },
+   {
+    "id": 5,
+    "quiz": null,
+    "person": {
+     "id": "490931ba-b956-4c20-81b5-d42c833a6e53",
+     "pictureUrl": null,
+     "name": "Sofía Guzmán",
+     "initials": "SG",
+     "tone": 7
+    },
+    "startedAt": "2026-12-23T02:03:43.7719891Z",
+    "finishedAt": "2026-12-23T02:07:43.7719891Z",
+    "correct": 5,
+    "total": 5,
+    "live": false,
+    "questions": []
+   },
+   {
+    "id": 3,
+    "quiz": null,
+    "person": {
+     "id": "12d2ba08-5fc0-4d9c-a256-d4fd2d40e9f1",
+     "pictureUrl": null,
+     "name": "Camila Ortiz",
+     "initials": "CO",
+     "tone": 1
+    },
+    "startedAt": "2026-12-23T00:03:43.7719891Z",
+    "finishedAt": "2026-12-23T00:07:43.7719891Z",
+    "correct": 4,
+    "total": 5,
+    "live": false,
+    "questions": []
+   },
+   {
+    "id": 6,
+    "quiz": null,
+    "person": {
+     "id": "03107f8c-ba1d-454a-98cc-4107bf6f8475",
+     "pictureUrl": null,
+     "name": "Mateo Rivas",
+     "initials": "MR",
+     "tone": 5
+    },
+    "startedAt": "2026-12-23T03:03:43.7719891Z",
+    "finishedAt": "2026-12-23T03:07:43.7719891Z",
+    "correct": 4,
+    "total": 5,
+    "live": false,
+    "questions": []
+   },
+   {
+    "id": 2,
+    "quiz": null,
+    "person": {
+     "id": "b4a928a4-3210-4aea-ad06-ce003baf64c3",
+     "pictureUrl": null,
+     "name": "Diego Santana",
+     "initials": "DS",
+     "tone": 3
+    },
+    "startedAt": "2026-12-22T23:03:43.7719891Z",
+    "finishedAt": "2026-12-22T23:07:43.7719891Z",
+    "correct": 3,
+    "total": 5,
+    "live": false,
+    "questions": []
+   },
+   {
+    "id": 7,
+    "quiz": null,
+    "person": {
+     "id": "0b1f00d8-bcea-40c0-a048-c6bcf85b77a6",
+     "pictureUrl": null,
+     "name": "Samuel Tejada",
+     "initials": "ST",
+     "tone": 0
+    },
+    "startedAt": "2026-12-23T05:03:43.7719891Z",
+    "finishedAt": "2026-12-23T05:07:43.7719891Z",
+    "correct": 3,
+    "total": 5,
+    "live": false,
+    "questions": []
+   },
+   {
+    "id": 4,
+    "quiz": null,
+    "person": {
+     "id": "a39c71cc-4472-4cb5-90a7-e7f3bef66d8d",
+     "pictureUrl": null,
+     "name": "Andrés Mejía",
+     "initials": "AM",
+     "tone": 0
+    },
+    "startedAt": "2026-12-23T01:03:43.7719891Z",
+    "finishedAt": "2026-12-23T01:07:43.7719891Z",
+    "correct": 2,
+    "total": 5,
+    "live": false,
+    "questions": []
+   }
+  ],
+  "missing": [
+   {
+    "id": "0d11f10e-4ef6-4f63-b701-97b975b64b43",
+    "pictureUrl": null,
+    "name": "Leo Castillo",
+    "initials": "LC",
+    "tone": 4
+   },
+   {
+    "id": "c97deacb-b9f6-4681-b540-9277e8a19867",
+    "pictureUrl": null,
+    "name": "Isabela Luna",
+    "initials": "IL",
+    "tone": 1
+   }
+  ]
+ },
+ "chats": [
+  {
+   "id": 2,
+   "person": {
+    "id": "adc30505-8740-4902-bf6f-fc9f5168b046",
+    "pictureUrl": null,
+    "name": "Valentina Cruz",
+    "initials": "VC",
+    "tone": 7
+   },
+   "lastMessage": "Buenas tardes, profe. Mañana llego tarde porque tengo cita con el dentista.",
+   "lastIsMine": false,
+   "lastMessageAt": "2026-12-26T16:33:43.7719891Z",
+   "unread": 1
+  },
+  {
+   "id": 1,
+   "person": {
+    "id": "0d11f10e-4ef6-4f63-b701-97b975b64b43",
+    "pictureUrl": null,
+    "name": "Leo Castillo",
+    "initials": "LC",
+    "tone": 4
+   },
+   "lastMessage": "Perfecto, ya la subí. ¡Gracias!",
+   "lastIsMine": false,
+   "lastMessageAt": "2026-12-26T13:03:43.7719891Z",
+   "unread": 0
+  }
+ ],
+ "chats/1": {
+  "id": 1,
+  "person": {
+   "id": "0d11f10e-4ef6-4f63-b701-97b975b64b43",
+   "pictureUrl": null,
+   "name": "Leo Castillo",
+   "initials": "LC",
+   "tone": 4
+  },
+  "canWrite": true,
+  "isBlocked": false,
+  "opensAt": null,
+  "officeHours": null,
+  "hasMore": false,
+  "messages": [
+   {
+    "id": 1,
+    "conversationId": 1,
+    "senderId": "0d11f10e-4ef6-4f63-b701-97b975b64b43",
+    "isMine": false,
+    "body": "Profe, ¿puedo entregar el ejercicio 4 con un dibujo?",
+    "sentAt": "2026-12-25T12:03:43.7719891Z",
+    "readAt": "2026-12-25T12:09:43.7719892Z",
+    "deleted": false,
+    "attachments": []
+   },
+   {
+    "id": 2,
+    "conversationId": 1,
+    "senderId": "a1b7ded9-f3ed-4623-b508-7b8c18ef1f8a",
+    "isMine": true,
+    "body": "Claro que sí, Leo. Pero escribe también la operación.",
+    "sentAt": "2026-12-25T12:15:43.7719891Z",
+    "readAt": "2026-12-25T12:21:43.7719892Z",
+    "deleted": false,
+    "attachments": []
+   },
+   {
+    "id": 3,
+    "conversationId": 1,
+    "senderId": "0d11f10e-4ef6-4f63-b701-97b975b64b43",
+    "isMine": false,
+    "body": "Perfecto, ya la subí. ¡Gracias!",
+    "sentAt": "2026-12-26T13:03:43.7719891Z",
+    "readAt": "2026-12-26T13:09:43.7719891Z",
+    "deleted": false,
+    "attachments": []
+   }
+  ]
+ },
+ "contacts": [
+  {
+   "person": {
+    "id": "a39c71cc-4472-4cb5-90a7-e7f3bef66d8d",
+    "pictureUrl": null,
+    "name": "Andrés Mejía",
+    "initials": "AM",
+    "tone": 0
+   },
+   "role": "publisher",
+   "classes": "Ciencias Naturales, Matemáticas"
+  },
+  {
+   "person": {
+    "id": "12d2ba08-5fc0-4d9c-a256-d4fd2d40e9f1",
+    "pictureUrl": null,
+    "name": "Camila Ortiz",
+    "initials": "CO",
+    "tone": 1
+   },
+   "role": "publisher",
+   "classes": "Ciencias Naturales, Matemáticas"
+  },
+  {
+   "person": {
+    "id": "b4a928a4-3210-4aea-ad06-ce003baf64c3",
+    "pictureUrl": null,
+    "name": "Diego Santana",
+    "initials": "DS",
+    "tone": 3
+   },
+   "role": "publisher",
+   "classes": "Ciencias Naturales, Matemáticas"
+  },
+  {
+   "person": {
+    "id": "c97deacb-b9f6-4681-b540-9277e8a19867",
+    "pictureUrl": null,
+    "name": "Isabela Luna",
+    "initials": "IL",
+    "tone": 1
+   },
+   "role": "publisher",
+   "classes": "Ciencias Naturales, Matemáticas"
+  },
+  {
+   "person": {
+    "id": "0d11f10e-4ef6-4f63-b701-97b975b64b43",
+    "pictureUrl": null,
+    "name": "Leo Castillo",
+    "initials": "LC",
+    "tone": 4
+   },
+   "role": "publisher",
+   "classes": "Ciencias Naturales, Matemáticas"
+  },
+  {
+   "person": {
+    "id": "03107f8c-ba1d-454a-98cc-4107bf6f8475",
+    "pictureUrl": null,
+    "name": "Mateo Rivas",
+    "initials": "MR",
+    "tone": 5
+   },
+   "role": "publisher",
+   "classes": "Ciencias Naturales, Matemáticas"
+  },
+  {
+   "person": {
+    "id": "0b1f00d8-bcea-40c0-a048-c6bcf85b77a6",
+    "pictureUrl": null,
+    "name": "Samuel Tejada",
+    "initials": "ST",
+    "tone": 0
+   },
+   "role": "publisher",
+   "classes": "Ciencias Naturales, Matemáticas"
+  },
+  {
+   "person": {
+    "id": "490931ba-b956-4c20-81b5-d42c833a6e53",
+    "pictureUrl": null,
+    "name": "Sofía Guzmán",
+    "initials": "SG",
+    "tone": 7
+   },
+   "role": "publisher",
+   "classes": "Ciencias Naturales, Matemáticas"
+  },
+  {
+   "person": {
+    "id": "adc30505-8740-4902-bf6f-fc9f5168b046",
+    "pictureUrl": null,
+    "name": "Valentina Cruz",
+    "initials": "VC",
+    "tone": 7
+   },
+   "role": "publisher",
+   "classes": "Ciencias Naturales, Matemáticas"
+  }
+ ],
+ "notifications": [
+  {
+   "id": 1,
+   "kind": "joinRequest",
+   "actor": {
+    "id": "a72f4224-ed04-4a4b-bd4a-0b81e65d2439",
+    "pictureUrl": null,
+    "name": "Paula Medrano",
+    "initials": "PM",
+    "tone": 4
+   },
+   "message": "Paula Medrano quiere entrar a Matemáticas",
+   "url": "/clases/1/personas",
+   "groupId": 1,
+   "targetId": null,
+   "isRead": true,
+   "createdAt": "2026-12-26T15:03:43.7719891Z"
+  },
+  {
+   "id": 3,
+   "kind": "assignment",
+   "actor": {
+    "id": "490931ba-b956-4c20-81b5-d42c833a6e53",
+    "pictureUrl": null,
+    "name": "Sofía Guzmán",
+    "initials": "SG",
+    "tone": 7
+   },
+   "message": "Sofía Guzmán entregó «Problemas de fracciones, página 42»",
+   "url": "/tareas/3/entregas/490931ba-b956-4c20-81b5-d42c833a6e53",
+   "groupId": 1,
+   "targetId": null,
+   "isRead": false,
+   "createdAt": "2026-12-26T14:03:43.7719891Z"
+  },
+  {
+   "id": 2,
+   "kind": "assignment",
+   "actor": {
+    "id": "0d11f10e-4ef6-4f63-b701-97b975b64b43",
+    "pictureUrl": null,
+    "name": "Leo Castillo",
+    "initials": "LC",
+    "tone": 4
+   },
+   "message": "Leo Castillo entregó «Problemas de fracciones, página 42»",
+   "url": "/tareas/3/entregas/0d11f10e-4ef6-4f63-b701-97b975b64b43",
+   "groupId": 1,
+   "targetId": null,
+   "isRead": false,
+   "createdAt": "2026-12-26T13:03:43.7719891Z"
+  }
+ ],
+ "me": {
+  "person": {
+   "id": "a1b7ded9-f3ed-4623-b508-7b8c18ef1f8a",
+   "pictureUrl": null,
+   "name": "Marta Rosario",
+   "initials": "MR",
+   "tone": 5
+  },
+  "email": "marta@ejemplo.test",
+  "emailConfirmed": true,
+  "canSendMail": true,
+  "profile": {
+   "name": "Marta",
+   "lastname": "Rosario",
+   "nickName": null,
+   "bio": "Profesora de Matemáticas y Ciencias. Contesto los mensajes en horario de clase.",
+   "kind": "teacher"
+  },
+  "hours": {
+   "enabled": true,
+   "from": "08:00",
+   "to": "18:00",
+   "days": [
+    0,
+    1,
+    2,
+    3,
+    4
+   ]
+  },
+  "zoneId": "America/Santo_Domingo",
+  "blocked": []
+ },
+ "join/YZ6WAM": {
+  "id": 2,
+  "name": "Ciencias Naturales",
+  "section": "6.º A",
+  "color": "verde",
+  "pattern": 2,
+  "code": "YZ6WAM",
+  "owner": {
+   "id": "a1b7ded9-f3ed-4623-b508-7b8c18ef1f8a",
+   "pictureUrl": null,
+   "name": "Marta Rosario",
+   "initials": "MR",
+   "tone": 5
+  },
+  "studentCount": 9,
+  "requireApproval": false,
+  "isMember": true,
+  "isPending": false
+ },
+ "assignments/3": {
+  "instructions": "Resuelve los cinco ejercicios en tu cuaderno y sube una foto donde se lea bien.",
+  "owner": {
+   "id": "a1b7ded9-f3ed-4623-b508-7b8c18ef1f8a",
+   "pictureUrl": null,
+   "name": "Marta Rosario",
+   "initials": "MR",
+   "tone": 5
+  },
+  "attachments": [],
+  "mySubmission": null,
+  "canSubmit": false,
+  "canManage": true,
+  "submissions": [
+   {
+    "id": 18,
+    "student": {
+     "id": "0d11f10e-4ef6-4f63-b701-97b975b64b43",
+     "pictureUrl": null,
+     "name": "Leo Castillo",
+     "initials": "LC",
+     "tone": 4
+    },
+    "body": "Aquí está mi tarea. El 4 lo hice con un dibujo.",
+    "submittedAt": "2026-12-26T13:03:43.7719891Z",
+    "status": "submitted",
+    "score": null,
+    "feedback": null,
+    "gradedAt": null,
+    "gradedBy": null,
+    "attachments": [
+     {
+      "key": "8609d4e98edd4ffaa75e7ce9fd39402c",
+      "fileName": "cuaderno.jpg",
+      "contentType": "image/jpeg",
+      "size": 118824,
+      "width": 1080,
+      "height": 1440,
+      "isImage": true,
+      "url": "/archivos/8609d4e98edd4ffaa75e7ce9fd39402c/cuaderno.jpg"
+     }
+    ]
+   },
+   {
+    "id": 0,
+    "student": {
+     "id": "adc30505-8740-4902-bf6f-fc9f5168b046",
+     "pictureUrl": null,
+     "name": "Valentina Cruz",
+     "initials": "VC",
+     "tone": 7
+    },
+    "body": null,
+    "submittedAt": null,
+    "status": "pending",
+    "score": null,
+    "feedback": null,
+    "gradedAt": null,
+    "gradedBy": null,
+    "attachments": []
+   },
+   {
+    "id": 19,
+    "student": {
+     "id": "490931ba-b956-4c20-81b5-d42c833a6e53",
+     "pictureUrl": null,
+     "name": "Sofía Guzmán",
+     "initials": "SG",
+     "tone": 7
+    },
+    "body": "1) 15\n2) 3/5\n3) 3/8\n4) 1/4 de taza\n5) 10",
+    "submittedAt": "2026-12-26T14:03:43.7719891Z",
+    "status": "submitted",
+    "score": null,
+    "feedback": null,
+    "gradedAt": null,
+    "gradedBy": null,
+    "attachments": []
+   },
+   {
+    "id": 0,
+    "student": {
+     "id": "c97deacb-b9f6-4681-b540-9277e8a19867",
+     "pictureUrl": null,
+     "name": "Isabela Luna",
+     "initials": "IL",
+     "tone": 1
+    },
+    "body": null,
+    "submittedAt": null,
+    "status": "pending",
+    "score": null,
+    "feedback": null,
+    "gradedAt": null,
+    "gradedBy": null,
+    "attachments": []
+   },
+   {
+    "id": 0,
+    "student": {
+     "id": "a39c71cc-4472-4cb5-90a7-e7f3bef66d8d",
+     "pictureUrl": null,
+     "name": "Andrés Mejía",
+     "initials": "AM",
+     "tone": 0
+    },
+    "body": null,
+    "submittedAt": null,
+    "status": "pending",
+    "score": null,
+    "feedback": null,
+    "gradedAt": null,
+    "gradedBy": null,
+    "attachments": []
+   },
+   {
+    "id": 0,
+    "student": {
+     "id": "12d2ba08-5fc0-4d9c-a256-d4fd2d40e9f1",
+     "pictureUrl": null,
+     "name": "Camila Ortiz",
+     "initials": "CO",
+     "tone": 1
+    },
+    "body": null,
+    "submittedAt": null,
+    "status": "pending",
+    "score": null,
+    "feedback": null,
+    "gradedAt": null,
+    "gradedBy": null,
+    "attachments": []
+   },
+   {
+    "id": 0,
+    "student": {
+     "id": "03107f8c-ba1d-454a-98cc-4107bf6f8475",
+     "pictureUrl": null,
+     "name": "Mateo Rivas",
+     "initials": "MR",
+     "tone": 5
+    },
+    "body": null,
+    "submittedAt": null,
+    "status": "pending",
+    "score": null,
+    "feedback": null,
+    "gradedAt": null,
+    "gradedBy": null,
+    "attachments": []
+   },
+   {
+    "id": 0,
+    "student": {
+     "id": "b4a928a4-3210-4aea-ad06-ce003baf64c3",
+     "pictureUrl": null,
+     "name": "Diego Santana",
+     "initials": "DS",
+     "tone": 3
+    },
+    "body": null,
+    "submittedAt": null,
+    "status": "pending",
+    "score": null,
+    "feedback": null,
+    "gradedAt": null,
+    "gradedBy": null,
+    "attachments": []
+   },
+   {
+    "id": 0,
+    "student": {
+     "id": "0b1f00d8-bcea-40c0-a048-c6bcf85b77a6",
+     "pictureUrl": null,
+     "name": "Samuel Tejada",
+     "initials": "ST",
+     "tone": 0
+    },
+    "body": null,
+    "submittedAt": null,
+    "status": "pending",
+    "score": null,
+    "feedback": null,
+    "gradedAt": null,
+    "gradedBy": null,
+    "attachments": []
+   }
+  ],
+  "id": 3,
+  "groupId": 1,
+  "groupName": "Matemáticas",
+  "groupColor": "azul",
+  "title": "Problemas de fracciones, página 42",
+  "createdAt": "2026-12-23T18:03:43.7719891Z",
+  "dueAt": "2026-12-28T00:00:00Z",
+  "maxScore": 20,
+  "allowLate": true,
+  "isStaff": true,
+  "status": "pending",
+  "score": null,
+  "submittedAt": null,
+  "studentCount": 9,
+  "submittedCount": 2,
+  "toGradeCount": 2
+ },
+ "assignments/2": {
+  "instructions": "Elige una receta de tu casa y calcula los ingredientes para la mitad de las personas. Explica cómo lo hiciste.",
+  "owner": {
+   "id": "a1b7ded9-f3ed-4623-b508-7b8c18ef1f8a",
+   "pictureUrl": null,
+   "name": "Marta Rosario",
+   "initials": "MR",
+   "tone": 5
+  },
+  "attachments": [],
+  "mySubmission": null,
+  "canSubmit": false,
+  "canManage": true,
+  "submissions": [
+   {
+    "id": 10,
+    "student": {
+     "id": "0d11f10e-4ef6-4f63-b701-97b975b64b43",
+     "pictureUrl": null,
+     "name": "Leo Castillo",
+     "initials": "LC",
+     "tone": 4
+    },
+    "body": "Listo, aquí está mi trabajo.",
+    "submittedAt": "2026-12-24T12:03:43.7719891Z",
+    "status": "graded",
+    "score": 18,
+    "feedback": "Buena explicación. Escribe también las unidades de cada ingrediente.",
+    "gradedAt": "2026-12-25T18:03:43.7719891Z",
+    "gradedBy": {
+     "id": "a1b7ded9-f3ed-4623-b508-7b8c18ef1f8a",
+     "pictureUrl": null,
+     "name": "Marta Rosario",
+     "initials": "MR",
+     "tone": 5
+    },
+    "attachments": []
+   },
+   {
+    "id": 11,
+    "student": {
+     "id": "adc30505-8740-4902-bf6f-fc9f5168b046",
+     "pictureUrl": null,
+     "name": "Valentina Cruz",
+     "initials": "VC",
+     "tone": 7
+    },
+    "body": "Listo, aquí está mi trabajo.",
+    "submittedAt": "2026-12-24T12:03:43.7719891Z",
+    "status": "graded",
+    "score": 19,
+    "feedback": "Buena explicación. Escribe también las unidades de cada ingrediente.",
+    "gradedAt": "2026-12-25T18:03:43.7719891Z",
+    "gradedBy": {
+     "id": "a1b7ded9-f3ed-4623-b508-7b8c18ef1f8a",
+     "pictureUrl": null,
+     "name": "Marta Rosario",
+     "initials": "MR",
+     "tone": 5
+    },
+    "attachments": []
+   },
+   {
+    "id": 15,
+    "student": {
+     "id": "490931ba-b956-4c20-81b5-d42c833a6e53",
+     "pictureUrl": null,
+     "name": "Sofía Guzmán",
+     "initials": "SG",
+     "tone": 7
+    },
+    "body": "Listo, aquí está mi trabajo.",
+    "submittedAt": "2026-12-24T12:03:43.7719891Z",
+    "status": "graded",
+    "score": 20,
+    "feedback": "Buena explicación. Escribe también las unidades de cada ingrediente.",
+    "gradedAt": "2026-12-25T18:03:43.7719891Z",
+    "gradedBy": {
+     "id": "a1b7ded9-f3ed-4623-b508-7b8c18ef1f8a",
+     "pictureUrl": null,
+     "name": "Marta Rosario",
+     "initials": "MR",
+     "tone": 5
+    },
+    "attachments": []
+   },
+   {
+    "id": 16,
+    "student": {
+     "id": "c97deacb-b9f6-4681-b540-9277e8a19867",
+     "pictureUrl": null,
+     "name": "Isabela Luna",
+     "initials": "IL",
+     "tone": 1
+    },
+    "body": "Listo, aquí está mi trabajo.",
+    "submittedAt": "2026-12-24T12:03:43.7719891Z",
+    "status": "graded",
+    "score": 17,
+    "feedback": "Buena explicación. Escribe también las unidades de cada ingrediente.",
+    "gradedAt": "2026-12-25T18:03:43.7719891Z",
+    "gradedBy": {
+     "id": "a1b7ded9-f3ed-4623-b508-7b8c18ef1f8a",
+     "pictureUrl": null,
+     "name": "Marta Rosario",
+     "initials": "MR",
+     "tone": 5
+    },
+    "attachments": []
+   },
+   {
+    "id": 14,
+    "student": {
+     "id": "a39c71cc-4472-4cb5-90a7-e7f3bef66d8d",
+     "pictureUrl": null,
+     "name": "Andrés Mejía",
+     "initials": "AM",
+     "tone": 0
+    },
+    "body": "Listo, aquí está mi trabajo.",
+    "submittedAt": "2026-12-24T12:03:43.7719891Z",
+    "status": "graded",
+    "score": 12,
+    "feedback": "Buena explicación. Escribe también las unidades de cada ingrediente.",
+    "gradedAt": "2026-12-25T18:03:43.7719891Z",
+    "gradedBy": {
+     "id": "a1b7ded9-f3ed-4623-b508-7b8c18ef1f8a",
+     "pictureUrl": null,
+     "name": "Marta Rosario",
+     "initials": "MR",
+     "tone": 5
+    },
+    "attachments": []
+   },
+   {
+    "id": 13,
+    "student": {
+     "id": "12d2ba08-5fc0-4d9c-a256-d4fd2d40e9f1",
+     "pictureUrl": null,
+     "name": "Camila Ortiz",
+     "initials": "CO",
+     "tone": 1
+    },
+    "body": "Listo, aquí está mi trabajo.",
+    "submittedAt": "2026-12-24T12:03:43.7719891Z",
+    "status": "graded",
+    "score": 16.5,
+    "feedback": "Buena explicación. Escribe también las unidades de cada ingrediente.",
+    "gradedAt": "2026-12-25T18:03:43.7719891Z",
+    "gradedBy": {
+     "id": "a1b7ded9-f3ed-4623-b508-7b8c18ef1f8a",
+     "pictureUrl": null,
+     "name": "Marta Rosario",
+     "initials": "MR",
+     "tone": 5
+    },
+    "attachments": []
+   },
+   {
+    "id": 0,
+    "student": {
+     "id": "03107f8c-ba1d-454a-98cc-4107bf6f8475",
+     "pictureUrl": null,
+     "name": "Mateo Rivas",
+     "initials": "MR",
+     "tone": 5
+    },
+    "body": null,
+    "submittedAt": null,
+    "status": "missing",
+    "score": null,
+    "feedback": null,
+    "gradedAt": null,
+    "gradedBy": null,
+    "attachments": []
+   },
+   {
+    "id": 12,
+    "student": {
+     "id": "b4a928a4-3210-4aea-ad06-ce003baf64c3",
+     "pictureUrl": null,
+     "name": "Diego Santana",
+     "initials": "DS",
+     "tone": 3
+    },
+    "body": "Listo, aquí está mi trabajo.",
+    "submittedAt": "2026-12-24T12:03:43.7719891Z",
+    "status": "graded",
+    "score": 14,
+    "feedback": "Buena explicación. Escribe también las unidades de cada ingrediente.",
+    "gradedAt": "2026-12-25T18:03:43.7719891Z",
+    "gradedBy": {
+     "id": "a1b7ded9-f3ed-4623-b508-7b8c18ef1f8a",
+     "pictureUrl": null,
+     "name": "Marta Rosario",
+     "initials": "MR",
+     "tone": 5
+    },
+    "attachments": []
+   },
+   {
+    "id": 17,
+    "student": {
+     "id": "0b1f00d8-bcea-40c0-a048-c6bcf85b77a6",
+     "pictureUrl": null,
+     "name": "Samuel Tejada",
+     "initials": "ST",
+     "tone": 0
+    },
+    "body": "Listo, aquí está mi trabajo.",
+    "submittedAt": "2026-12-24T12:03:43.7719891Z",
+    "status": "graded",
+    "score": 15,
+    "feedback": "Buena explicación. Escribe también las unidades de cada ingrediente.",
+    "gradedAt": "2026-12-25T18:03:43.7719891Z",
+    "gradedBy": {
+     "id": "a1b7ded9-f3ed-4623-b508-7b8c18ef1f8a",
+     "pictureUrl": null,
+     "name": "Marta Rosario",
+     "initials": "MR",
+     "tone": 5
+    },
+    "attachments": []
+   }
+  ],
+  "id": 2,
+  "groupId": 1,
+  "groupName": "Matemáticas",
+  "groupColor": "azul",
+  "title": "La receta a la mitad",
+  "createdAt": "2026-12-17T18:03:43.7719891Z",
+  "dueAt": "2026-12-24T18:03:43.7719891Z",
+  "maxScore": 20,
+  "allowLate": true,
+  "isStaff": true,
+  "status": "missing",
+  "score": null,
+  "submittedAt": null,
+  "studentCount": 9,
+  "submittedCount": 8,
+  "toGradeCount": 0
+ },
+ "assignments/1": {
+  "instructions": "Completa la tabla del libro, página 38, con tres fracciones equivalentes en cada fila.",
+  "owner": {
+   "id": "a1b7ded9-f3ed-4623-b508-7b8c18ef1f8a",
+   "pictureUrl": null,
+   "name": "Marta Rosario",
+   "initials": "MR",
+   "tone": 5
+  },
+  "attachments": [],
+  "mySubmission": null,
+  "canSubmit": false,
+  "canManage": true,
+  "submissions": [
+   {
+    "id": 1,
+    "student": {
+     "id": "0d11f10e-4ef6-4f63-b701-97b975b64b43",
+     "pictureUrl": null,
+     "name": "Leo Castillo",
+     "initials": "LC",
+     "tone": 4
+    },
+    "body": "Listo, aquí está mi trabajo.",
+    "submittedAt": "2026-12-18T12:03:43.7719891Z",
+    "status": "graded",
+    "score": 9,
+    "feedback": "Muy bien. Revisa la fila de los sextos.",
+    "gradedAt": "2026-12-19T18:03:43.7719891Z",
+    "gradedBy": {
+     "id": "a1b7ded9-f3ed-4623-b508-7b8c18ef1f8a",
+     "pictureUrl": null,
+     "name": "Marta Rosario",
+     "initials": "MR",
+     "tone": 5
+    },
+    "attachments": []
+   },
+   {
+    "id": 2,
+    "student": {
+     "id": "adc30505-8740-4902-bf6f-fc9f5168b046",
+     "pictureUrl": null,
+     "name": "Valentina Cruz",
+     "initials": "VC",
+     "tone": 7
+    },
+    "body": "Listo, aquí está mi trabajo.",
+    "submittedAt": "2026-12-18T12:03:43.7719891Z",
+    "status": "graded",
+    "score": 10,
+    "feedback": "Muy bien. Revisa la fila de los sextos.",
+    "gradedAt": "2026-12-19T18:03:43.7719891Z",
+    "gradedBy": {
+     "id": "a1b7ded9-f3ed-4623-b508-7b8c18ef1f8a",
+     "pictureUrl": null,
+     "name": "Marta Rosario",
+     "initials": "MR",
+     "tone": 5
+    },
+    "attachments": []
+   },
+   {
+    "id": 6,
+    "student": {
+     "id": "490931ba-b956-4c20-81b5-d42c833a6e53",
+     "pictureUrl": null,
+     "name": "Sofía Guzmán",
+     "initials": "SG",
+     "tone": 7
+    },
+    "body": "Listo, aquí está mi trabajo.",
+    "submittedAt": "2026-12-18T12:03:43.7719891Z",
+    "status": "graded",
+    "score": 10,
+    "feedback": "Muy bien. Revisa la fila de los sextos.",
+    "gradedAt": "2026-12-19T18:03:43.7719891Z",
+    "gradedBy": {
+     "id": "a1b7ded9-f3ed-4623-b508-7b8c18ef1f8a",
+     "pictureUrl": null,
+     "name": "Marta Rosario",
+     "initials": "MR",
+     "tone": 5
+    },
+    "attachments": []
+   },
+   {
+    "id": 8,
+    "student": {
+     "id": "c97deacb-b9f6-4681-b540-9277e8a19867",
+     "pictureUrl": null,
+     "name": "Isabela Luna",
+     "initials": "IL",
+     "tone": 1
+    },
+    "body": "Listo, aquí está mi trabajo.",
+    "submittedAt": "2026-12-18T12:03:43.7719891Z",
+    "status": "graded",
+    "score": 8.5,
+    "feedback": "Muy bien. Revisa la fila de los sextos.",
+    "gradedAt": "2026-12-19T18:03:43.7719891Z",
+    "gradedBy": {
+     "id": "a1b7ded9-f3ed-4623-b508-7b8c18ef1f8a",
+     "pictureUrl": null,
+     "name": "Marta Rosario",
+     "initials": "MR",
+     "tone": 5
+    },
+    "attachments": []
+   },
+   {
+    "id": 5,
+    "student": {
+     "id": "a39c71cc-4472-4cb5-90a7-e7f3bef66d8d",
+     "pictureUrl": null,
+     "name": "Andrés Mejía",
+     "initials": "AM",
+     "tone": 0
+    },
+    "body": "Listo, aquí está mi trabajo.",
+    "submittedAt": "2026-12-18T12:03:43.7719891Z",
+    "status": "graded",
+    "score": 6,
+    "feedback": "Muy bien. Revisa la fila de los sextos.",
+    "gradedAt": "2026-12-19T18:03:43.7719891Z",
+    "gradedBy": {
+     "id": "a1b7ded9-f3ed-4623-b508-7b8c18ef1f8a",
+     "pictureUrl": null,
+     "name": "Marta Rosario",
+     "initials": "MR",
+     "tone": 5
+    },
+    "attachments": []
+   },
+   {
+    "id": 4,
+    "student": {
+     "id": "12d2ba08-5fc0-4d9c-a256-d4fd2d40e9f1",
+     "pictureUrl": null,
+     "name": "Camila Ortiz",
+     "initials": "CO",
+     "tone": 1
+    },
+    "body": "Listo, aquí está mi trabajo.",
+    "submittedAt": "2026-12-18T12:03:43.7719891Z",
+    "status": "graded",
+    "score": 8,
+    "feedback": "Muy bien. Revisa la fila de los sextos.",
+    "gradedAt": "2026-12-19T18:03:43.7719891Z",
+    "gradedBy": {
+     "id": "a1b7ded9-f3ed-4623-b508-7b8c18ef1f8a",
+     "pictureUrl": null,
+     "name": "Marta Rosario",
+     "initials": "MR",
+     "tone": 5
+    },
+    "attachments": []
+   },
+   {
+    "id": 7,
+    "student": {
+     "id": "03107f8c-ba1d-454a-98cc-4107bf6f8475",
+     "pictureUrl": null,
+     "name": "Mateo Rivas",
+     "initials": "MR",
+     "tone": 5
+    },
+    "body": "Listo, aquí está mi trabajo.",
+    "submittedAt": "2026-12-18T12:03:43.7719891Z",
+    "status": "graded",
+    "score": 9.5,
+    "feedback": "Muy bien. Revisa la fila de los sextos.",
+    "gradedAt": "2026-12-19T18:03:43.7719891Z",
+    "gradedBy": {
+     "id": "a1b7ded9-f3ed-4623-b508-7b8c18ef1f8a",
+     "pictureUrl": null,
+     "name": "Marta Rosario",
+     "initials": "MR",
+     "tone": 5
+    },
+    "attachments": []
+   },
+   {
+    "id": 3,
+    "student": {
+     "id": "b4a928a4-3210-4aea-ad06-ce003baf64c3",
+     "pictureUrl": null,
+     "name": "Diego Santana",
+     "initials": "DS",
+     "tone": 3
+    },
+    "body": "Listo, aquí está mi trabajo.",
+    "submittedAt": "2026-12-18T12:03:43.7719891Z",
+    "status": "graded",
+    "score": 7.5,
+    "feedback": "Muy bien. Revisa la fila de los sextos.",
+    "gradedAt": "2026-12-19T18:03:43.7719891Z",
+    "gradedBy": {
+     "id": "a1b7ded9-f3ed-4623-b508-7b8c18ef1f8a",
+     "pictureUrl": null,
+     "name": "Marta Rosario",
+     "initials": "MR",
+     "tone": 5
+    },
+    "attachments": []
+   },
+   {
+    "id": 9,
+    "student": {
+     "id": "0b1f00d8-bcea-40c0-a048-c6bcf85b77a6",
+     "pictureUrl": null,
+     "name": "Samuel Tejada",
+     "initials": "ST",
+     "tone": 0
+    },
+    "body": "Listo, aquí está mi trabajo.",
+    "submittedAt": "2026-12-18T12:03:43.7719891Z",
+    "status": "graded",
+    "score": 7,
+    "feedback": "Muy bien. Revisa la fila de los sextos.",
+    "gradedAt": "2026-12-19T18:03:43.7719891Z",
+    "gradedBy": {
+     "id": "a1b7ded9-f3ed-4623-b508-7b8c18ef1f8a",
+     "pictureUrl": null,
+     "name": "Marta Rosario",
+     "initials": "MR",
+     "tone": 5
+    },
+    "attachments": []
+   }
+  ],
+  "id": 1,
+  "groupId": 1,
+  "groupName": "Matemáticas",
+  "groupColor": "azul",
+  "title": "Tabla de equivalencias",
+  "createdAt": "2026-12-12T18:03:43.7719891Z",
+  "dueAt": "2026-12-18T18:03:43.7719891Z",
+  "maxScore": 10,
+  "allowLate": true,
+  "isStaff": true,
+  "status": "missing",
+  "score": null,
+  "submittedAt": null,
+  "studentCount": 9,
+  "submittedCount": 9,
+  "toGradeCount": 0
+ },
+ "people/a1b7ded9-f3ed-4623-b508-7b8c18ef1f8a": {
+  "person": {
+   "id": "a1b7ded9-f3ed-4623-b508-7b8c18ef1f8a",
+   "pictureUrl": null,
+   "name": "Marta Rosario",
+   "initials": "MR",
+   "tone": 5
+  },
+  "kind": "teacher",
+  "nickName": null,
+  "bio": "Profesora de Matemáticas y Ciencias. Contesto los mensajes en horario de clase.",
+  "createdAt": "2026-10-27T18:03:43.7719891Z",
+  "officeHours": "de lunes a viernes, de 8:00 a. m. a 6:00 p. m.",
+  "opensAt": "2026-12-28T12:00:00Z",
+  "sharedClasses": [
+   {
+    "id": 2,
+    "name": "Ciencias Naturales",
+    "section": "6.º A",
+    "color": "verde",
+    "pattern": 2,
+    "archived": false,
+    "role": "admin",
+    "isStaff": true,
+    "owner": {
+     "id": "a1b7ded9-f3ed-4623-b508-7b8c18ef1f8a",
+     "pictureUrl": null,
+     "name": "Marta Rosario",
+     "initials": "MR",
+     "tone": 5
+    },
+    "studentCount": 9,
+    "pendingCount": 0,
+    "unreadCount": 0,
+    "requestCount": 0
+   },
+   {
+    "id": 1,
+    "name": "Matemáticas",
+    "section": "6.º A",
+    "color": "azul",
+    "pattern": 1,
+    "archived": false,
+    "role": "admin",
+    "isStaff": true,
+    "owner": {
+     "id": "a1b7ded9-f3ed-4623-b508-7b8c18ef1f8a",
+     "pictureUrl": null,
+     "name": "Marta Rosario",
+     "initials": "MR",
+     "tone": 5
+    },
+    "studentCount": 9,
+    "pendingCount": 2,
+    "unreadCount": 0,
+    "requestCount": 1
+   }
+  ],
+  "isMe": true,
+  "isBlocked": false,
+  "canMessage": false
+ }
+}
