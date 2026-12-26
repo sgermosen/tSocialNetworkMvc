@@ -47,6 +47,29 @@ namespace Tetas.Web.Services
 
         public bool CanSendMail => _mailHelper.CanDeliver;
 
+        public async Task<string> ExplainRejectionAsync(LoginModel model, SignInResult result)
+        {
+            const string wrong = "El correo o la contraseña no coinciden. Revísalos e inténtalo otra vez.";
+            if (!result.IsLockedOut)
+            {
+                return wrong;
+            }
+
+            var user = await _userHelper.GetUserByEmailAsync(model.Email);
+            if (user.LockoutEnd < DateTimeOffset.UtcNow.AddYears(1))
+            {
+                return "Bloqueamos la entrada por demasiados intentos. Espera 15 minutos o cambia tu contraseña.";
+            }
+
+            if (!await _userHelper.OwnsPasswordAsync(user, model.Password))
+            {
+                return wrong;
+            }
+
+            var contact = string.IsNullOrWhiteSpace(_brand.ContactEmail) ? "" : $" Si crees que es un error, escribe a {_brand.ContactEmail}.";
+            return $"Esta cuenta está suspendida porque rompió las reglas.{contact}";
+        }
+
         public async Task<(IdentityResult Result, ApplicationUser User)> RegisterAsync(RegisterModel model)
         {
             var email = model.Email.Trim();
@@ -90,6 +113,11 @@ namespace Tetas.Web.Services
 
         public async Task<bool> SendPasswordResetAsync(string email)
         {
+            if (!_mailHelper.CanDeliver)
+            {
+                return false;
+            }
+
             var user = await _userHelper.GetUserByEmailAsync(email);
             if (user == null || user.Closed)
             {

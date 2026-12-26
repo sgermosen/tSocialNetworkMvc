@@ -60,9 +60,7 @@ namespace Tetas.Web.Controllers
                 return await ContinueAsync(user, model.Code, model.ReturnUrl);
             }
 
-            ModelState.AddModelError(string.Empty, result.IsLockedOut
-                ? "Bloqueamos la entrada por demasiados intentos. Espera 15 minutos o cambia tu contraseña."
-                : "El correo o la contraseña no coinciden. Revísalos e inténtalo otra vez.");
+            ModelState.AddModelError(string.Empty, await _accounts.ExplainRejectionAsync(model, result));
             return View(model);
         }
 

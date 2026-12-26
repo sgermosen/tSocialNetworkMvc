@@ -120,6 +120,11 @@ namespace Tetas.Web.Helpers
             await _userManager.UpdateSecurityStampAsync(user);
         }
 
+        public async Task<bool> OwnsPasswordAsync(ApplicationUser user, string password)
+        {
+            return await _userManager.CheckPasswordAsync(user, password);
+        }
+
         public async Task CheckRoleAsync(string roleName)
         {
             var roleExists = await _roleManager.RoleExistsAsync(roleName);

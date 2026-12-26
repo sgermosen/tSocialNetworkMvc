@@ -35,6 +35,8 @@ namespace Tetas.Web.Helpers
 
         Task SuspendAsync(ApplicationUser user);
 
+        Task<bool> OwnsPasswordAsync(ApplicationUser user, string password);
+
         Task<string> GenerateEmailConfirmationTokenAsync(ApplicationUser user);
 
         Task<IdentityResult> ConfirmEmailAsync(ApplicationUser user, string token);
