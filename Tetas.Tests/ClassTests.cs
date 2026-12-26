@@ -124,6 +124,21 @@ public class ClassTests : IClassFixture<Classroom>
         Assert.DoesNotContain("Carla Pérez", readers);
     }
 
+    [Fact]
+    public async Task The_list_of_readers_is_a_window_or_a_whole_page()
+    {
+        var post = await _room.PublishAsync(_room.Ana, "Traigan regla y compás", "Announcement");
+        var request = new HttpRequestMessage(HttpMethod.Get, $"/publicaciones/{post}/vistos");
+        request.Headers.Add("X-Requested-With", "fetch");
+
+        var window = (await _room.Ana.SendAsync(request)).Expect(HttpStatusCode.OK);
+        var page = (await _room.Ana.GetAsync($"/publicaciones/{post}/vistos")).Expect(HttpStatusCode.OK);
+
+        Assert.Empty(window.Main);
+        Assert.Contains(window.Text.Trim(), page.Main);
+        Assert.Contains($"href=\"/publicaciones/{post}\"", page.Main);
+    }
+
     private static string Readers(string text)
     {
         var start = text.IndexOf("Ya la vieron", StringComparison.Ordinal);

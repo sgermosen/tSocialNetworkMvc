@@ -66,7 +66,7 @@
     <div class="body">
         @if (!string.IsNullOrEmpty(Model.Title))
         {
-            <h3><span class="@(Model.Kind == PostKind.Announcement ? "marker" : "")">@Model.Title</span></h3>
+            <h2><span class="@(Model.Kind == PostKind.Announcement ? "marker" : "")">@Model.Title</span></h2>
         }
         @if (!string.IsNullOrEmpty(Model.Body))
         {

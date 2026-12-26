@@ -1008,6 +1008,8 @@ a.line:hover {
 }
 
 .byline .who a {
+    display: inline-block;
+    line-height: 24px;
     color: inherit;
     text-decoration: none;
 }
@@ -1019,9 +1021,11 @@ a.line:hover {
 .byline .when {
     color: var(--ink-soft);
     font-size: .92rem;
+    line-height: 24px;
 }
 
 .byline .when a {
+    display: inline-block;
     color: inherit;
     text-decoration: none;
 }
@@ -1034,6 +1038,7 @@ a.line:hover {
     margin-top: 12px;
 }
 
+.post .body h2,
 .post .body h3 {
     margin-bottom: 6px;
     font-size: 1.28rem;
@@ -1469,6 +1474,10 @@ dialog .inner {
     display: grid;
     gap: 16px;
     padding: 24px;
+}
+
+.sheet > .inner [data-close] {
+    display: none;
 }
 
 dialog .foot {

@@ -1,0 +1,9 @@
+@model ReadersModel
+@{
+    ViewData["Title"] = "Quién la vio";
+    ViewData["Width"] = "narrow";
+}
+
+<a class="back" href="/publicaciones/@ViewData["PostId"]"><icon name="arrow-left" /> Volver a la publicación</a>
+<h1 class="sr">Quién la vio</h1>
+<div class="sheet"><partial name="_Readers" model="Model" /></div>

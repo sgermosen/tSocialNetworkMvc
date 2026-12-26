@@ -820,9 +820,16 @@ html:has(.sticky-actions) {
     text-decoration: none;
 }
 
-.chat-head .who > span:last-child {
+.chat-head .who > div {
     display: grid;
     min-width: 0;
+    line-height: 1.3;
+}
+
+.chat-head h1 {
+    font-family: var(--text);
+    font-size: 1rem;
+    letter-spacing: 0;
     line-height: 1.3;
 }
 
@@ -890,6 +897,9 @@ html:has(.sticky-actions) {
 
 .stamp a,
 .stamp .linklike {
+    display: inline-flex;
+    align-items: center;
+    min-height: 24px;
     color: inherit;
     opacity: 0;
 }

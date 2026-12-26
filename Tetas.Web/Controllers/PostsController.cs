@@ -172,7 +172,13 @@ namespace Tetas.Web.Controllers
         public async Task<IActionResult> Readers(long id)
         {
             var result = await _posts.GetReadersAsync(id, UserId);
-            return result.Succeeded ? PartialView("_Readers", result.Value) : Problem(result);
+            if (!result.Succeeded)
+            {
+                return Problem(result);
+            }
+
+            ViewData["PostId"] = id;
+            return IsRemote ? PartialView("_Readers", result.Value) : View("Readers", result.Value);
         }
 
         [HttpPost("/publicaciones/{id:long}/comentarios")]

@@ -19,7 +19,7 @@
         <section class="chat" data-chat="@chat.Id" aria-label="Conversación con @chat.Person.Name">
             <header class="chat-head">
                 <a class="round chat-back" href="/mensajes"><icon name="arrow-left" /><span class="sr">Volver a mensajes</span></a>
-                <a class="row grow who" href="/personas/@chat.Person.Id"><avatar person="chat.Person" /> <span><b>@chat.Person.Name</b>@if (chat.OfficeHours != null) { <small>Atiende @chat.OfficeHours</small> }</span></a>
+                <a class="row grow who" href="/personas/@chat.Person.Id"><avatar person="chat.Person" /> <div><h1>@chat.Person.Name</h1>@if (chat.OfficeHours != null) { <small>Atiende @chat.OfficeHours</small> }</div></a>
                 <details class="menu">
                     <summary class="round"><icon name="ellipsis" /><span class="sr">Opciones</span></summary>
                     <div class="pop">
