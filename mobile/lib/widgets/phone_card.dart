@@ -2,6 +2,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import '../config.dart';
 import '../state/phone_state.dart';
 import '../utils/navigation.dart';
 import 'forms.dart';
@@ -9,7 +10,7 @@ import 'pieces.dart';
 
 class PhoneCard extends StatelessWidget {
   static const _howToAllow =
-      'abre los ajustes del teléfono, busca Tetas y permite las notificaciones.';
+      'abre los ajustes del teléfono, busca ${AppConfig.name} y permite las notificaciones.';
 
   final bool offer;
 

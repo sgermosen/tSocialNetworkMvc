@@ -3,6 +3,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import '../config.dart';
 import '../models/classroom.dart';
 import '../state/session_state.dart';
 import '../theme.dart';
@@ -62,7 +63,10 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                     const Icon(LucideIcons.notebookText, color: Palette.pencil),
                     const SizedBox(width: 10),
                     Expanded(
-                      child: Text('Tetas', style: text.titleLarge!.copyWith(color: Colors.white)),
+                      child: Text(
+                        AppConfig.name,
+                        style: text.titleLarge!.copyWith(color: Colors.white),
+                      ),
                     ),
                     if (kDebugMode)
                       IconButton(

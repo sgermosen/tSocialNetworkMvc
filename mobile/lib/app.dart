@@ -4,6 +4,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import 'config.dart';
 import 'screens/shell_screen.dart';
 import 'screens/welcome_screen.dart';
 import 'services/phone_service.dart';
@@ -38,7 +39,7 @@ class TetasApp extends StatelessWidget {
       ],
       child: Consumer<SettingsState>(
         builder: (context, settings, _) => MaterialApp(
-          title: 'Tetas',
+          title: AppConfig.name,
           debugShowCheckedModeBanner: false,
           theme: buildTheme(Brightness.light),
           darkTheme: buildTheme(Brightness.dark),

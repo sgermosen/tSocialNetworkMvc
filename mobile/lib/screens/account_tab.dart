@@ -2,6 +2,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import '../config.dart';
 import '../models/session.dart';
 import '../services/api_client.dart';
 import '../state/phone_state.dart';
@@ -285,7 +286,7 @@ class _AccountTabState extends State<AccountTab> {
                 entry(
                   LucideIcons.scale,
                   'Licencias',
-                  () => showLicensePage(context: context, applicationName: 'Tetas'),
+                  () => showLicensePage(context: context, applicationName: AppConfig.name),
                 ),
                 entry(LucideIcons.logOut, 'Cerrar sesión', _logout),
               ],

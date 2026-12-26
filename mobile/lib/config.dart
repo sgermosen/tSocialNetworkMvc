@@ -2,6 +2,8 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
 
 class AppConfig {
+  static const String name = 'Tetas';
+
   static const String apiBaseUrl = String.fromEnvironment('TETAS_API_BASE_URL');
 
   static const _firebase = FirebaseOptions(

@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import '../config.dart';
 import '../state/session_state.dart';
 import '../state/settings_state.dart';
 import '../utils/navigation.dart';
@@ -37,7 +38,7 @@ class _ServerScreenState extends State<ServerScreen> {
       navigator.pop();
     } on Exception {
       session.api.client.server = previous;
-      showMessage('No hay un servidor de Tetas en esa dirección.', bad: true);
+      showMessage('No hay un servidor de ${AppConfig.name} en esa dirección.', bad: true);
     }
   }
 
