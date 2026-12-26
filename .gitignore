@@ -337,3 +337,4 @@ ASALocalRun/
 
 App_Data/
 .env
+secretos/

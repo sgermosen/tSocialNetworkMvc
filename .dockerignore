@@ -14,5 +14,7 @@ Tetas.Tests/
 **/App_Data/
 **/appsettings.*.local.json
 .env
+secretos/
+docs/
 *.key
 *.pfx

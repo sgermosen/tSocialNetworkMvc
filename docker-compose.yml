@@ -1,13 +1,29 @@
 services:
   web:
     build: .
-    ports:
-      - "8080:8080"
+    restart: unless-stopped
+    env_file: .env
     environment:
-      - ASPNETCORE_ENVIRONMENT=Development
-      - ConnectionStrings__SqliteCnn=Data Source=/app/data/tetas.db
+      Brand__UrlBase: https://${TETAS_DOMAIN:?Escribe tu dominio en el archivo .env}
+      Tokens__Key: ${TETAS_KEY:?Escribe una clave larga en el archivo .env}
+      ReverseProxy__Trusted: "true"
     volumes:
-      - tetas-data:/app/data
+      - tetas-data:/app/App_Data
+      - ./secretos:/app/secretos:ro
+
+  proxy:
+    image: caddy:2
+    restart: unless-stopped
+    command: caddy reverse-proxy --from ${TETAS_DOMAIN} --to web:8080
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - caddy-data:/data
+    depends_on:
+      - web
 
 volumes:
   tetas-data:
+  caddy-data:
