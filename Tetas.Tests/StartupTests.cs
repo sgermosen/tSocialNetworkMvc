@@ -87,6 +87,23 @@ public class StartupTests
         Assert.Equal("Unhealthy", (await monitor.GetAsync("/salud")).Expect(HttpStatusCode.ServiceUnavailable).Text);
     }
 
+    [Theory]
+    [InlineData("/", HttpStatusCode.OK)]
+    [InlineData("/privacidad", HttpStatusCode.OK)]
+    [InlineData("/salud", HttpStatusCode.OK)]
+    [InlineData("/clases", HttpStatusCode.Redirect)]
+    [InlineData("/no-existe", HttpStatusCode.NotFound)]
+    public async Task Links_can_be_checked_without_downloading_the_page(string path, HttpStatusCode expected)
+    {
+        using var app = new TetasApp();
+        using var visitor = app.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
+
+        using var answer = await visitor.SendAsync(new HttpRequestMessage(HttpMethod.Head, path));
+
+        Assert.Equal(expected, answer.StatusCode);
+        Assert.Empty(await answer.Content.ReadAsByteArrayAsync());
+    }
+
     [Fact]
     public async Task The_site_uses_the_name_you_give_it()
     {

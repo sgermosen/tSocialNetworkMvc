@@ -231,6 +231,7 @@ namespace Tetas.Web
             CultureInfo.DefaultThreadCurrentUICulture = culture;
 
             app.UseForwardedHeaders();
+            app.UseHeadRequests();
 
             if (app.Environment.IsDevelopment())
             {
