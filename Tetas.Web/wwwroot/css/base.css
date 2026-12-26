@@ -194,7 +194,7 @@
 
 html {
     -webkit-text-size-adjust: 100%;
-    scroll-padding-top: 84px;
+    scroll-padding: 84px 0 96px;
 }
 
 body {
@@ -536,7 +536,7 @@ button {
     opacity: .85;
 }
 
-.input:focus-visible,
+.input:focus-within,
 .select:focus-visible,
 .area:focus-visible {
     outline: 3px solid var(--focus);

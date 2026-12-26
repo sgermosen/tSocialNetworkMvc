@@ -686,9 +686,19 @@ fieldset[disabled] [data-add-question] {
     background: var(--paper);
 }
 
+html:has(.sticky-actions) {
+    scroll-padding-bottom: 170px;
+}
+
 @media (min-width: 1000px) {
     .sticky-actions {
         bottom: 0;
+    }
+}
+
+@media (max-height: 560px) {
+    .sticky-actions {
+        position: static;
     }
 }
 
