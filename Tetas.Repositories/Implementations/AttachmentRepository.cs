@@ -30,6 +30,21 @@ namespace Tetas.Repositories.Implementations
             return file != null && await CanReadAsync(file, userId) ? file : null;
         }
 
+        public async Task<Attachment> GetReportedAsync(string key)
+        {
+            var file = await _context.Attachments.AsNoTracking().FirstOrDefaultAsync(a => a.Key == key);
+            var id = (file?.PostId ?? file?.MessageId)?.ToString();
+            if (id == null)
+            {
+                return null;
+            }
+
+            var target = file.PostId.HasValue ? ReportTarget.Post : ReportTarget.Message;
+            var reported = await _context.Reports.AnyAsync(r => r.Target == target && r.TargetId == id
+                                                                && r.Status == ReportStatus.Pending);
+            return reported ? file : null;
+        }
+
         private async Task<bool> CanReadAsync(Attachment file, string userId)
         {
             if (file.PostId.HasValue)

@@ -164,6 +164,8 @@ namespace Tetas.Repositories.Implementations
                 .Take(take)
                 .ToListAsync();
 
+            var files = pending ? await GetFilesAsync(reports) : new List<Attachment>();
+
             return reports.Select(r => new ReportModel
             {
                 Id = r.Id,
@@ -177,8 +179,21 @@ namespace Tetas.Repositories.Implementations
                 CreatedAt = r.CreatedAt,
                 ResolvedAt = r.ResolvedAt,
                 ResolvedBy = PersonModel.From(r.ResolvedBy),
-                SameTargetCount = reports.Count(x => x.Target == r.Target && x.TargetId == r.TargetId)
+                SameTargetCount = reports.Count(x => x.Target == r.Target && x.TargetId == r.TargetId),
+                Attachments = AttachmentModel.From(files.Where(f =>
+                    (r.Target == ReportTarget.Post && f.PostId?.ToString() == r.TargetId)
+                    || (r.Target == ReportTarget.Message && f.MessageId?.ToString() == r.TargetId)))
             }).ToList();
+        }
+
+        private async Task<List<Attachment>> GetFilesAsync(List<Report> reports)
+        {
+            var posts = reports.Where(r => r.Target == ReportTarget.Post).Select(r => (long?)long.Parse(r.TargetId)).ToList();
+            var messages = reports.Where(r => r.Target == ReportTarget.Message).Select(r => (long?)long.Parse(r.TargetId)).ToList();
+
+            return await _context.Attachments.AsNoTracking()
+                .Where(a => posts.Contains(a.PostId) || messages.Contains(a.MessageId))
+                .ToListAsync();
         }
 
         public async Task<int> CountPendingAsync()

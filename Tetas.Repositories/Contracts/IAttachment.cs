@@ -8,6 +8,8 @@ namespace Tetas.Repositories.Contracts
     {
         Task<Attachment> GetReadableAsync(string key, string userId);
 
+        Task<Attachment> GetReportedAsync(string key);
+
         Task<List<string>> RemoveAsync(IEnumerable<Attachment> attachments);
     }
 }

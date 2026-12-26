@@ -163,6 +163,8 @@ namespace Tetas.Common.ViewModels
         public PersonModel ResolvedBy { get; set; }
 
         public int SameTargetCount { get; set; }
+
+        public List<AttachmentModel> Attachments { get; set; } = new List<AttachmentModel>();
     }
 
     public class ChatPage

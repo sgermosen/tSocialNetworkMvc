@@ -5,6 +5,7 @@ namespace Tetas.Web.Controllers
     using System.Security.Claims;
     using System.Threading.Tasks;
     using Tetas.Repositories.Contracts;
+    using Tetas.Web.Config;
     using Tetas.Web.Helpers;
 
     [Authorize(AuthenticationSchemes = Program.AnySession)]
@@ -23,6 +24,11 @@ namespace Tetas.Web.Controllers
         public async Task<IActionResult> Download(string key, string name, bool descargar)
         {
             var file = await _attachments.GetReadableAsync(key, User.FindFirstValue(ClaimTypes.NameIdentifier));
+            if (file == null && User.IsInRole(ConsoleTasks.AdminRole))
+            {
+                file = await _attachments.GetReportedAsync(key);
+            }
+
             var stream = file == null ? null : _files.Open(file.Key);
             if (stream == null)
             {

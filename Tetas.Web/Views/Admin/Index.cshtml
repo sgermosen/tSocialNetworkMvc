@@ -39,6 +39,7 @@
                 <span class="soft small">@Clock.Ago(report.CreatedAt)@(report.SameTargetCount > 1 ? $" · {report.SameTargetCount} denuncias" : "")</span>
             </div>
             <blockquote class="quote pretty">@report.Snapshot</blockquote>
+            <partial name="_Attachments" model="report.Attachments" />
             <div class="row"><avatar person="report.ReportedUser" size="sm" /> <span>De <b>@report.ReportedUser.Name</b></span></div>
             <p><b>Motivo:</b> @report.Reason <span class="soft">(denunció @report.Reporter.Name)</span></p>
             @if (report.Status == ReportStatus.Pending)
