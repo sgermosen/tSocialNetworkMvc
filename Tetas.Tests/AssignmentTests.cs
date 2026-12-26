@@ -88,11 +88,32 @@ public class AssignmentTests : IClassFixture<Classroom>
         (await _room.Ana.PostAsync(grading, ("Return", "true"), ("Feedback", "Falta el ejercicio 3"))).Expect(HttpStatusCode.Redirect);
         Assert.Contains("Falta el ejercicio 3", (await _room.Carla.GetAsync($"/tareas/{id}")).Text);
         (await _room.Carla.PostAsync($"/tareas/{id}/entregar", ("Body", "Segunda"))).Expect(HttpStatusCode.Redirect);
+
+        Assert.Contains("Nueva versión", (await _room.Ana.GetAsync($"/tareas/{id}")).Text);
+        var page = (await _room.Ana.GetAsync(grading)).Text;
+        Assert.Contains("Antes de esta versión le escribiste", page);
+        Assert.Matches(@"<textarea[^>]*name=""Feedback""[^>]*>\s*</textarea>", page);
         (await _room.Ana.PostAsync(grading, ("Score", "20"))).Expect(HttpStatusCode.Redirect);
 
         var saved = _room.App.Query(db => db.Submissions.Single(s => s.AssignmentId == id));
         Assert.Equal("Segunda", saved.Body);
         Assert.Equal(20, saved.Score);
+        Assert.Null(saved.Feedback);
+    }
+
+    [Fact]
+    public async Task A_comment_without_a_grade_waits_in_its_box()
+    {
+        var id = await _room.AssignAsync("Con comentario");
+        var grading = $"/tareas/{id}/entregas/{_room.Carla.Id}";
+        (await _room.Carla.PostAsync($"/tareas/{id}/entregar", ("Body", "Mi trabajo"))).Expect(HttpStatusCode.Redirect);
+
+        (await _room.Ana.PostAsync(grading, ("Feedback", "Voy por la mitad"))).Expect(HttpStatusCode.Redirect);
+
+        var page = (await _room.Ana.GetAsync(grading)).Text;
+        Assert.DoesNotContain("Antes de esta versión", page);
+        Assert.Matches(@"<textarea[^>]*name=""Feedback""[^>]*>Voy por la mitad</textarea>", page);
+        Assert.Contains("Calificar", (await _room.Ana.GetAsync($"/tareas/{id}")).Text);
     }
 
     [Fact]

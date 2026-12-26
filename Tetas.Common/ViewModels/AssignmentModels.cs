@@ -95,6 +95,8 @@ namespace Tetas.Common.ViewModels
 
         public PersonModel GradedBy { get; set; }
 
+        public bool IsNewVersion => SubmittedAt.HasValue && Score == null && GradedBy == null && !string.IsNullOrEmpty(Feedback);
+
         public List<AttachmentModel> Attachments { get; set; } = new List<AttachmentModel>();
     }
 

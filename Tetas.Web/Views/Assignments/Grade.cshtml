@@ -52,6 +52,16 @@
     {
         <form class="sheet stack aside" method="post" action="/tareas/@Model.Id/entregas/@work.Student.Id" data-remote>
             <input type="hidden" name="__Invariant" value="Score" />
+            @if (work.IsNewVersion)
+            {
+                <div class="notice">
+                    <icon name="message-square" />
+                    <div>
+                        <p class="strong">Antes de esta versión le escribiste</p>
+                        <div class="pretty">@TextHelper.Rich(work.Feedback)</div>
+                    </div>
+                </div>
+            }
             <div class="field">
                 <label for="Score">Nota <span class="soft">sobre @TextHelper.Score(Model.MaxScore)</span></label>
                 <input class="input score" type="number" id="Score" name="Score" min="0" max="@Model.MaxScore.ToString(System.Globalization.CultureInfo.InvariantCulture)" step="any" inputmode="decimal"
@@ -61,7 +71,7 @@
             </div>
             <div class="field">
                 <label for="Feedback">Comentario</label>
-                <textarea class="area" id="Feedback" name="Feedback" rows="4" maxlength="2000" data-autosize placeholder="Qué hizo bien y qué puede mejorar">@work.Feedback</textarea>
+                <textarea class="area" id="Feedback" name="Feedback" rows="4" maxlength="2000" data-autosize placeholder="Qué hizo bien y qué puede mejorar">@(work.IsNewVersion ? "" : work.Feedback)</textarea>
             </div>
             <div class="stack tight">
                 <button class="button wide" name="siguiente" value="@(waiting > 0 ? "true" : "false")">@(waiting > 0 ? $"Guardar y seguir ({waiting})" : "Guardar nota")</button>

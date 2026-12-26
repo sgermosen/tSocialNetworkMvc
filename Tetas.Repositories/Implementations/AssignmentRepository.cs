@@ -258,7 +258,7 @@ namespace Tetas.Repositories.Implementations
 
             var graded = form.Return || form.Score.HasValue;
             submission.GradedAt = graded ? DateTime.UtcNow : null;
-            submission.GradedById = graded ? graderId : null;
+            submission.GradedById = graded || !string.IsNullOrEmpty(submission.Feedback) ? graderId : null;
 
             await _context.SaveChangesAsync();
             return submission;

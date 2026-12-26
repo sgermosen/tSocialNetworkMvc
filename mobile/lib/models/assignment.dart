@@ -97,6 +97,8 @@ class Submission {
       attachments = Attachment.listFrom(json['attachments']);
 
   bool get waitsForGrade => submittedAt != null && score == null;
+
+  bool get isNewVersion => waitsForGrade && gradedBy == null && feedback?.isNotEmpty == true;
 }
 
 class AssignmentDetail extends Assignment {

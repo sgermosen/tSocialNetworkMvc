@@ -60,6 +60,24 @@ void main() {
     });
   });
 
+  testWidgets('una entrega corregida empieza con el comentario vacío', (tester) async {
+    final phone = await TestPhone.open(tester, who: 'marta');
+    final item = phone.server.copy<Map<String, dynamic>>('assignments/3');
+    (item['submissions'] as List).firstWhere(
+      (work) => work['student']['name'] == 'Leo Castillo',
+    )['feedback'] = 'Falta el ejercicio 5';
+    phone.server.on('GET', 'assignments/3', item);
+    await phone.tap('Problemas de fracciones, página 42');
+    await phone.show(find.text('Leo Castillo'));
+    expect(find.text('Nueva versión'), findsOneWidget);
+    await phone.tap('Leo Castillo');
+
+    await phone.show(TestPhone.field('Comentario'));
+    expect(find.text('Antes de esta versión le escribiste'), findsOneWidget);
+    expect(find.text('Falta el ejercicio 5'), findsOneWidget);
+    expect(tester.widget<EditableText>(TestPhone.field('Comentario')).controller.text, isEmpty);
+  });
+
   testWidgets('acepta a quien pidió entrar', (tester) async {
     final phone = await TestPhone.open(tester, who: 'marta');
     final members = phone.server.copy<List<dynamic>>('classes/1/members');

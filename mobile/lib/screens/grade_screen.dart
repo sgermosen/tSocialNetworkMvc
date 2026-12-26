@@ -203,7 +203,9 @@ class _GradeForm extends StatefulWidget {
 class _GradeFormState extends State<_GradeForm> {
   final _form = GlobalKey<FormState>();
   late final _score = TextEditingController(text: Words.score(widget.work.score));
-  late final _feedback = TextEditingController(text: widget.work.feedback);
+  late final _feedback = TextEditingController(
+    text: widget.work.isNewVersion ? '' : widget.work.feedback,
+  );
 
   @override
   void dispose() {
@@ -254,6 +256,20 @@ class _GradeFormState extends State<_GradeForm> {
           crossAxisAlignment: CrossAxisAlignment.start,
           spacing: 14,
           children: [
+            if (widget.work.isNewVersion)
+              NoticeBox(
+                icon: LucideIcons.messageSquare,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text(
+                      'Antes de esta versión le escribiste',
+                      style: TextStyle(fontWeight: FontWeight.w700),
+                    ),
+                    LinkedText(widget.work.feedback!),
+                  ],
+                ),
+              ),
             Labeled(
               'Nota sobre ${Words.score(widget.item.maxScore)}',
               child: Semantics(

@@ -159,7 +159,10 @@ class _Submissions extends StatelessWidget {
     }
     return switch (submission.status) {
       WorkStatus.submittedLate => const Tag('Tarde · calificar', tone: TagTone.yellow),
-      WorkStatus.submitted => const Tag('Calificar', tone: TagTone.yellow),
+      WorkStatus.submitted => Tag(
+        submission.isNewVersion ? 'Nueva versión' : 'Calificar',
+        tone: TagTone.yellow,
+      ),
       WorkStatus.pending => null,
       _ => Tag(submission.status.label, tone: TagTone.red),
     };

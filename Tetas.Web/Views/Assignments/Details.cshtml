@@ -76,7 +76,7 @@
                                 }
                                 else if (submission.Status == WorkStatus.Submitted)
                                 {
-                                    <span class="tag yellow">Calificar</span>
+                                    <span class="tag yellow">@(submission.IsNewVersion ? "Nueva versión" : "Calificar")</span>
                                 }
                                 else if (submission.Status != WorkStatus.Pending)
                                 {
