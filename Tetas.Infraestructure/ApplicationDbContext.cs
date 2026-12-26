@@ -1,9 +1,8 @@
-﻿using Tetas.Infraestructure.Data;
+using Tetas.Infraestructure.Data;
 
 namespace Tetas.Infraestructure
 {
     using Domain.Entities;
-    using EntityConfigurations;
     using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
     using Microsoft.EntityFrameworkCore;
     using System;
@@ -15,11 +14,27 @@ namespace Tetas.Infraestructure
         {
         }
 
+        protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
+        {
+            configurationBuilder.Properties<DateTime>().HaveConversion<UtcDateTimeConverter>();
+        }
+
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             // ...
 
             base.OnModelCreating(modelBuilder);
+
+            AddMyFilters(ref modelBuilder);
+
+            // modelBuilder.ApplyAllConfigurations(); 
+            //registering the configurations for all the classes
+
+            modelBuilder.ApplyConfigurationsFromAssembly(typeof(ApplicationDbContext).Assembly);
+
+            //  new ApplicationUserConfig(modelBuilder.Entity<ApplicationUser>());
+            //new OwnerConfig(modelBuilder.Entity<Owner>());
+            //new ShopConfig(modelBuilder.Entity<Shop>());
 
             var cascadeFKs = modelBuilder.Model.GetEntityTypes()
                 .SelectMany(t => t.GetForeignKeys())
@@ -27,29 +42,6 @@ namespace Tetas.Infraestructure
 
             foreach (var fk in cascadeFKs)
                 fk.DeleteBehavior = DeleteBehavior.Restrict;
-
-            AddMyFilters(ref modelBuilder);
-
-            // modelBuilder.ApplyAllConfigurations(); 
-            //registering the configurations for all the classes
-
-            modelBuilder.ApplyConfiguration(new ApplicationUserConfig());
-            modelBuilder.ApplyConfiguration(new PostConfig());
-            modelBuilder.ApplyConfiguration(new GroupConfig());
-            modelBuilder.ApplyConfiguration(new GroupMemberConfig());
-            modelBuilder.ApplyConfiguration(new GroupPostCommentConfig());
-            modelBuilder.ApplyConfiguration(new GroupPostConfig());
-            modelBuilder.ApplyConfiguration(new GroupTypeConfig());
-            modelBuilder.ApplyConfiguration(new PostCommentConfig());
-            modelBuilder.ApplyConfiguration(new PrivacyConfig());
-            modelBuilder.ApplyConfiguration(new ReactionConfig());
-            modelBuilder.ApplyConfiguration(new NotificationConfig());
-            modelBuilder.ApplyConfiguration(new UserBlockConfig());
-            modelBuilder.ApplyConfiguration(new ReportConfig());
-
-            //  new ApplicationUserConfig(modelBuilder.Entity<ApplicationUser>());
-            //new OwnerConfig(modelBuilder.Entity<Owner>());
-            //new ShopConfig(modelBuilder.Entity<Shop>());
 
             ////if I want to remove the AspNet prefix from the identity tables
             foreach (var entityType in modelBuilder.Model.GetEntityTypes())
@@ -71,12 +63,10 @@ namespace Tetas.Infraestructure
             modelBuilder.Entity<Post>().HasQueryFilter(x => !x.Deleted);         
             modelBuilder.Entity<Group>().HasQueryFilter(x => !x.Deleted);
             modelBuilder.Entity<GroupMember>().HasQueryFilter(x => !x.Deleted);
-            modelBuilder.Entity<GroupPost>().HasQueryFilter(x => !x.Deleted);           
-            modelBuilder.Entity<GroupPostComment>().HasQueryFilter(x => !x.Deleted);
             modelBuilder.Entity<GroupType>().HasQueryFilter(x => !x.Deleted);
             modelBuilder.Entity<Privacy>().HasQueryFilter(x => !x.Deleted);
-            modelBuilder.Entity<Reaction>().HasQueryFilter(x => !x.Post.Deleted);
-            modelBuilder.Entity<Report>().HasQueryFilter(x => !x.Post.Deleted);
+            modelBuilder.Entity<Assignment>().HasQueryFilter(x => !x.Deleted);
+            modelBuilder.Entity<Quiz>().HasQueryFilter(x => !x.Deleted);
             #endregion
         }
 
@@ -84,27 +74,47 @@ namespace Tetas.Infraestructure
 
         public DbSet<Post> Posts { get; set; }
 
+        public DbSet<PostComment> PostComments { get; set; }
+
+        public DbSet<PostRead> PostReads { get; set; }
+
+        public DbSet<Reaction> Reactions { get; set; }
+
         public DbSet<Group> Groups { get; set; }
 
         public DbSet<GroupMember> GroupMembers { get; set; }
 
-        public DbSet<GroupPost> GroupPosts { get; set; }
-
-        public DbSet<GroupPostComment> GroupPostComments { get; set; }
-
         public DbSet<GroupType> GroupTypes { get; set; }
-
-        public DbSet<PostComment> PostComments { get; set; }
 
         public DbSet<Privacy> Privacies { get; set; }
 
-        public DbSet<Reaction> Reactions { get; set; }
+        public DbSet<Assignment> Assignments { get; set; }
+
+        public DbSet<Submission> Submissions { get; set; }
+
+        public DbSet<Attachment> Attachments { get; set; }
+
+        public DbSet<Quiz> Quizzes { get; set; }
+
+        public DbSet<QuizQuestion> QuizQuestions { get; set; }
+
+        public DbSet<QuizOption> QuizOptions { get; set; }
+
+        public DbSet<QuizAttempt> QuizAttempts { get; set; }
+
+        public DbSet<QuizAnswer> QuizAnswers { get; set; }
+
+        public DbSet<Conversation> Conversations { get; set; }
+
+        public DbSet<ChatMessage> ChatMessages { get; set; }
 
         public DbSet<Notification> Notifications { get; set; }
 
         public DbSet<UserBlock> UserBlocks { get; set; }
 
         public DbSet<Report> Reports { get; set; }
+
+        public DbSet<RefreshToken> RefreshTokens { get; set; }
 
     }
 }

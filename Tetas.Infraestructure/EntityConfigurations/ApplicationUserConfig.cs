@@ -1,4 +1,4 @@
-﻿namespace Tetas.Infraestructure.EntityConfigurations
+namespace Tetas.Infraestructure.EntityConfigurations
 {
     using Domain.Entities;
     using Microsoft.EntityFrameworkCore;
@@ -11,7 +11,10 @@
             builder.HasKey(x => x.Id);
             builder.Property(x => x.Name).HasMaxLength(50);
             builder.Property(x => x.Lastname).HasMaxLength(50);
+            builder.Property(x => x.NickName).HasMaxLength(50);
             builder.Property(x => x.PictureUrl).HasMaxLength(200);
+            builder.Property(x => x.Bio).HasMaxLength(500);
+            builder.Property(x => x.TimeZoneId).HasMaxLength(64);
         }
 
         //public ApplicationUserConfig(EntityTypeBuilder<ApplicationUser> entityBuilder)

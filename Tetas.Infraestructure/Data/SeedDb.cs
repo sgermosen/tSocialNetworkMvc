@@ -1,4 +1,4 @@
-﻿namespace Tetas.Infraestructure.Data
+namespace Tetas.Infraestructure.Data
 {
     //using System;
     using System.Linq;
@@ -22,18 +22,15 @@
                         
             if (!_context.GroupTypes.Any())
             {
-                AddGroupType("_General Purpose", "");
-                AddGroupType("University", "");
-                AddGroupType("Class Mates", "");
-                AddGroupType("Polytics", "");
+                AddGroupType("Clase", "");
+                AddGroupType("Grupo de estudio", "");
+                AddGroupType("Club", "");
                 await _context.SaveChangesAsync();
             }
 
             if (!_context.Privacies.Any())
             {
-                AddPrivacy("Public");
-                AddPrivacy("Contacs");
-                AddPrivacy("Private (Just Me)");
+                AddPrivacy("Solo con el código");
                 await _context.SaveChangesAsync();
             }
         }
@@ -56,4 +53,3 @@
         }
     }
 }
- 
