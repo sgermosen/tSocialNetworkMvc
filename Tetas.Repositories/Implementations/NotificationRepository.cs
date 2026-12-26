@@ -1,0 +1,131 @@
+namespace Tetas.Repositories.Implementations
+{
+    using Contracts;
+    using Domain.Entities;
+    using Infraestructure;
+    using Microsoft.EntityFrameworkCore;
+    using System;
+    using System.Collections.Generic;
+    using System.Linq;
+    using System.Threading.Tasks;
+    using Tetas.Common.ViewModels;
+
+    public class NotificationRepository : INotification
+    {
+        private const int MaxMessage = 300;
+
+        private readonly ApplicationDbContext _context;
+
+        public NotificationRepository(ApplicationDbContext context)
+        {
+            _context = context;
+        }
+
+        public async Task<List<NotificationModel>> GetAsync(string userId, long? before, int take)
+        {
+            var query = _context.Notifications.AsNoTracking()
+                .Include(n => n.Actor)
+                .Where(n => n.RecipientId == userId);
+
+            if (before.HasValue)
+            {
+                var last = await _context.Notifications.AsNoTracking()
+                    .Where(n => n.Id == before && n.RecipientId == userId)
+                    .Select(n => new { n.Id, n.CreatedAt }).FirstOrDefaultAsync();
+                if (last == null)
+                {
+                    return new List<NotificationModel>();
+                }
+
+                query = query.Where(n => n.CreatedAt < last.CreatedAt || (n.CreatedAt == last.CreatedAt && n.Id < last.Id));
+            }
+
+            var items = await query
+                .OrderByDescending(n => n.CreatedAt)
+                .ThenByDescending(n => n.Id)
+                .Take(take)
+                .ToListAsync();
+
+            return items.Select(n => new NotificationModel
+            {
+                Id = n.Id,
+                Kind = n.Kind,
+                Actor = PersonModel.From(n.Actor),
+                Message = n.Message,
+                Url = n.Url,
+                GroupId = n.GroupId,
+                TargetId = n.TargetId,
+                IsRead = n.IsRead,
+                CreatedAt = n.CreatedAt
+            }).ToList();
+        }
+
+        public async Task<int> CountUnreadAsync(string userId)
+        {
+            return await _context.Notifications.CountAsync(n => n.RecipientId == userId && !n.IsRead);
+        }
+
+        public async Task MarkReadAsync(string userId, long? id = null)
+        {
+            await _context.Notifications
+                .Where(n => n.RecipientId == userId && !n.IsRead && (id == null || n.Id == id))
+                .ExecuteUpdateAsync(s => s.SetProperty(n => n.IsRead, true));
+        }
+
+        public async Task MarkTargetReadAsync(string userId, string url)
+        {
+            await _context.Notifications
+                .Where(n => n.RecipientId == userId && !n.IsRead && n.Url == url)
+                .ExecuteUpdateAsync(s => s.SetProperty(n => n.IsRead, true));
+        }
+
+        public async Task<List<string>> AddAsync(IEnumerable<string> recipientIds, Notification template)
+        {
+            var recipients = recipientIds
+                .Where(id => !string.IsNullOrEmpty(id) && id != template.ActorId)
+                .Distinct()
+                .ToList();
+
+            if (recipients.Count == 0)
+            {
+                return recipients;
+            }
+
+            var message = template.Message.Length > MaxMessage
+                ? template.Message.Substring(0, MaxMessage - 1) + "…"
+                : template.Message;
+
+            var pending = await _context.Notifications
+                .Where(n => recipients.Contains(n.RecipientId) && !n.IsRead
+                            && n.Kind == template.Kind && n.Url == template.Url)
+                .ToListAsync();
+
+            foreach (var recipientId in recipients)
+            {
+                var existing = pending.FirstOrDefault(n => n.RecipientId == recipientId);
+                if (existing != null)
+                {
+                    existing.Message = message;
+                    existing.ActorId = template.ActorId;
+                    existing.CreatedAt = DateTime.UtcNow;
+                    continue;
+                }
+
+                _context.Notifications.Add(new Notification
+                {
+                    RecipientId = recipientId,
+                    Kind = template.Kind,
+                    ActorId = template.ActorId,
+                    Message = message,
+                    Url = template.Url,
+                    GroupId = template.GroupId,
+                    TargetId = template.TargetId,
+                    CreatedAt = DateTime.UtcNow
+                });
+            }
+
+            await _context.SaveChangesAsync();
+            return recipients;
+        }
+    }
+}

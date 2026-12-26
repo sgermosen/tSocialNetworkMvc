@@ -2,20 +2,28 @@ namespace Tetas.Repositories.Contracts
 {
     using System.Collections.Generic;
     using System.Threading.Tasks;
+    using Tetas.Common.ViewModels;
     using Tetas.Domain.Entities;
+    using Tetas.Domain.Helpers;
 
     public interface IModeration
     {
-        Task<HashSet<string>> GetHiddenUserIdsAsync(string userId);
-
         Task<bool> BlockAsync(string blockerId, string blockedId);
 
         Task<bool> UnblockAsync(string blockerId, string blockedId);
 
         Task<bool> IsBlockedAsync(string blockerId, string blockedId);
 
-        Task<List<ApplicationUser>> GetBlockedUsersAsync(string blockerId);
+        Task<List<PersonModel>> GetBlockedUsersAsync(string blockerId);
 
-        Task<bool> ReportPostAsync(string reporterId, long postId, string reason);
+        Task<bool> ReportAsync(ReportForm form, string reporterId);
+
+        Task<List<ReportModel>> GetReportsAsync(bool pending, int take);
+
+        Task<int> CountPendingAsync();
+
+        Task<Report> GetReportAsync(long id);
+
+        Task ResolveAsync(Report report, ReportStatus status, string adminId);
     }
 }

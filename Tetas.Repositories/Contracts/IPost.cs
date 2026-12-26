@@ -1,30 +1,40 @@
-﻿namespace Tetas.Repositories.Contracts
+namespace Tetas.Repositories.Contracts
 {
     using Domain.Entities;
     using Domain.Helpers;
-    using System.Linq;
+    using System.Collections.Generic;
     using System.Threading.Tasks;
+    using Tetas.Common.ViewModels;
 
     public interface IPost : IRepository<Post>
     {
-        IQueryable<Post> GetPostWithComments(string userid);
+        Task<List<PostModel>> GetWallAsync(GroupAccess access, long? before, int take);
+
+        Task<List<PostModel>> GetCommunityAsync(string userId, long? before, int take, string ownerId = null);
+
+        Task<List<PostModel>> GetNewsAsync(string userId, int take);
+
+        Task<PostModel> GetPostModelAsync(Post post, GroupAccess access, string userId, bool allComments);
 
         Task<Post> GetPostByIdAsync(long id);
-
-        Task<ReactionSummary> ToggleReactionAsync(long postId, string userId, ReactionType type);
-
-        Task<ReactionSummary> GetReactionSummaryAsync(long postId, string userId);
 
         Task<PostComment> GetPostCommentByIdAsync(long id);
 
         Task<PostComment> AddCommentAsync(PostComment comment);
 
-        Task<bool> DeleteCommentAsync(PostComment comment);
+        Task<CommentModel> GetCommentModelAsync(PostComment comment, GroupAccess access, string userId);
 
-        Task<bool> UpdateCommentAsync(PostComment comment);
+        Task<List<string>> GetCommenterIdsAsync(long postId);
 
-        Task<bool> CommentExistAsync(long id);
+        Task DeleteCommentAsync(PostComment comment);
 
+        Task UpdateCommentAsync(PostComment comment);
+
+        Task<List<ReactionModel>> ToggleReactionAsync(long postId, string userId, ReactionType type);
+
+        Task MarkReadAsync(IEnumerable<long> postIds, string userId);
+
+        Task<ReadersModel> GetReadersAsync(Post post);
     }
 
 }

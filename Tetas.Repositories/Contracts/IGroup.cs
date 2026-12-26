@@ -1,43 +1,54 @@
-﻿namespace Tetas.Repositories.Contracts
+namespace Tetas.Repositories.Contracts
 {
     using Domain.Entities;
+    using Domain.Helpers;
     using System.Collections.Generic;
-    using System.Linq;
     using System.Threading.Tasks;
     using Tetas.Common.ViewModels;
 
     public interface IGroup : IRepository<Group>
     {
-        IQueryable<Group> GetGroupWithPostsAndComments(string userid, long groupid);
+        Task<GroupAccess> GetAccessAsync(long groupId, string userId);
 
-        IQueryable<Group> GetGroupWithPosts(string userid);
+        Task<List<GroupCardModel>> GetMyGroupsAsync(string userId);
 
-        IQueryable<Group> GetGroups(string userid);
+        Task<GroupDetailModel> GetDetailAsync(GroupAccess access);
 
-        Task<ICollection<GroupModel>> GetPublicAndMyGroupsAsync(string userid);
+        Task<List<GroupCardModel>> GetSharedGroupsAsync(string userId, string otherUserId);
 
-        Task<Group> GetGroupWithPostsAndComments(long groupid);
+        Task<Group> CreateGroupAsync(GroupForm form, string ownerId);
 
-        Task<GroupPost> AddPostAsync(GroupPost comment);
+        Task UpdateGroupAsync(Group group, GroupForm form);
 
-        Task<bool> DeletePostAsync(GroupPost comment);
+        Task SetArchivedAsync(Group group, bool archived);
 
-        Task<bool> UpdatePostAsync(GroupPost comment);
+        Task<string> RegenerateCodeAsync(Group group);
 
-        Task<bool> PostExistAsync(long id);
+        Task<GroupPreviewModel> GetPreviewAsync(string code, string userId);
 
-        Task<GroupPost> GetPostByIdAsync(long id);
+        Task<List<GroupPreviewModel>> GetWaitingAsync(string userId);
 
-        Task<GroupPostComment> GetPostCommentByIdAsync(long id);
+        Task<JoinResult> JoinAsync(string code, string userId);
 
-        Task<GroupPostComment> AddCommentAsync(GroupPostComment comment);
+        Task LeaveAsync(GroupMember member);
 
-        Task<bool> DeleteCommentAsync(GroupPostComment comment);
+        Task<List<MemberModel>> GetMembersAsync(GroupAccess access);
 
-        Task<bool> UpdateCommentAsync(GroupPostComment comment);
+        Task<GroupMember> GetMemberAsync(long groupId, long memberId);
 
-        Task<bool> CommentExistAsync(long id);
+        Task ApproveAsync(GroupMember member);
 
+        Task RemoveAsync(GroupMember member);
+
+        Task SetBanAsync(GroupMember member, bool banned);
+
+        Task SetRoleAsync(GroupMember member, MemberType role);
+
+        Task<List<string>> GetMemberIdsAsync(long groupId, string exceptUserId = null);
+
+        Task<List<string>> GetStaffIdsAsync(long groupId);
+
+        Task<List<string>> GetStudentIdsAsync(long groupId);
     }
 
 }

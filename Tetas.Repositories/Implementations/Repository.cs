@@ -1,11 +1,9 @@
-﻿namespace Tetas.Repositories.Implementations
+namespace Tetas.Repositories.Implementations
 {
     using Contracts;
     using Domain.Helpers;
     using Infraestructure;
     using Microsoft.EntityFrameworkCore;
-    using System;
-    using System.Collections.Generic;
     using System.Linq;
     using System.Threading.Tasks;
 
@@ -17,12 +15,6 @@
         public Repository(ApplicationDbContext context)
         {
             _context = context;
-        }
-             
-
-        public Task CreateAsync(TEntity entity)
-        {
-            throw new NotImplementedException();
         }
 
         public async Task<TEntity> AddAsync(TEntity entity)
@@ -39,62 +31,25 @@
             return entity;
         }
 
-        public async Task<bool> DeleteAsync(TEntity entity)
+        public async Task DeleteAsync(TEntity entity)
         {
             entity.Deleted = true;
             //_context.Set<TEntity>().Remove(entity);
             //int result = await _context.SaveChangesAsync();
             //return result > 0;
             _context.Update(entity);
-            try
-            {
-                await _context.SaveChangesAsync();
-            }
-            catch (Exception)
-            {
-                return false;
-            }
-
-            return true;
+            await _context.SaveChangesAsync();
         }
 
-        public async Task<bool> UpdateAsync(TEntity entity)
+        public async Task UpdateAsync(TEntity entity)
         {
             _context.Update(entity);
-            try
-            {
-                await _context.SaveChangesAsync();
-            }
-            catch (Exception)
-            {
-                return false;
-            }
-
-            return true;
+            await _context.SaveChangesAsync();
         }
 
         public async Task<bool> ExistAsync(long id)
         {
             return await _context.Set<TEntity>().AnyAsync(e => e.Id == id);
-        }
-
-        public bool Exists(long key)
-        {
-            return _context.Set<TEntity>().Any(e => e.Id == key);
-        }
-
-        public Task<List<TEntity>> FindByClause(Func<TEntity, bool> selector = null)
-        {
-            var models = _context.Set<TEntity>()
-                .Where(selector ?? (s => true));
-
-            return Task.Run(() => models.ToList());
-        }
-
-        public async Task<TEntity> FindByIdAsync(long key)
-        {
-            var entity = await _context.Set<TEntity>().FindAsync(key);
-            return entity;
         }
 
         public IQueryable<TEntity> GetAll()
@@ -103,20 +58,9 @@
             return _context.Set<TEntity>().AsNoTracking();
         }
 
-        public Task<TEntity> GetByClause(Func<TEntity, bool> selector = null)
-        {
-            var models = _context.Set<TEntity>()
-                .Where(selector ?? (s => true));
-
-            return Task.Run(() => models.FirstOrDefault());
-        }
-
         public async Task<TEntity> GetByIdAsync(long id)
         {
-            var entity = await _context.Set<TEntity>().FindAsync(id);
-            return entity;
+            return await _context.Set<TEntity>().FirstOrDefaultAsync(e => e.Id == id);
         }
-
-    
     }
 }
