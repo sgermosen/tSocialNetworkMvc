@@ -1,0 +1,61 @@
+@model List<ReportModel>
+@{
+    ViewData["Title"] = "Denuncias";
+    ViewData["Width"] = "narrow";
+    var resolved = ViewData["Resolved"] is true;
+
+    string What(ReportTarget target) => target switch
+    {
+        ReportTarget.Post => "Publicación",
+        ReportTarget.Comment => "Comentario",
+        ReportTarget.Message => "Mensaje privado",
+        _ => "Perfil"
+    };
+
+    string Decision(ReportStatus status) => status switch
+    {
+        ReportStatus.ContentRemoved => "Contenido quitado",
+        ReportStatus.UserSuspended => "Cuenta suspendida",
+        _ => "Descartada"
+    };
+}
+
+<div class="page-head"><h1>Denuncias</h1></div>
+<nav class="pills" aria-label="Filtro">
+    <a href="/admin" aria-current="@(resolved ? null : "page")">Pendientes (@ViewData["Pending"])</a>
+    <a href="/admin?resueltas=true" aria-current="@(resolved ? "page" : null)">Resueltas</a>
+</nav>
+<br />
+@if (Model.Count == 0)
+{
+    <div class="empty"><icon name="shield-check" /><h2>@(resolved ? "Aún no resuelves ninguna" : "No hay denuncias pendientes")</h2></div>
+}
+<div class="feed">
+    @foreach (var report in Model)
+    {
+        <article class="sheet stack">
+            <div class="row apart">
+                <span class="tag red"><icon name="flag" /> @What(report.Target)</span>
+                <span class="soft small">@Clock.Ago(report.CreatedAt)@(report.SameTargetCount > 1 ? $" · {report.SameTargetCount} denuncias" : "")</span>
+            </div>
+            <blockquote class="quote pretty">@report.Snapshot</blockquote>
+            <div class="row"><avatar person="report.ReportedUser" size="sm" /> <span>De <b>@report.ReportedUser.Name</b></span></div>
+            <p><b>Motivo:</b> @report.Reason <span class="soft">(denunció @report.Reporter.Name)</span></p>
+            @if (report.Status == ReportStatus.Pending)
+            {
+                <div class="row">
+                    <form method="post" action="/admin/denuncias/@report.Id"><input type="hidden" name="decision" value="Dismissed" /><button class="button outline">Descartar</button></form>
+                    @if (report.Target != ReportTarget.User)
+                    {
+                        <form method="post" action="/admin/denuncias/@report.Id" data-confirm="¿Quitar este contenido?" data-detail="Nadie podrá verlo." data-yes="Quitar"><input type="hidden" name="decision" value="ContentRemoved" /><button class="button">Quitar contenido</button></form>
+                    }
+                    <form method="post" action="/admin/denuncias/@report.Id" data-confirm="¿Suspender a @report.ReportedUser.Name?" data-detail="Se cierra su sesión en todos lados y no podrá volver a entrar." data-yes="Suspender cuenta"><input type="hidden" name="decision" value="UserSuspended" /><button class="button danger">Suspender cuenta</button></form>
+                </div>
+            }
+            else
+            {
+                <p class="soft small">@Decision(report.Status) por @report.ResolvedBy?.Name, @Clock.Ago(report.ResolvedAt ?? report.CreatedAt)</p>
+            }
+        </article>
+    }
+</div>
