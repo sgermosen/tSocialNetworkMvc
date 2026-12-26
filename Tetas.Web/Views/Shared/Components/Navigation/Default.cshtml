@@ -60,7 +60,7 @@
 
 <nav class="tabbar" aria-label="Secciones">
     <a href="/" aria-current="@Current("hoy")"><icon name="house" /> Hoy</a>
-    <a href="/clases" aria-current="@Current("clases")"><icon name="notebook-text" /> Clases</a>
+    <a href="/clases" aria-current="@(Current("clases") ?? Current("comunidad"))"><icon name="notebook-text" /> Clases</a>
     <a href="/mensajes" aria-current="@Current("mensajes")">
         <icon name="message-circle" /> Mensajes
         <span class="badge" data-counter="messages" hidden="@(Model.Counters.Messages == 0)">@Model.Counters.Messages</span>
@@ -69,5 +69,5 @@
         <icon name="bell" /> Avisos
         <span class="badge" data-counter="notifications" hidden="@(Model.Counters.Notifications == 0)">@Model.Counters.Notifications</span>
     </a>
-    <a href="/cuenta" aria-current="@Current("cuenta")"><icon name="user-round" /> Tú</a>
+    <a href="/cuenta" aria-current="@(Current("cuenta") ?? Current("admin"))"><icon name="user-round" /> Tú</a>
 </nav>

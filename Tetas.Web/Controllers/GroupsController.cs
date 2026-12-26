@@ -46,6 +46,7 @@ namespace Tetas.Web.Controllers
         public async Task<IActionResult> Index()
         {
             ViewData["Kind"] = (await CurrentUser()).Kind;
+            ViewData["Community"] = _posts.CommunityEnabled;
             return View(await _groups.GetMyGroupsAsync(UserId));
         }
 

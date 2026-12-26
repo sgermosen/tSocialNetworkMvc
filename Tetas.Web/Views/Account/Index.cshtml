@@ -1,3 +1,4 @@
+@using Tetas.Web.Config
 @model AccountPage
 @{
     ViewData["Title"] = "Tu cuenta";
@@ -17,6 +18,17 @@
         </div>
     </form>
     <br />
+}
+
+@if (User.IsInRole(ConsoleTasks.AdminRole))
+{
+    <div class="list phone">
+        <a class="line" href="/admin">
+            <icon name="shield" />
+            <span class="grow"><span class="title">Denuncias</span><span class="meta">Lo que la gente ha reportado</span></span>
+            <icon name="chevron-right" />
+        </a>
+    </div>
 }
 
 <section class="sheet">

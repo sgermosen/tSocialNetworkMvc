@@ -32,6 +32,17 @@ else
     </div>
 }
 
+@if (ViewData["Community"] is true)
+{
+    <div class="list phone">
+        <a class="line" href="/comunidad">
+            <icon name="school" />
+            <span class="grow"><span class="title">Comunidad</span><span class="meta">Un muro para todas las personas, sin importar la clase</span></span>
+            <icon name="chevron-right" />
+        </a>
+    </div>
+}
+
 @if (archived.Count > 0)
 {
     <br /><br />
