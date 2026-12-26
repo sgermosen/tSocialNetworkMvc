@@ -165,6 +165,7 @@ namespace Tetas.Web
             services.AddAntiforgery(options =>
             {
                 options.Cookie.Name = "tetas.form";
+                options.Cookie.SecurePolicy = CookieSecurePolicy.SameAsRequest;
                 options.HeaderName = "X-CSRF-TOKEN";
             });
 
