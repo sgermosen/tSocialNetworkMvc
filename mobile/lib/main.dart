@@ -1,48 +1,35 @@
-import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
+import 'dart:async';
 
-import 'state/auth_state.dart';
-import 'theme.dart';
-import 'screens/login_screen.dart';
-import 'screens/home_screen.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
+import 'package:intl/date_symbol_data_local.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
-void main() {
-  runApp(const TetasApp());
-}
+import 'app.dart';
+import 'services/api_client.dart';
+import 'services/api_service.dart';
+import 'services/live_service.dart';
+import 'services/session_store.dart';
+import 'state/session_state.dart';
+import 'state/settings_state.dart';
 
-class TetasApp extends StatelessWidget {
-  const TetasApp({super.key});
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  LicenseRegistry.addLicense(() async* {
+    final text = await rootBundle.loadString('assets/fonts/OFL.txt');
+    yield LicenseEntryWithLineBreaks(['Gabarito', 'Atkinson Hyperlegible Next'], text);
+  });
+  await initializeDateFormatting('es');
 
-  @override
-  Widget build(BuildContext context) {
-    return ChangeNotifierProvider(
-      create: (_) => AuthState()..loadSession(),
-      child: MaterialApp(
-        title: 'Tetas',
-        debugShowCheckedModeBanner: false,
-        theme: TetasTheme.light(),
-        darkTheme: TetasTheme.dark(),
-        home: const _Root(),
-      ),
-    );
+  final settings = SettingsState(await SharedPreferences.getInstance());
+  const store = SessionStore();
+  if (settings.isFirstRun) {
+    await store.clear();
+    await settings.rememberRun();
   }
-}
-
-class _Root extends StatelessWidget {
-  const _Root();
-
-  @override
-  Widget build(BuildContext context) {
-    final status = context.watch<AuthState>().status;
-    switch (status) {
-      case AuthStatus.authenticated:
-        return const HomeScreen();
-      case AuthStatus.unauthenticated:
-        return const LoginScreen();
-      case AuthStatus.unknown:
-        return const Scaffold(
-          body: Center(child: CircularProgressIndicator()),
-        );
-    }
-  }
+  final client = ApiClient(settings.server);
+  final session = SessionState(ApiService(client), LiveService(client), store);
+  runApp(TetasApp(session: session, settings: settings));
+  unawaited(session.start());
 }

@@ -1,153 +1,211 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_timezone/flutter_timezone.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
-import '../state/auth_state.dart';
+import '../services/api_client.dart';
+import '../state/session_state.dart';
+import '../widgets/forms.dart';
+import '../widgets/linked_text.dart';
+import '../widgets/pieces.dart';
+import 'login_screen.dart';
+
+Future<String?> deviceZone() async {
+  try {
+    return (await FlutterTimezone.getLocalTimezone()).identifier;
+  } on Exception {
+    return null;
+  }
+}
 
 class RegisterScreen extends StatefulWidget {
-  const RegisterScreen({super.key});
+  final String? code;
+
+  const RegisterScreen({super.key, this.code});
 
   @override
   State<RegisterScreen> createState() => _RegisterScreenState();
 }
 
 class _RegisterScreenState extends State<RegisterScreen> {
-  final _formKey = GlobalKey<FormState>();
+  final _form = GlobalKey<FormState>();
+  final _top = ScrollController();
   final _firstName = TextEditingController();
   final _lastName = TextEditingController();
-  final _nickName = TextEditingController();
-  final _phone = TextEditingController();
   final _email = TextEditingController();
   final _password = TextEditingController();
-  final _confirm = TextEditingController();
-  bool _loading = false;
+  late bool? _isTeacher = widget.code == null ? null : false;
+  bool _acceptTerms = false;
   String? _error;
 
   @override
   void dispose() {
+    _top.dispose();
     _firstName.dispose();
     _lastName.dispose();
-    _nickName.dispose();
-    _phone.dispose();
     _email.dispose();
     _password.dispose();
-    _confirm.dispose();
     super.dispose();
   }
 
+  void _fail(String message) {
+    if (mounted) {
+      setState(() => _error = message);
+      _top.animateTo(0, duration: const Duration(milliseconds: 250), curve: Curves.easeOut);
+    }
+  }
+
   Future<void> _submit() async {
-    if (!_formKey.currentState!.validate()) return;
-    setState(() {
-      _loading = true;
-      _error = null;
-    });
+    final valid = _form.currentState!.validate();
+    if (_isTeacher == null) {
+      _fail('Dinos si eres docente o estudiante.');
+      return;
+    }
+    if (!valid) {
+      _fail('Revisa los campos marcados.');
+      return;
+    }
+    if (!_acceptTerms) {
+      _fail('Para crear tu cuenta tienes que aceptar los términos.');
+      return;
+    }
+
+    final navigator = Navigator.of(context);
+    final session = context.read<SessionState>();
+    setState(() => _error = null);
     try {
-      await context.read<AuthState>().register(
-            firstName: _firstName.text.trim(),
-            lastName: _lastName.text.trim(),
-            nickName: _nickName.text.trim(),
-            phone: _phone.text.trim(),
-            email: _email.text.trim(),
-            password: _password.text,
-          );
-      if (mounted) Navigator.of(context).pop();
-    } catch (e) {
-      setState(() => _error = e.toString());
-    } finally {
-      if (mounted) setState(() => _loading = false);
+      await session.register(
+        isTeacher: _isTeacher!,
+        firstName: _firstName.text.trim(),
+        lastName: _lastName.text.trim(),
+        email: _email.text.trim(),
+        password: _password.text,
+        acceptTerms: _acceptTerms,
+        timeZoneId: await deviceZone(),
+        code: widget.code,
+      );
+      TextInput.finishAutofillContext();
+      navigator.popUntil((route) => route.isFirst);
+    } on ApiException catch (error) {
+      _fail(error.message);
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final client = context.read<SessionState>().api.client;
+    Widget link(String text, String path) => TextButton(
+      onPressed: () => openLink(client.url(path)),
+      style: TextButton.styleFrom(
+        padding: EdgeInsets.zero,
+        textStyle: const TextStyle(
+          fontFamily: 'Atkinson',
+          fontWeight: FontWeight.w700,
+          fontSize: 16.5,
+          decoration: TextDecoration.underline,
+        ),
+      ),
+      child: Text(text),
+    );
+
     return Scaffold(
-      appBar: AppBar(title: const Text('Create account')),
-      body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(24),
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 480),
-            child: Form(
-              key: _formKey,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  if (_error != null) ...[
-                    Container(
-                      padding: const EdgeInsets.all(12),
-                      decoration: BoxDecoration(
-                        color: Theme.of(context).colorScheme.errorContainer,
-                        borderRadius: BorderRadius.circular(12),
+      appBar: AppBar(title: const Text('Crea tu cuenta')),
+      body: AutofillGroup(
+        child: Form(
+          key: _form,
+          child: SingleChildScrollView(
+            controller: _top,
+            padding: const EdgeInsets.fromLTRB(16, 18, 16, 28),
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 560),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  spacing: 16,
+                  children: [
+                    if (widget.code != null)
+                      NoticeBox.text(
+                        'Al terminar entras directo a la clase con el código ${widget.code!.toUpperCase()}.',
+                        icon: LucideIcons.keyRound,
                       ),
-                      child: Text(_error!,
-                          style: TextStyle(
-                              color: Theme.of(context)
-                                  .colorScheme
-                                  .onErrorContainer)),
+                    if (_error != null) FormError(_error),
+                    Labeled(
+                      'Soy…',
+                      child: Column(
+                        spacing: 8,
+                        children: [
+                          ChoiceTile(
+                            title: 'Docente',
+                            subtitle: 'Creo clases y califico',
+                            selected: _isTeacher == true,
+                            onTap: () => setState(() => _isTeacher = true),
+                          ),
+                          ChoiceTile(
+                            title: 'Estudiante',
+                            subtitle: 'Entro con un código',
+                            selected: _isTeacher == false,
+                            onTap: () => setState(() => _isTeacher = false),
+                          ),
+                        ],
+                      ),
                     ),
-                    const SizedBox(height: 12),
+                    TextBox(
+                      label: 'Nombre',
+                      controller: _firstName,
+                      capitals: TextCapitalization.words,
+                      autofill: const [AutofillHints.givenName],
+                      maxLength: 50,
+                      validator: notEmpty('Escribe tu nombre.'),
+                    ),
+                    TextBox(
+                      label: 'Apellido',
+                      controller: _lastName,
+                      capitals: TextCapitalization.words,
+                      autofill: const [AutofillHints.familyName],
+                      maxLength: 50,
+                      validator: notEmpty('Escribe tu apellido.'),
+                    ),
+                    TextBox(
+                      label: 'Correo',
+                      controller: _email,
+                      keyboard: TextInputType.emailAddress,
+                      capitals: TextCapitalization.none,
+                      autofill: const [AutofillHints.newUsername, AutofillHints.email],
+                      help: 'Nadie de tus clases lo verá. Sirve para entrar y recuperar tu cuenta.',
+                      validator: validateEmail,
+                    ),
+                    PasswordBox(
+                      controller: _password,
+                      isNew: true,
+                      help: 'Al menos 8 caracteres y un número.',
+                      validator: validateNewPassword,
+                    ),
+                    CheckRow(
+                      value: _acceptTerms,
+                      onChanged: (value) => setState(() => _acceptTerms = value),
+                      child: const Text(
+                        'Acepto los términos y la política de privacidad. Si tengo menos de 13 años, mi madre, padre o tutor me dio permiso.',
+                      ),
+                    ),
+                    Wrap(
+                      spacing: 20,
+                      children: [
+                        link('Leer los términos', '/terminos'),
+                        link('Leer la privacidad', '/privacidad'),
+                      ],
+                    ),
+                    ActionButton('Crear mi cuenta', wide: true, onPressed: _submit),
+                    Center(
+                      child: TextButton(
+                        onPressed: () => Navigator.of(context).pushReplacement(
+                          MaterialPageRoute<void>(builder: (_) => LoginScreen(code: widget.code)),
+                        ),
+                        child: const Text('Ya tengo cuenta. Entrar'),
+                      ),
+                    ),
                   ],
-                  TextFormField(
-                    controller: _firstName,
-                    decoration: const InputDecoration(labelText: 'First name'),
-                    validator: (v) =>
-                        (v == null || v.isEmpty) ? 'Required' : null,
-                  ),
-                  const SizedBox(height: 12),
-                  TextFormField(
-                    controller: _lastName,
-                    decoration: const InputDecoration(labelText: 'Last name'),
-                    validator: (v) =>
-                        (v == null || v.isEmpty) ? 'Required' : null,
-                  ),
-                  const SizedBox(height: 12),
-                  TextFormField(
-                    controller: _nickName,
-                    decoration: const InputDecoration(labelText: 'Nick name'),
-                  ),
-                  const SizedBox(height: 12),
-                  TextFormField(
-                    controller: _phone,
-                    keyboardType: TextInputType.phone,
-                    decoration: const InputDecoration(labelText: 'Phone'),
-                  ),
-                  const SizedBox(height: 12),
-                  TextFormField(
-                    controller: _email,
-                    keyboardType: TextInputType.emailAddress,
-                    decoration: const InputDecoration(labelText: 'Email'),
-                    validator: (v) =>
-                        (v == null || v.isEmpty) ? 'Required' : null,
-                  ),
-                  const SizedBox(height: 12),
-                  TextFormField(
-                    controller: _password,
-                    obscureText: true,
-                    decoration: const InputDecoration(labelText: 'Password'),
-                    validator: (v) => (v == null || v.length < 8)
-                        ? 'At least 8 characters'
-                        : null,
-                  ),
-                  const SizedBox(height: 12),
-                  TextFormField(
-                    controller: _confirm,
-                    obscureText: true,
-                    decoration:
-                        const InputDecoration(labelText: 'Confirm password'),
-                    validator: (v) =>
-                        v != _password.text ? 'Passwords do not match' : null,
-                  ),
-                  const SizedBox(height: 20),
-                  FilledButton(
-                    onPressed: _loading ? null : _submit,
-                    child: _loading
-                        ? const SizedBox(
-                            height: 22,
-                            width: 22,
-                            child: CircularProgressIndicator(
-                                strokeWidth: 2, color: Colors.white))
-                        : const Text('Register'),
-                  ),
-                ],
+                ),
               ),
             ),
           ),
