@@ -282,7 +282,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
                     _Strip(
                       icon: LucideIcons.moon,
                       text:
-                          'Fuera de su horario de atención. Le avisamos ${Dates.when(chat.opensAt!)}, pero puedes escribir ya.',
+                          'Fuera de su horario de atención. Le avisamos ${Dates.opening(chat.opensAt!)}, pero puedes escribir ya.',
                     ),
                   _composer(context),
                 ],

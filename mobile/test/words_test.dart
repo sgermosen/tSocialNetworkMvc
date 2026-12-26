@@ -62,6 +62,17 @@ void main() {
     expect(Dates.ago(now.subtract(const Duration(minutes: 5))), 'hace 5 min');
   });
 
+  test('la apertura del horario se dice como se habla', () {
+    final now = DateTime.now();
+    String opening(int days, int hour) =>
+        Dates.opening(DateTime(now.year, now.month, now.day + days, hour))
+            .replaceAll('\u00a0', ' ');
+
+    expect(opening(0, 8), 'hoy a las 8:00 a. m.');
+    expect(opening(1, 13), 'mañana a la 1:00 p. m.');
+    expect(opening(3, 11), matches(r'^el [a-záé]+ a las 11:00 a\. m\.$'));
+  });
+
   test('la hora sigue el formato del teléfono', () {
     addTearDown(() => Dates.use24Hours = false);
 

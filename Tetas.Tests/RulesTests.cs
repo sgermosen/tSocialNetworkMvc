@@ -1,5 +1,8 @@
 using Microsoft.AspNetCore.Html;
+using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Options;
+using System.Globalization;
 using System.Text.Encodings.Web;
 using Tetas.Domain.Entities;
 using Tetas.Domain.Helpers;
@@ -48,6 +51,18 @@ public class RulesTests
         Assert.Equal((Utc(2, 18), Utc(9, 12)), OfficeHours.LastBreak(Teacher(1), Utc(9, 13)));
         Assert.Null(OfficeHours.LastBreak(Teacher(), Utc(9, 11)));
         Assert.Null(OfficeHours.LastBreak(new ApplicationUser(), Utc(9, 13)));
+    }
+
+    [Fact]
+    public void The_opening_is_said_the_way_people_speak()
+    {
+        CultureInfo.CurrentCulture = new CultureInfo("es-DO");
+        var clock = new UserClock(new HttpContextAccessor(), Options.Create(new BrandOptions()));
+        string Opening(int days, int hour) => clock.Opening(clock.ToUtc(clock.Now.Date.AddDays(days).AddHours(hour))!.Value).Replace('\u00a0', ' ');
+
+        Assert.Equal("hoy a las 8:00 a. m.", Opening(0, 8));
+        Assert.Equal("mañana a la 1:00 p. m.", Opening(1, 13));
+        Assert.Matches("^el [a-záé]+ a las 11:00 a. m.$", Opening(3, 11));
     }
 
     [Fact]

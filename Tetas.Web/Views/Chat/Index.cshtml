@@ -39,7 +39,7 @@
             </div>
             @if (chat.OpensAt.HasValue && chat.CanWrite)
             {
-                <p class="notice hours"><icon name="moon" /> Fuera de su horario de atención. Le avisamos @Clock.When(chat.OpensAt.Value), pero puedes escribir ya.</p>
+                <p class="notice hours"><icon name="moon" /> Fuera de su horario de atención. Le avisamos @Clock.Opening(chat.OpensAt.Value), pero puedes escribir ya.</p>
             }
             @if (chat.CanWrite)
             {

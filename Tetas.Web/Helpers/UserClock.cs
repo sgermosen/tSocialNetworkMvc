@@ -80,6 +80,20 @@ namespace Tetas.Web.Helpers
             return $"{day}, {Clean(local.ToString("t", CultureInfo.CurrentCulture))}";
         }
 
+        public string Opening(DateTime utc)
+        {
+            var local = ToLocal(utc);
+            var day = (local.Date - Now.Date).Days switch
+            {
+                0 => "hoy",
+                1 => "mañana",
+                _ => $"el {local.ToString("dddd", CultureInfo.CurrentCulture)}"
+            };
+            var time = Time(utc);
+
+            return $"{day} a {(time.StartsWith("1:", StringComparison.Ordinal) ? "la" : "las")} {time}";
+        }
+
         public string Day(DateTime utc)
         {
             var local = ToLocal(utc);

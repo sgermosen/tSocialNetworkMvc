@@ -37,6 +37,16 @@ class Dates {
     return '$day, ${time(date)}';
   }
 
+  static String opening(DateTime date) {
+    final day = switch (daysFromToday(date)) {
+      0 => 'hoy',
+      1 => 'mañana',
+      _ => 'el ${DateFormat('EEEE', 'es').format(date)}',
+    };
+    final hour = time(date);
+    return '$day a ${hour.startsWith('1:') ? 'la' : 'las'} $hour';
+  }
+
   static String ago(DateTime date) {
     final elapsed = DateTime.now().difference(date);
     if (elapsed.inMinutes < 1) {

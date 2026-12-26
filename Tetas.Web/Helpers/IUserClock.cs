@@ -16,6 +16,8 @@ namespace Tetas.Web.Helpers
 
         string When(DateTime utc);
 
+        string Opening(DateTime utc);
+
         string Day(DateTime utc);
 
         string Time(DateTime utc);
