@@ -1,4 +1,4 @@
-﻿namespace Tetas.Web.Helpers
+namespace Tetas.Web.Helpers
 {
     using Common.ViewModels;
     using Domain.Entities;
@@ -9,9 +9,15 @@
     {
         Task<ApplicationUser> GetUserByEmailAsync(string email);
           
+        Task<ApplicationUser> GetUserByIdAsync(string userId);
+
         Task<IdentityResult> AddUserAsync(ApplicationUser user, string password);
 
         Task<SignInResult> LoginAsync(LoginModel model);
+
+        Task SignInAsync(ApplicationUser user, bool persistent);
+
+        Task RefreshSignInAsync(ApplicationUser user);
 
         Task LogoutAsync();
 
@@ -27,11 +33,11 @@
 
         Task<bool> IsUserInRoleAsync(ApplicationUser user, string roleName);
 
+        Task SuspendAsync(ApplicationUser user);
+
         Task<string> GenerateEmailConfirmationTokenAsync(ApplicationUser user);
 
         Task<IdentityResult> ConfirmEmailAsync(ApplicationUser user, string token);
-
-        Task<ApplicationUser> GetUserByIdAsync(string userId);
 
         Task<string> GeneratePasswordResetTokenAsync(ApplicationUser user);
 

@@ -8,33 +8,29 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <Compile Remove="Controllers\AccountController-DESKTOP-5ITE3J2.cs" />
-    <Compile Remove="Controllers\PostCommentsController.cs" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <Content Remove="Views\Account\Register-DESKTOP-5ITE3J2.cshtml" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <PackageReference Include="HtmlSanitizer" Version="9.0.892" />
-    <PackageReference Include="MailKit" Version="4.17.0" />
-    <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="10.0.9" />
-    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.9">
+    <PackageReference Include="MailKit" Version="5.2.0" />
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="10.0.16" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.16">
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
       <PrivateAssets>all</PrivateAssets>
     </PackageReference>
+    <PackageReference Include="QRCoder" Version="1.10.0" />
+    <PackageReference Include="SkiaSharp" Version="4.159.0" />
+    <PackageReference Include="SkiaSharp.NativeAssets.Linux.NoDependencies" Version="4.159.0" />
   </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\Tetas.Common\Tetas.Common.csproj" />
     <ProjectReference Include="..\Tetas.Domain\Tetas.Domain.csproj" />
     <ProjectReference Include="..\Tetas.Infraestructure\Tetas.Infraestructure.csproj" />
+    <ProjectReference Include="..\Tetas.Migrations.Sqlite\Tetas.Migrations.Sqlite.csproj" />
     <ProjectReference Include="..\Tetas.Repositories\Tetas.Repositories.csproj" />
   </ItemGroup>
 
   <ItemGroup>
-    <Folder Include="Constants\" />
+    <Content Remove="App_Data\**" />
+    <None Remove="App_Data\**" />
+    <None Update="Data\Demo\**" CopyToPublishDirectory="Never" />
   </ItemGroup>
 
 </Project>

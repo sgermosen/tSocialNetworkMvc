@@ -1,8 +1,9 @@
-﻿namespace Tetas.Web.Helpers
+namespace Tetas.Web.Helpers
 {
     using Common.ViewModels;
     using Domain.Entities;
     using Microsoft.AspNetCore.Identity;
+    using System;
     using System.Threading.Tasks;
 
     public class UserHelper : IUserHelper
@@ -33,16 +34,33 @@
 
         public async Task<ApplicationUser> GetUserByEmailAsync(string email)
         {
-            return await _userManager.FindByEmailAsync(email);
+            return string.IsNullOrWhiteSpace(email) ? null : await _userManager.FindByEmailAsync(email.Trim());
+        }
+
+        public async Task<ApplicationUser> GetUserByIdAsync(string userId)
+        {
+            return string.IsNullOrEmpty(userId) ? null : await _userManager.FindByIdAsync(userId);
         }
 
         public async Task<SignInResult> LoginAsync(LoginModel model)
         {
-            return await _signInManager.PasswordSignInAsync(
-                model.Email,
-                model.Password,
-                model.RememberMe,
-                false);
+            var user = await GetUserByEmailAsync(model.Email);
+            if (user == null)
+            {
+                return SignInResult.Failed;
+            }
+
+            return await _signInManager.PasswordSignInAsync(user, model.Password, model.RememberMe, true);
+        }
+
+        public async Task SignInAsync(ApplicationUser user, bool persistent)
+        {
+            await _signInManager.SignInAsync(user, persistent);
+        }
+
+        public async Task RefreshSignInAsync(ApplicationUser user)
+        {
+            await _signInManager.RefreshSignInAsync(user);
         }
 
         public async Task LogoutAsync()
@@ -57,10 +75,7 @@
 
         public async Task<SignInResult> ValidatePasswordAsync(ApplicationUser user, string password)
         {
-            return await _signInManager.CheckPasswordSignInAsync(
-                user,
-                password,
-                false);
+            return await _signInManager.CheckPasswordSignInAsync(user, password, true);
         }
 
         public async Task<IdentityResult> ConfirmEmailAsync(ApplicationUser user, string token)
@@ -73,11 +88,6 @@
             return await _userManager.GenerateEmailConfirmationTokenAsync(user);
         }
 
-        public async Task<ApplicationUser> GetUserByIdAsync(string userId)
-        {
-            return await _userManager.FindByIdAsync(userId);
-        }
-
         public async Task<string> GeneratePasswordResetTokenAsync(ApplicationUser user)
         {
             return await _userManager.GeneratePasswordResetTokenAsync(user);
@@ -85,7 +95,17 @@
 
         public async Task<IdentityResult> ResetPasswordAsync(ApplicationUser user, string token, string password)
         {
-            return await _userManager.ResetPasswordAsync(user, token, password);
+            var result = await _userManager.ResetPasswordAsync(user, token, password);
+            if (result.Succeeded && !user.Closed)
+            {
+                await _userManager.ResetAccessFailedCountAsync(user);
+                if (user.LockoutEnd < DateTimeOffset.UtcNow.AddYears(1))
+                {
+                    await _userManager.SetLockoutEndDateAsync(user, null);
+                }
+            }
+
+            return result;
         }
 
         public async Task<IdentityResult> ChangePasswordAsync(ApplicationUser user, string oldPassword, string newPassword)
@@ -93,6 +113,12 @@
             return await _userManager.ChangePasswordAsync(user, oldPassword, newPassword);
         }
 
+        public async Task SuspendAsync(ApplicationUser user)
+        {
+            await _userManager.SetLockoutEnabledAsync(user, true);
+            await _userManager.SetLockoutEndDateAsync(user, DateTimeOffset.MaxValue);
+            await _userManager.UpdateSecurityStampAsync(user);
+        }
 
         public async Task CheckRoleAsync(string roleName)
         {

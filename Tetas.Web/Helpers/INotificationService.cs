@@ -1,9 +1,24 @@
 namespace Tetas.Web.Helpers
 {
+    using System.Collections.Generic;
     using System.Threading.Tasks;
+    using Tetas.Common.ViewModels;
+    using Tetas.Domain.Entities;
 
     public interface INotificationService
     {
-        Task NotifyAsync(string recipientId, string actorName, string message, string url);
+        Task NotifyAsync(IEnumerable<string> recipientIds, Notification notification);
+
+        Task PostCreatedAsync(Post post, ApplicationUser author, Group group);
+
+        Task CommentCreatedAsync(Post post, ApplicationUser author);
+
+        Task ReactedAsync(Post post, ApplicationUser author);
+
+        Task MessageSentAsync(Conversation conversation, ApplicationUser sender, MessageModel message);
+
+        Task MessagesReadAsync(Conversation conversation, string readerId);
+
+        Task MessageDeletedAsync(ChatMessage message);
     }
 }

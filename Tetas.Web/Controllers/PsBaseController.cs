@@ -1,32 +1,79 @@
-﻿namespace Tetas.Web.Controllers
+namespace Tetas.Web.Controllers
 {
+    using Microsoft.AspNetCore.Authorization;
+    using Microsoft.AspNetCore.Http;
     using Microsoft.AspNetCore.Mvc;
-    using Microsoft.Extensions.Configuration;
+    using System.Security.Claims;
     using System.Threading.Tasks;
     using Tetas.Domain.Entities;
-    using Tetas.Repositories.Contracts;
     using Tetas.Web.Helpers;
+    using Tetas.Web.Services;
 
+    [Authorize]
     public class PsBaseController : Controller
     {
         protected IUserHelper UserHelper;
-        protected IConfiguration Configuration;
-        protected IPsSelectList PsSelectList;
-        protected GenericSelectList GenericSelectList;
-        
-        public PsBaseController(IUserHelper userHelper,
-            IConfiguration configuration,
-            IPsSelectList psSelectList)
+
+        public PsBaseController(IUserHelper userHelper)
         {
             UserHelper = userHelper;
-            Configuration = configuration;
-            PsSelectList = psSelectList;
-            GenericSelectList = new GenericSelectList();
         }
 
-        public async Task<ApplicationUser> CurrentUser()
+        protected string UserId => User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+        protected bool IsRemote => Request.Headers["X-Requested-With"] == "fetch";
+
+        protected async Task<ApplicationUser> CurrentUser()
         {
-            return await UserHelper.GetUserByEmailAsync(User.Identity.Name);
+            return await UserHelper.GetUserByIdAsync(UserId);
+        }
+
+        protected void Toast(string message)
+        {
+            TempData["Toast"] = message;
+        }
+
+        protected IActionResult Problem(Result result)
+        {
+            if (IsRemote)
+            {
+                var code = result.Status switch
+                {
+                    ResultStatus.NotFound => StatusCodes.Status404NotFound,
+                    ResultStatus.Forbidden => StatusCodes.Status403Forbidden,
+                    _ => StatusCodes.Status400BadRequest
+                };
+
+                return new ContentResult { StatusCode = code, Content = result.Message, ContentType = "text/plain; charset=utf-8" };
+            }
+
+            return result.Status switch
+            {
+                ResultStatus.NotFound => NotFound(),
+                ResultStatus.Forbidden => StatusCode(StatusCodes.Status403Forbidden),
+                _ => BadRequest()
+            };
+        }
+
+        protected IActionResult InvalidForm()
+        {
+            foreach (var entry in ModelState.Values)
+            {
+                foreach (var error in entry.Errors)
+                {
+                    if (!string.IsNullOrEmpty(error.ErrorMessage))
+                    {
+                        return Problem(Result.Invalid(error.ErrorMessage));
+                    }
+                }
+            }
+
+            return Problem(Result.Invalid("Revisa los datos."));
+        }
+
+        protected IActionResult GoTo(string url)
+        {
+            return IsRemote ? Json(new { redirect = url }) : Redirect(url);
         }
     }
 }
