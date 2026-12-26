@@ -82,6 +82,13 @@ namespace Tetas.Web.Controllers.Api
             return result.Succeeded ? await DetailAsync(id) : Reject(result);
         }
 
+        [HttpPost("classes/{id:long}/mute")]
+        public async Task<IActionResult> Mute(long id, bool muted)
+        {
+            var result = await _classes.SetMutedAsync(id, muted, UserId);
+            return result.Succeeded ? await DetailAsync(id) : Reject(result);
+        }
+
         [HttpPost("classes/{id:long}/code")]
         public async Task<IActionResult> RegenerateCode(long id)
         {

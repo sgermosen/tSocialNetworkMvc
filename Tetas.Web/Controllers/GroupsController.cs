@@ -268,6 +268,21 @@ namespace Tetas.Web.Controllers
             return Redirect($"/clases/{id}/ajustes");
         }
 
+        [HttpPost("/clases/{id:long}/silenciar")]
+        public async Task<IActionResult> Mute(long id, bool silenciada, string volver)
+        {
+            var result = await _classes.SetMutedAsync(id, silenciada, UserId);
+            if (!result.Succeeded)
+            {
+                return Problem(result);
+            }
+
+            Toast(silenciada
+                ? "Silenciaste la clase. Solo te avisaremos de lo importante: avisos del docente, tareas, notas y quizzes."
+                : "Volverás a recibir todos los avisos de la clase.");
+            return Redirect(Url.IsLocalUrl(volver) ? volver : $"/clases/{id}");
+        }
+
         [HttpPost("/clases/{id:long}/archivar")]
         public async Task<IActionResult> Archive(long id, bool archivada)
         {

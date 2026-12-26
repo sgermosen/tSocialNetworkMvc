@@ -583,6 +583,8 @@ a.cover:hover {
     isolation: isolate;
     overflow: hidden;
     display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
     gap: 16px;
     margin: -20px calc(-1 * max(16px, env(safe-area-inset-left))) 0;
     padding: 24px 16px 62px 34px;
@@ -628,10 +630,13 @@ a.cover:hover {
     color: #44554c;
 }
 
-.strip .actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
+.strip > .invite {
+    grid-column: 1 / -1;
+    justify-self: start;
+}
+
+.strip > .mute .button {
+    padding-inline: 13px;
 }
 
 .strip .button {
@@ -692,12 +697,21 @@ a.cover:hover {
     .strip {
         margin: -34px -40px 0;
         padding: 34px 40px 76px 58px;
-        grid-template-columns: minmax(0, 1fr) auto;
+        grid-template-columns: minmax(0, 1fr) auto auto;
         align-items: end;
+        gap: 10px;
     }
 
     .strip::after {
         width: 26px;
+    }
+
+    .strip > .invite {
+        grid-area: 1 / 2;
+    }
+
+    .strip > .mute {
+        grid-area: 1 / 3;
     }
 
     .dividers {
@@ -943,6 +957,22 @@ a.line:hover {
 
 .notice.red > .icon {
     color: var(--pen);
+}
+
+.push-card {
+    margin-bottom: 20px;
+}
+
+.stack > .push-card {
+    margin-bottom: 0;
+}
+
+.push-card .row {
+    margin-top: 12px;
+}
+
+.push-card .plain:first-child {
+    margin-left: -13px;
 }
 
 .post {

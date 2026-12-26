@@ -169,6 +169,18 @@ namespace Tetas.Web.Services
             return Result.Ok();
         }
 
+        public async Task<Result> SetMutedAsync(long groupId, bool muted, string userId)
+        {
+            var access = await _groups.GetAccessAsync(groupId, userId);
+            if (!access.IsMember)
+            {
+                return Result.NotFound();
+            }
+
+            await _groups.SetMutedAsync(access.Member, muted);
+            return Result.Ok();
+        }
+
         public async Task<Result<List<MemberModel>>> GetMembersAsync(long groupId, string userId)
         {
             var access = await _groups.GetAccessAsync(groupId, userId);

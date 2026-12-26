@@ -3,6 +3,7 @@
     var item = (GroupDetailModel)ViewData["Class"];
     var tab = (string)ViewData["Tab"];
     string Current(string name) => tab == name ? "page" : null;
+    var mute = item.Muted ? "Volver a recibir todos los avisos" : "Silenciar la clase";
 }
 
 @section Scripts {
@@ -14,11 +15,17 @@
         <h1>@item.Name</h1>
         <p>@(string.IsNullOrEmpty(item.Section) ? "" : $"{item.Section} · ")@item.Owner.Name</p>
     </div>
+    @if (!item.Archived)
+    {
+        <form class="mute" method="post" action="/clases/@item.Id/silenciar">
+            <input type="hidden" name="silenciada" value="@(item.Muted ? "false" : "true")" />
+            <input type="hidden" name="volver" value="@Context.Request.Path" />
+            <button class="button" title="@mute"><icon name="@(item.Muted ? "bell-off" : "bell")" /><span class="sr">@mute</span></button>
+        </form>
+    }
     @if (item.CanManage)
     {
-        <div class="actions">
-            <a class="button" href="/clases/@item.Id/invitar"><icon name="user-plus" /> Invitar</a>
-        </div>
+        <a class="button invite" href="/clases/@item.Id/invitar"><icon name="user-plus" /> Invitar</a>
     }
 </header>
 

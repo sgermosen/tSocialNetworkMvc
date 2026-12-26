@@ -58,7 +58,7 @@
 
     connection.on('notify', data => {
         refresh();
-        if (location.pathname !== data.url && !document.body.classList.contains('live')) {
+        if (!data.quiet && location.pathname !== data.url && !document.body.classList.contains('live')) {
             toast(data.message, { url: data.url, icon: kinds[data.kind] || 'bell' });
         }
     });
