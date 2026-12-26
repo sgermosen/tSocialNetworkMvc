@@ -7,6 +7,7 @@ namespace Tetas.Web.Config
     using Microsoft.Extensions.Hosting;
     using System;
     using System.Threading.Tasks;
+    using Tetas.Web.Services;
 
     public static class ConsoleTasks
     {
@@ -23,6 +24,9 @@ namespace Tetas.Web.Config
             {
                 case "make-admin":
                     await MakeAdminAsync(app, args.Length > 1 ? args[1] : null);
+                    return true;
+                case "delete-account":
+                    await DeleteAccountAsync(app, args.Length > 1 ? args[1] : null);
                     return true;
                 case "seed-demo":
                     await SeedDemoAsync(app, args.Length > 1 ? args[1] : null);
@@ -50,6 +54,20 @@ namespace Tetas.Web.Config
             }
 
             Console.WriteLine($"{user.DisplayName} ya puede entrar a /admin. Si tenía la sesión abierta, el permiso le llega en un minuto.");
+        }
+
+        private static async Task DeleteAccountAsync(WebApplication app, string email)
+        {
+            using var scope = app.Services.CreateScope();
+            var user = await scope.ServiceProvider.GetRequiredService<IUserHelper>().GetUserByEmailAsync(email);
+            if (user == null)
+            {
+                Console.WriteLine("No hay ninguna cuenta con ese correo.");
+                return;
+            }
+
+            await scope.ServiceProvider.GetRequiredService<AccountService>().CloseAsync(user);
+            Console.WriteLine($"Eliminamos la cuenta {email} y sus datos.");
         }
 
         private static async Task SeedDemoAsync(WebApplication app, string password)

@@ -158,6 +158,19 @@ public class AccountTests : IClassFixture<Classroom>
     }
 
     [Fact]
+    public async Task Anyone_can_read_how_to_delete_an_account()
+    {
+        var visitor = NewPerson();
+
+        var page = (await visitor.GetAsync("/cuenta/eliminar")).Expect(HttpStatusCode.OK);
+
+        Assert.Contains("Elimina tu cuenta de Tetas", page.Text);
+        Assert.Contains("/entrar?returnUrl=%2Fcuenta%2Feliminar", page.Html);
+        Assert.DoesNotContain("name=\"Password\"", page.Html);
+        (await visitor.PostAsync("/cuenta/eliminar", ("Password", Person.Password))).ExpectRedirect("http://localhost/entrar");
+    }
+
+    [Fact]
     public async Task Deleting_the_account_removes_the_person()
     {
         var pedro = await NewPerson("Teodoro").RegisterAsync(code: _room.Code);

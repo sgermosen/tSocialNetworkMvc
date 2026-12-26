@@ -1,25 +1,46 @@
 @model DeleteAccountForm
 @{
     ViewData["Title"] = "Eliminar cuenta";
+    var brand = BrandOptions.Value;
+    var signedIn = User.Identity.IsAuthenticated;
 }
 
-<a class="back" href="/cuenta"><icon name="arrow-left" /> Tu cuenta</a>
-<div class="sheet stack">
-    <h1>Elimina tu cuenta</h1>
+@if (signedIn)
+{
+    <a class="back" href="/cuenta"><icon name="arrow-left" /> Tu cuenta</a>
+}
+<div class="@(signedIn ? "sheet" : "door") stack">
+    <h1>Elimina tu cuenta de @brand.Name</h1>
     <p>Borramos para siempre tu nombre, correo, foto, mensajes, comentarios, entregas, notas y resultados de quizzes. No se puede deshacer.</p>
     <ul class="ticks">
         <li>Si creaste clases, quedan archivadas para que tus estudiantes conserven su trabajo. Tu nombre aparecerá como «Cuenta eliminada».</li>
         <li>Si quieres guardar las notas de una clase, descárgalas antes desde la sección Notas.</li>
+        <li>Si alguien denunció algo tuyo, conservamos la denuncia.</li>
     </ul>
-    <form class="stack" method="post" action="/cuenta/eliminar">
-        <div class="field">
-            <label asp-for="Password">Escribe tu contraseña para confirmar</label>
-            <input class="input" asp-for="Password" autocomplete="current-password" />
-            <span asp-validation-for="Password"></span>
-        </div>
+    @if (signedIn)
+    {
+        <form class="stack" method="post" action="/cuenta/eliminar">
+            <div class="field">
+                <label asp-for="Password">Escribe tu contraseña para confirmar</label>
+                <input class="input" asp-for="Password" autocomplete="current-password" />
+                <span asp-validation-for="Password"></span>
+            </div>
+            <div class="row">
+                <button class="button danger">Eliminar mi cuenta para siempre</button>
+                <a class="button plain" href="/cuenta">Conservarla</a>
+            </div>
+        </form>
+    }
+    else
+    {
+        <p>Entra y confírmalo con tu contraseña: se borra en el momento. En la aplicación está en Tú → Eliminar mi cuenta.</p>
         <div class="row">
-            <button class="button danger">Eliminar mi cuenta para siempre</button>
-            <a class="button plain" href="/cuenta">Conservarla</a>
+            <a class="button danger" href="/entrar?returnUrl=%2Fcuenta%2Feliminar">Entrar para eliminarla</a>
+            <a class="button plain" href="/olvide-mi-clave">Olvidé mi contraseña</a>
         </div>
-    </form>
+        @if (!string.IsNullOrEmpty(brand.ContactEmail))
+        {
+            <p class="soft">¿No puedes entrar? Escríbenos desde el correo de tu cuenta a <a href="mailto:@brand.ContactEmail">@brand.ContactEmail</a> y la eliminamos por ti.</p>
+        }
+    }
 </div>

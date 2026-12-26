@@ -307,6 +307,7 @@ namespace Tetas.Web.Controllers
             return Redirect("/cuenta");
         }
 
+        [AllowAnonymous]
         [HttpGet("/cuenta/eliminar")]
         public IActionResult Delete()
         {

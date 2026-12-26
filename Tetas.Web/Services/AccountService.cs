@@ -285,8 +285,13 @@ namespace Tetas.Web.Services
                     : "Esa contraseña no es correcta.");
             }
 
-            _files.Delete(await _accounts.CloseAsync(user));
+            await CloseAsync(user);
             return Result.Ok();
+        }
+
+        public async Task CloseAsync(ApplicationUser user)
+        {
+            _files.Delete(await _accounts.CloseAsync(user));
         }
 
         public async Task<Result<ProfileModel>> GetProfileAsync(string id, string userId)
