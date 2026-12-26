@@ -11,3 +11,8 @@ Tetas.Tests/
 *.db-wal
 .git/
 .github/
+**/App_Data/
+**/appsettings.*.local.json
+.env
+*.key
+*.pfx

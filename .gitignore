@@ -333,3 +333,6 @@ ASALocalRun/
 *.db
 *.db-shm
 *.db-wal
+
+App_Data/
+.env
