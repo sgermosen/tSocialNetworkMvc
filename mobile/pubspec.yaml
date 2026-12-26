@@ -1,40 +1,78 @@
 name: tetas_mobile
-description: Tetas mobile client - an educational social network built with Flutter.
+description: Clases, tareas, notas y quizzes para docentes y estudiantes.
 publish_to: "none"
 version: 1.0.0+1
 
 environment:
-  sdk: ">=3.6.0 <4.0.0"
+  sdk: ">=3.13.0 <4.0.0"
 
 dependencies:
   flutter:
     sdk: flutter
-  http: ^1.2.2
-  provider: ^6.1.2
-  shared_preferences: ^2.3.2
-  intl: ^0.19.0
+  flutter_localizations:
+    sdk: flutter
+  cross_file: ^0.3.5
+  file_picker: ^13.6.3
+  flutter_secure_storage: ^11.2.0
+  flutter_timezone: ^5.1.1
+  http: ^1.7.0
+  image_picker: ^1.2.4
+  intl: ^0.20.2
+  lucide_icons_flutter: ^4.0.5
+  material_ui: ^1.14.0
+  provider: ^6.1.6
+  qr_flutter: ^4.1.0
+  share_plus: ^13.3.1
+  shared_preferences: ^2.5.6
+  signalr_netcore: ^1.4.4
+  url_launcher: ^6.3.3
+  wakelock_plus: ^1.8.2
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
-  integration_test:
-    sdk: flutter
-  flutter_lints: ^4.0.0
-  flutter_launcher_icons: ^0.14.3
+  flutter_lints: ^6.0.0
+  flutter_launcher_icons: ^0.14.4
 
 flutter:
   uses-material-design: true
+  assets:
+    - assets/fonts/OFL.txt
+  fonts:
+    - family: Gabarito
+      fonts:
+        - asset: assets/fonts/Gabarito_600SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/Gabarito_700Bold.ttf
+          weight: 700
+        - asset: assets/fonts/Gabarito_800ExtraBold.ttf
+          weight: 800
+    - family: Atkinson
+      fonts:
+        - asset: assets/fonts/AtkinsonHyperlegibleNext_400Regular.ttf
+          weight: 400
+        - asset: assets/fonts/AtkinsonHyperlegibleNext_400Regular_Italic.ttf
+          weight: 400
+          style: italic
+        - asset: assets/fonts/AtkinsonHyperlegibleNext_600SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/AtkinsonHyperlegibleNext_700Bold.ttf
+          weight: 700
+    - family: AtkinsonMono
+      fonts:
+        - asset: assets/fonts/AtkinsonHyperlegibleMono_700Bold.ttf
+          weight: 700
 
 flutter_launcher_icons:
   android: true
   ios: true
   image_path: "assets/icon/icon.png"
-  min_sdk_android: 23
+  min_sdk_android: 24
   remove_alpha_ios: true
-  adaptive_icon_background: "#0D9488"
+  adaptive_icon_background: "#143D2F"
   adaptive_icon_foreground: "assets/icon/icon_foreground.png"
   web:
-    generated: true
+    generate: true
     image_path: "assets/icon/icon.png"
-    background_color: "#0D9488"
-    theme_color: "#0D9488"
+    background_color: "#143D2F"
+    theme_color: "#143D2F"

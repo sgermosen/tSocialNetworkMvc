@@ -1,5 +1,15 @@
 include: package:flutter_lints/flutter.yaml
 
+analyzer:
+  exclude:
+    - build/**
+    - android/**
+    - ios/**
+    - web/**
+
+formatter:
+  page_width: 100
+
 linter:
   rules:
     prefer_const_constructors: true
