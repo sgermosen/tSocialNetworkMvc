@@ -86,4 +86,21 @@ public class StartupTests
         app.Query(db => db.Database.EnsureDeleted());
         Assert.Equal("Unhealthy", (await monitor.GetAsync("/salud")).Expect(HttpStatusCode.ServiceUnavailable).Text);
     }
+
+    [Fact]
+    public async Task The_site_uses_the_name_you_give_it()
+    {
+        using var app = new TetasApp();
+        app.Settings["Brand:Name"] = "Mi Aula";
+        var visitor = new Person(app, "Visita", "Curiosa");
+
+        foreach (var path in new[] { "/", "/registro", "/entrar", "/privacidad", "/terminos", "/app.webmanifest" })
+        {
+            var page = (await visitor.GetAsync(path)).Expect(HttpStatusCode.OK);
+            Assert.Contains("Mi Aula", page.Text);
+            Assert.DoesNotContain("Tetas", page.Text);
+        }
+
+        Assert.Matches(@"© \d{4} Mi Aula", (await visitor.GetAsync("/privacidad")).Text);
+    }
 }

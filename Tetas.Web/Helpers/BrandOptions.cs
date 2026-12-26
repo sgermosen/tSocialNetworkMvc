@@ -6,7 +6,9 @@ namespace Tetas.Web.Helpers
     {
         public string Name { get; set; } = "Tetas";
 
-        public string LegalName { get; set; } = "Tetas";
+        public string LegalName { get; set; }
+
+        public string Owner => string.IsNullOrWhiteSpace(LegalName) ? Name : LegalName;
 
         public string ContactEmail { get; set; }
 
