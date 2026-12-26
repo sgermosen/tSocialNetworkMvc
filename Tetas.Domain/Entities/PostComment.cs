@@ -1,4 +1,4 @@
-﻿namespace Tetas.Domain.Entities
+namespace Tetas.Domain.Entities
 {
     using System;
     using Domain.Helpers;
@@ -11,7 +11,11 @@
 
         public DateTime? UpdatedDate { get; set; }
 
+        public string OwnerId { get; set; }
+
         public ApplicationUser Owner { get; set; }
+
+        public long PostId { get; set; }
 
         public Post Post { get; set; }
     }

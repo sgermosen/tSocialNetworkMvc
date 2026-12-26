@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Text;
 using Tetas.Domain.Helpers;
@@ -16,13 +16,27 @@ namespace Tetas.Domain.Entities
 
         public DateTime? UpdatedDate { get; set; }
 
+        public string OwnerId { get; set; }
+
         public ApplicationUser Owner { get; set; }
+
+        public long? GroupId { get; set; }
+
+        public Group Group { get; set; }
+
+        public PostKind Kind { get; set; }
+
+        public bool Pinned { get; set; }
 
         //public Privacy Privacy { get; set; }
 
-        public IEnumerable<PostComment> PostComments { get; set; }
+        public ICollection<PostComment> PostComments { get; set; }
 
         public ICollection<Reaction> Reactions { get; set; }
+
+        public ICollection<Attachment> Attachments { get; set; }
+
+        public ICollection<PostRead> Reads { get; set; }
 
     }
 }

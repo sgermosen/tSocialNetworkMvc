@@ -1,5 +1,6 @@
 namespace Tetas.Domain.Entities
 {
+    using Domain.Helpers;
     using System;
 
     public class Notification
@@ -10,11 +11,19 @@ namespace Tetas.Domain.Entities
 
         public ApplicationUser Recipient { get; set; }
 
-        public string ActorName { get; set; }
+        public NotificationKind Kind { get; set; }
+
+        public string ActorId { get; set; }
+
+        public ApplicationUser Actor { get; set; }
 
         public string Message { get; set; }
 
         public string Url { get; set; }
+
+        public long? GroupId { get; set; }
+
+        public long? TargetId { get; set; }
 
         public bool IsRead { get; set; }
 

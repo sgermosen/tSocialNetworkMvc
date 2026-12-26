@@ -1,4 +1,4 @@
-﻿namespace Tetas.Domain.Entities
+namespace Tetas.Domain.Entities
 {
     using Domain.Helpers;
     using System;
@@ -8,7 +8,11 @@
 
         public DateTime ApplicationDate { get; set; }
 
+        public string UserId { get; set; }
+
         public ApplicationUser User { get; set; }
+
+        public long GroupId { get; set; }
 
         public Group Group { get; set; }
 

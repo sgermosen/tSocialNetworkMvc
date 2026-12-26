@@ -11,15 +11,16 @@ namespace Tetas.Common.ViewModels
         [Required]
         public string Token { get; set; }
 
-        [Required]
+        [Required(ErrorMessage = "Escribe la contraseña nueva.")]
+        [StringLength(100, MinimumLength = 8, ErrorMessage = "Usa al menos {2} caracteres.")]
         [DataType(DataType.Password)]
-        [Display(Name = "New Password")]
+        [Display(Name = "Contraseña nueva")]
         public string Password { get; set; }
 
-        [Required]
+        [Required(ErrorMessage = "Repite la contraseña nueva.")]
         [DataType(DataType.Password)]
-        [Display(Name = "Confirm Password")]
-        [Compare("Password", ErrorMessage = "The password and confirmation do not match.")]
+        [Display(Name = "Repite la contraseña nueva")]
+        [Compare("Password", ErrorMessage = "Las contraseñas no coinciden.")]
         public string Confirm { get; set; }
     }
 }

@@ -4,20 +4,21 @@ namespace Tetas.Common.ViewModels
 
     public class ChangePasswordModel
     {
-        [Required]
+        [Required(ErrorMessage = "Escribe tu contraseña actual.")]
         [DataType(DataType.Password)]
-        [Display(Name = "Current Password")]
+        [Display(Name = "Contraseña actual")]
         public string OldPassword { get; set; }
 
-        [Required]
+        [Required(ErrorMessage = "Escribe la contraseña nueva.")]
+        [StringLength(100, MinimumLength = 8, ErrorMessage = "Usa al menos {2} caracteres.")]
         [DataType(DataType.Password)]
-        [Display(Name = "New Password")]
+        [Display(Name = "Contraseña nueva")]
         public string NewPassword { get; set; }
 
-        [Required]
+        [Required(ErrorMessage = "Repite la contraseña nueva.")]
         [DataType(DataType.Password)]
-        [Display(Name = "Confirm New Password")]
-        [Compare("NewPassword", ErrorMessage = "The password and confirmation do not match.")]
+        [Display(Name = "Repite la contraseña nueva")]
+        [Compare("NewPassword", ErrorMessage = "Las contraseñas no coinciden.")]
         public string Confirm { get; set; }
     }
 }

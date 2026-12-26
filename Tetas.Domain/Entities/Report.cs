@@ -1,5 +1,6 @@
 namespace Tetas.Domain.Entities
 {
+    using Domain.Helpers;
     using System;
 
     public class Report
@@ -10,13 +11,25 @@ namespace Tetas.Domain.Entities
 
         public ApplicationUser Reporter { get; set; }
 
-        public long PostId { get; set; }
+        public ReportTarget Target { get; set; }
 
-        public Post Post { get; set; }
+        public string TargetId { get; set; }
+
+        public string ReportedUserId { get; set; }
+
+        public ApplicationUser ReportedUser { get; set; }
+
+        public string Snapshot { get; set; }
 
         public string Reason { get; set; }
 
-        public bool Resolved { get; set; }
+        public ReportStatus Status { get; set; }
+
+        public string ResolvedById { get; set; }
+
+        public ApplicationUser ResolvedBy { get; set; }
+
+        public DateTime? ResolvedAt { get; set; }
 
         public DateTime CreatedAt { get; set; }
     }
