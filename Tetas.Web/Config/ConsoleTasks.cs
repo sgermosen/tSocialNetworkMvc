@@ -49,7 +49,7 @@ namespace Tetas.Web.Config
                 await helper.AddUserToRoleAsync(user, AdminRole);
             }
 
-            Console.WriteLine($"{user.DisplayName} ya puede entrar a /admin. Debe cerrar la sesión y volver a entrar.");
+            Console.WriteLine($"{user.DisplayName} ya puede entrar a /admin. Si tenía la sesión abierta, el permiso le llega en un minuto.");
         }
 
         private static async Task SeedDemoAsync(WebApplication app, string password)
