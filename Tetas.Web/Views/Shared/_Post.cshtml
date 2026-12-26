@@ -1,0 +1,104 @@
+@model PostModel
+@{
+    var kind = TextHelper.Kind(Model.Kind);
+}
+
+<article class="post @(Model.IsNew ? "fresh" : "")" id="publicacion-@Model.Id">
+    <div class="byline">
+        <a href="/personas/@Model.Owner.Id" tabindex="-1" aria-hidden="true"><avatar person="Model.Owner" /></a>
+        <div class="grow">
+            <div class="who">
+                <a href="/personas/@Model.Owner.Id">@Model.Owner.Name</a>
+                @if (Model.OwnerIsStaff && Model.Kind != PostKind.Announcement && Model.Kind != PostKind.Material)
+                {
+                    <span class="tag brand-tint">Docente</span>
+                }
+                @if (kind != null)
+                {
+                    <span class="tag @(Model.Kind == PostKind.Announcement ? "yellow" : "")">
+                        <icon name="@(Model.Kind == PostKind.Announcement ? "megaphone" : Model.Kind == PostKind.Material ? "book-open" : "circle-question-mark")" /> @kind
+                    </span>
+                }
+                @if (Model.Pinned)
+                {
+                    <span class="tag"><icon name="pin" /> Fijada</span>
+                }
+            </div>
+            <div class="when">
+                <a href="/publicaciones/@Model.Id"><time datetime="@Clock.Iso(Model.Date)">@Clock.Ago(Model.Date)</time></a>
+                @if (Model.UpdatedDate.HasValue)
+                {
+                    <span>· editada</span>
+                }
+                @if (ViewData["ShowGroup"] != null && Model.GroupId.HasValue)
+                {
+                    <span>· <a class="dot" href="/clases/@Model.GroupId" data-color="@Model.GroupColor">@Model.GroupName</a></span>
+                }
+            </div>
+        </div>
+        <details class="menu">
+            <summary class="round"><icon name="ellipsis" /><span class="sr">Más opciones</span></summary>
+            <div class="pop">
+                @if (Model.CanPin)
+                {
+                    <form method="post" action="/publicaciones/@Model.Id/fijar">
+                        <button class="item"><icon name="@(Model.Pinned ? "pin-off" : "pin")" /> @(Model.Pinned ? "Quitar de arriba" : "Fijar arriba")</button>
+                    </form>
+                }
+                @if (Model.CanEdit)
+                {
+                    <a class="item" href="/publicaciones/@Model.Id/editar"><icon name="pencil" /> Editar</a>
+                }
+                @if (Model.CanDelete)
+                {
+                    <form method="post" action="/publicaciones/@Model.Id/eliminar" data-remote data-target="closest:.post" data-swap="remove"
+                          data-confirm="¿Eliminar esta publicación?" data-detail="También se borran sus comentarios y archivos. No se puede deshacer." data-yes="Eliminar">
+                        <button class="item red"><icon name="trash-2" /> Eliminar</button>
+                    </form>
+                }
+                @if (!Model.IsMine)
+                {
+                    <a class="item red" href="/denunciar?tipo=post&id=@Model.Id" data-dialog><icon name="flag" /> Denunciar</a>
+                }
+            </div>
+        </details>
+    </div>
+    <div class="body">
+        @if (!string.IsNullOrEmpty(Model.Title))
+        {
+            <h3><span class="@(Model.Kind == PostKind.Announcement ? "marker" : "")">@Model.Title</span></h3>
+        }
+        @if (!string.IsNullOrEmpty(Model.Body))
+        {
+            <div class="pretty">@TextHelper.Rich(Model.Body)</div>
+        }
+        <partial name="_Attachments" model="Model.Attachments" />
+    </div>
+    <div class="bar">
+        <div class="reactions" data-reactions>
+            <partial name="_Reactions" model="Model" />
+        </div>
+        @if (Model.ShowReads && Model.AudienceCount > 0)
+        {
+            <a class="act" href="/publicaciones/@Model.Id/vistos" data-dialog>
+                <icon name="eye" /> @Model.ReadCount de @Model.AudienceCount
+                <span class="sr">estudiantes la vieron</span>
+            </a>
+        }
+        @if (Model.CommentCount > Model.Comments.Count)
+        {
+            <a class="act" href="/publicaciones/@Model.Id" data-load="/publicaciones/@Model.Id/comentarios"><icon name="message-square" /> Ver los @Model.CommentCount comentarios</a>
+        }
+    </div>
+    <ul class="comments">
+        <partial name="_Comments" model="Model.Comments" />
+    </ul>
+    @if (Model.CanComment)
+    {
+        <form class="reply" method="post" action="/publicaciones/@Model.Id/comentarios" data-remote data-target="closest:.post .comments" data-swap="append" data-reset>
+            <label class="sr" for="comentar-@Model.Id">Tu comentario</label>
+            <textarea class="area grow" id="comentar-@Model.Id" name="Body" rows="1" maxlength="2000" required data-autosize data-enter placeholder="Escribe un comentario"></textarea>
+            <button class="round" title="Comentar"><icon name="send" /><span class="sr">Comentar</span></button>
+        </form>
+    }
+</article>

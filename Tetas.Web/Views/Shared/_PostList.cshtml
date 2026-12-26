@@ -1,0 +1,17 @@
+@model List<PostModel>
+@{
+    var last = Model.Where(p => !p.Pinned).Select(p => p.Id).DefaultIfEmpty(0).Min();
+    var groupId = Model.Select(p => p.GroupId).FirstOrDefault();
+    var full = Model.Count(p => !p.Pinned) >= Tetas.Web.Services.PostService.PageSize;
+}
+
+@foreach (var post in Model)
+{
+    <partial name="_Post" model="post" />
+}
+@if (full)
+{
+    <div class="more">
+        <a class="button outline" data-more href="@(groupId.HasValue ? $"/clases/{groupId}/publicaciones?antes={last}" : $"/comunidad/publicaciones?antes={last}")">Ver publicaciones anteriores</a>
+    </div>
+}

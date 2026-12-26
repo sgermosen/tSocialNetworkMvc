@@ -1,0 +1,22 @@
+@model GroupCardModel
+
+<a class="cover @(Model.Archived ? "archived" : "")" href="/clases/@Model.Id" data-color="@Model.Color" data-pattern="@Model.Pattern">
+    <span class="label">
+        <strong>@Model.Name</strong>
+        <span>@(string.IsNullOrEmpty(Model.Section) ? (Model.IsStaff ? TextHelper.Count(Model.StudentCount, "estudiante", "estudiantes") : Model.Owner.Name) : Model.Section)</span>
+    </span>
+    <span class="foot">
+        @if (!Model.Archived && Model.PendingCount > 0)
+        {
+            <span class="note">@Model.PendingCount por @(Model.IsStaff ? "calificar" : "entregar")</span>
+        }
+        @if (!Model.Archived && Model.RequestCount > 0)
+        {
+            <span class="note">@TextHelper.Count(Model.RequestCount, "solicitud", "solicitudes")</span>
+        }
+        @if (!Model.Archived && Model.UnreadCount > 0)
+        {
+            <span class="note">@TextHelper.Count(Model.UnreadCount, "aviso nuevo", "avisos nuevos")</span>
+        }
+    </span>
+</a>

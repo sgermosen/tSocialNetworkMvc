@@ -1,0 +1,51 @@
+@model CommentModel
+
+<li class="comment" id="comentario-@Model.Id">
+    <a href="/personas/@Model.Owner.Id" tabindex="-1" aria-hidden="true"><avatar person="Model.Owner" size="sm" /></a>
+    <div class="bubble">
+        <div class="byline">
+            <div class="who small">
+                <a href="/personas/@Model.Owner.Id">@Model.Owner.Name</a>
+                @if (Model.OwnerIsStaff)
+                {
+                    <span class="tag brand-tint">Docente</span>
+                }
+                <span class="when"><time datetime="@Clock.Iso(Model.Date)">@Clock.Ago(Model.Date)</time>@(Model.UpdatedDate.HasValue ? " · editado" : "")</span>
+            </div>
+        </div>
+        <div class="pretty" data-text>@TextHelper.Rich(Model.Body)</div>
+        @if (Model.IsMine)
+        {
+            <form class="stack tight" method="post" action="/comentarios/@Model.Id/editar" data-remote data-target="closest:.comment" data-swap="replace" data-editor hidden>
+                <label class="sr" for="editar-@Model.Id">Editar comentario</label>
+                <textarea class="area" id="editar-@Model.Id" name="Body" rows="2" maxlength="2000" required data-autosize>@Model.Body</textarea>
+                <div class="row">
+                    <button class="button">Guardar</button>
+                    <button class="button plain" type="button" data-edit-cancel>Cancelar</button>
+                </div>
+            </form>
+        }
+    </div>
+    <div class="tools">
+        <details class="menu">
+            <summary class="round"><icon name="ellipsis" /><span class="sr">Opciones del comentario</span></summary>
+            <div class="pop">
+                @if (Model.IsMine)
+                {
+                    <button class="item" type="button" data-edit><icon name="pencil" /> Editar</button>
+                }
+                @if (Model.CanDelete)
+                {
+                    <form method="post" action="/comentarios/@Model.Id/eliminar" data-remote data-target="closest:.comment" data-swap="remove"
+                          data-confirm="¿Eliminar este comentario?" data-yes="Eliminar">
+                        <button class="item red"><icon name="trash-2" /> Eliminar</button>
+                    </form>
+                }
+                @if (!Model.IsMine)
+                {
+                    <a class="item red" href="/denunciar?tipo=comment&id=@Model.Id" data-dialog><icon name="flag" /> Denunciar</a>
+                }
+            </div>
+        </details>
+    </div>
+</li>

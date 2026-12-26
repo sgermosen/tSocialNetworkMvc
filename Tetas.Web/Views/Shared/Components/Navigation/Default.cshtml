@@ -1,0 +1,73 @@
+@model Tetas.Web.ViewComponents.NavigationModel
+@{
+    string Current(string section) => Model.Section == section ? "page" : null;
+}
+
+<header class="topbar">
+    <a class="brand" href="/"><img src="~/img/logo.svg" alt="" asp-append-version="true" /> @BrandOptions.Value.Name</a>
+    <a class="round" href="/cuenta" aria-label="Tu cuenta"><avatar person="Model.Me" size="sm" /></a>
+</header>
+
+<nav class="side" aria-label="Principal">
+    <a class="brand" href="/"><img src="~/img/logo.svg" alt="" asp-append-version="true" /> @BrandOptions.Value.Name</a>
+    <a class="item" href="/" aria-current="@Current("hoy")"><icon name="house" /> Hoy</a>
+    <a class="item" href="/mensajes" aria-current="@Current("mensajes")">
+        <icon name="message-circle" /> Mensajes
+        <span class="badge" data-counter="messages" hidden="@(Model.Counters.Messages == 0)">@Model.Counters.Messages</span>
+    </a>
+    <a class="item" href="/avisos" aria-current="@Current("avisos")">
+        <icon name="bell" /> Avisos
+        <span class="badge" data-counter="notifications" hidden="@(Model.Counters.Notifications == 0)">@Model.Counters.Notifications</span>
+    </a>
+    @if (Model.Community)
+    {
+        <a class="item" href="/comunidad" aria-current="@Current("comunidad")"><icon name="school" /> Comunidad</a>
+    }
+    @if (Model.IsAdmin)
+    {
+        <a class="item" href="/admin" aria-current="@Current("admin")">
+            <icon name="shield" /> Denuncias
+            @if (Model.Reports > 0)
+            {
+                <span class="badge">@Model.Reports</span>
+            }
+        </a>
+    }
+    <a class="item" href="/clases" aria-current="@(Model.Path == "/clases" ? "page" : null)"><icon name="notebook-text" /> Clases</a>
+    @if (Model.Groups.Count > 0)
+    {
+        <h2 class="sr">Tus clases</h2>
+        @foreach (var group in Model.Groups)
+        {
+            var here = Model.Path == $"/clases/{group.Id}" || Model.Path.StartsWith($"/clases/{group.Id}/");
+            <a class="item" href="/clases/@group.Id" data-color="@group.Color" aria-current="@(here ? "page" : null)">
+                <span class="class-dot"></span>
+                <span class="name">@group.Name @group.Section</span>
+                @if (group.UnreadCount > 0)
+                {
+                    <span class="badge" title="Publicaciones nuevas">@group.UnreadCount</span>
+                }
+            </a>
+        }
+    }
+    <div class="me">
+        <a class="item" href="/cuenta" aria-current="@Current("cuenta")"><avatar person="Model.Me" size="sm" /> <span class="name">@Model.Me?.Name</span></a>
+        <form method="post" action="/salir">
+            <button class="round" title="Cerrar sesión"><icon name="log-out" /><span class="sr">Cerrar sesión</span></button>
+        </form>
+    </div>
+</nav>
+
+<nav class="tabbar" aria-label="Secciones">
+    <a href="/" aria-current="@Current("hoy")"><icon name="house" /> Hoy</a>
+    <a href="/clases" aria-current="@Current("clases")"><icon name="notebook-text" /> Clases</a>
+    <a href="/mensajes" aria-current="@Current("mensajes")">
+        <icon name="message-circle" /> Mensajes
+        <span class="badge" data-counter="messages" hidden="@(Model.Counters.Messages == 0)">@Model.Counters.Messages</span>
+    </a>
+    <a href="/avisos" aria-current="@Current("avisos")">
+        <icon name="bell" /> Avisos
+        <span class="badge" data-counter="notifications" hidden="@(Model.Counters.Notifications == 0)">@Model.Counters.Notifications</span>
+    </a>
+    <a href="/cuenta" aria-current="@Current("cuenta")"><icon name="user-round" /> Tú</a>
+</nav>

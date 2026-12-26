@@ -1,0 +1,51 @@
+@model AssignmentModel
+@{
+    var due = Model.DueAt.HasValue ? Clock.ToLocal(Model.DueAt.Value) : (DateTime?)null;
+    var late = Model.Status == WorkStatus.Missing;
+}
+
+<li>
+    <a class="line" href="/tareas/@Model.Id" data-color="@Model.GroupColor">
+        <span class="leaf" aria-hidden="true">
+            @if (due.HasValue)
+            {
+                <small>@due.Value.ToString("ddd").Trim('.')</small>
+                <b>@due.Value.Day</b>
+                <small>@due.Value.ToString("MMM").Trim('.')</small>
+            }
+            else
+            {
+                <icon name="calendar" />
+            }
+        </span>
+        <span class="grow">
+            <span class="title">@Model.Title</span>
+            <span class="meta">
+                @if (ViewData["ShowGroup"] != null)
+                {
+                    <span class="dot">@Model.GroupName</span>
+                }
+                <span>@(Model.DueAt.HasValue ? $"{(Model.DueAt < DateTime.UtcNow ? "Venció" : "Entrega")} {Clock.When(Model.DueAt.Value)}" : "Sin fecha de entrega")</span>
+                @if (Model.IsStaff)
+                {
+                    <span>@Model.SubmittedCount de @Model.StudentCount entregaron</span>
+                }
+            </span>
+        </span>
+        @if (Model.IsStaff)
+        {
+            if (Model.ToGradeCount > 0)
+            {
+                <span class="tag yellow">@Model.ToGradeCount por calificar</span>
+            }
+        }
+        else if (Model.Status == WorkStatus.Graded)
+        {
+            <span class="grade">@TextHelper.Score(Model.Score)<small>/@TextHelper.Score(Model.MaxScore)</small></span>
+        }
+        else if (Model.Status != WorkStatus.Pending)
+        {
+            <span class="tag @(late || Model.Status == WorkStatus.Returned ? "red" : "green")">@TextHelper.Status(Model.Status)</span>
+        }
+    </a>
+</li>

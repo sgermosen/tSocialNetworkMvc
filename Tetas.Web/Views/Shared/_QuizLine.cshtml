@@ -1,0 +1,48 @@
+@model QuizModel
+
+<li>
+    <a class="line" href="@(Model.IsLive ? $"/quizzes/{Model.Id}/en-vivo" : $"/quizzes/{Model.Id}")" data-color="@Model.GroupColor">
+        <span class="leaf" aria-hidden="true"><b>@Model.QuestionCount</b><small>@(Model.QuestionCount == 1 ? "pregunta" : "pregs.")</small></span>
+        <span class="grow">
+            <span class="title">@Model.Title</span>
+            <span class="meta">
+                @if (ViewData["ShowGroup"] != null)
+                {
+                    <span class="dot">@Model.GroupName</span>
+                }
+                @if (Model.ClosesAt.HasValue)
+                {
+                    <span>@(Model.IsClosed ? "Cerró" : "Cierra") @Clock.When(Model.ClosesAt.Value)</span>
+                }
+                @if (Model.IsStaff)
+                {
+                    <span>@(Model.Published ? $"{Model.ParticipantCount} de {Model.StudentCount} lo hicieron" : "Todavía no lo ven los estudiantes")</span>
+                }
+                else if (Model.CanStart && !Model.BestTotal.HasValue && !Model.OpenAttemptId.HasValue)
+                {
+                    <span>Sin hacer</span>
+                }
+            </span>
+        </span>
+        @if (Model.IsLive)
+        {
+            <span class="tag red"><icon name="radio" /> En vivo</span>
+        }
+        else if (Model.IsStaff && !Model.Published)
+        {
+            <span class="tag">Borrador</span>
+        }
+        else if (!Model.IsStaff && Model.BestTotal.HasValue)
+        {
+            <span class="grade">@Model.BestCorrect<small>/@Model.BestTotal</small></span>
+        }
+        else if (!Model.IsStaff && Model.OpenAttemptId.HasValue)
+        {
+            <span class="tag yellow">Sin terminar</span>
+        }
+        else if (!Model.IsStaff && Model.IsClosed)
+        {
+            <span class="tag red">No lo hiciste</span>
+        }
+    </a>
+</li>

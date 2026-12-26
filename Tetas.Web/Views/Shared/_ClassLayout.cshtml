@@ -1,0 +1,58 @@
+@{
+    Layout = "_Layout";
+    var item = (GroupDetailModel)ViewData["Class"];
+    var tab = (string)ViewData["Tab"];
+    string Current(string name) => tab == name ? "page" : null;
+}
+
+@section Scripts {
+    @await RenderSectionAsync("Scripts", required: false)
+}
+
+<header class="strip" data-color="@item.Color" data-pattern="@item.Pattern">
+    <div class="label">
+        <h1>@item.Name</h1>
+        <p>@(string.IsNullOrEmpty(item.Section) ? "" : $"{item.Section} · ")@item.Owner.Name</p>
+    </div>
+    @if (item.CanManage)
+    {
+        <div class="actions">
+            <a class="button" href="/clases/@item.Id/invitar"><icon name="user-plus" /> Invitar</a>
+        </div>
+    }
+</header>
+
+<nav class="dividers" aria-label="Secciones de la clase">
+    <a href="/clases/@item.Id" aria-current="@Current("muro")">Muro</a>
+    <a href="/clases/@item.Id/tareas" aria-current="@Current("tareas")">
+        Tareas
+        @if (item.PendingCount > 0)
+        {
+            <span class="badge" title="@(item.IsStaff ? "Por calificar" : "Por entregar")">@item.PendingCount</span>
+        }
+    </a>
+    <a href="/clases/@item.Id/quizzes" aria-current="@Current("quizzes")">Quizzes</a>
+    <a href="/clases/@item.Id/notas" aria-current="@Current("notas")">Notas</a>
+    <a href="/clases/@item.Id/personas" aria-current="@Current("personas")">
+        Personas
+        @if (item.RequestCount > 0)
+        {
+            <span class="badge" title="Solicitudes para entrar">@item.RequestCount</span>
+        }
+    </a>
+    @if (item.IsStaff)
+    {
+        <a href="/clases/@item.Id/ajustes" aria-current="@Current("ajustes")">Ajustes</a>
+    }
+</nav>
+
+@if (item.Archived)
+{
+    <div class="notice yellow">
+        <icon name="archive" />
+        <p>Esta clase está archivada. Todos pueden leerla, pero nadie puede publicar ni entregar.</p>
+    </div>
+    <br />
+}
+
+@RenderBody()

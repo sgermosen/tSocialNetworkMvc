@@ -1,0 +1,40 @@
+@model List<AttachmentModel>
+@{
+    var photos = Model.Where(a => a.IsImage).ToList();
+    var others = Model.Where(a => !a.IsImage).ToList();
+
+    string IconOf(string type) => type switch
+    {
+        "application/pdf" or "text/plain" or "application/msword" => "file-text",
+        "application/zip" => "file-archive",
+        _ when type.Contains("sheet") || type.Contains("excel") || type == "text/csv" => "file-spreadsheet",
+        _ when type.Contains("presentation") || type.Contains("powerpoint") => "presentation",
+        _ when type.StartsWith("audio/") => "file-audio",
+        _ when type.StartsWith("video/") => "file-video",
+        _ when type.Contains("word") || type.Contains("document") => "file-text",
+        _ => "file"
+    };
+}
+
+@if (Model.Count > 0)
+{
+    <div class="files">
+        @if (photos.Count > 0)
+        {
+            <div class="photos @(photos.Count > 1 ? "many" : "")">
+                @foreach (var photo in photos)
+                {
+                    <a href="@photo.Url" target="_blank" rel="noopener"><img src="@photo.Url" alt="@photo.FileName" width="@photo.Width" height="@photo.Height" loading="lazy" /></a>
+                }
+            </div>
+        }
+        @foreach (var file in others)
+        {
+            <a class="file" href="@file.Url" target="_blank" rel="noopener">
+                <icon name="@IconOf(file.ContentType)" />
+                <span class="grow"><b>@file.FileName</b><small>@TextHelper.FileSize(file.Size)</small></span>
+                <icon name="download" />
+            </a>
+        }
+    </div>
+}

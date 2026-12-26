@@ -1,0 +1,24 @@
+@model PostModel
+
+@foreach (var reaction in Model.Reactions)
+{
+    var (emoji, label) = TextHelper.Reaction(reaction.Type);
+    <form method="post" action="/publicaciones/@Model.Id/reaccion" data-remote data-target="closest:[data-reactions]" data-swap="inner">
+        <button class="reaction" name="tipo" value="@reaction.Type" aria-pressed="@(reaction.Mine ? "true" : "false")" title="@label" disabled="@(!Model.CanComment)">
+            <span aria-hidden="true">@emoji</span> @reaction.Count<span class="sr"> · @label</span>
+        </button>
+    </form>
+}
+@if (Model.CanComment)
+{
+    <details class="menu left">
+        <summary class="act"><icon name="smile-plus" /> <span class="@(Model.Reactions.Count > 0 ? "sr" : "")">Reaccionar</span></summary>
+        <form class="pop emojis" method="post" action="/publicaciones/@Model.Id/reaccion" data-remote data-target="closest:[data-reactions]" data-swap="inner">
+            @foreach (var type in Enum.GetValues<ReactionType>())
+            {
+                var (emoji, label) = TextHelper.Reaction(type);
+                <button name="tipo" value="@type"><span aria-hidden="true">@emoji</span><small>@label</small></button>
+            }
+        </form>
+    </details>
+}

@@ -1,0 +1,29 @@
+@model List<AttachmentModel>
+@inject IFileHelper Files
+
+<div class="picker" data-files>
+    <div class="picked">
+        @if (Model != null)
+        {
+            foreach (var file in Model)
+            {
+                <div class="file">
+                    <icon name="@(file.IsImage ? "image" : "file-text")" />
+                    <span class="grow"><b>@file.FileName</b><small>@TextHelper.FileSize(file.Size)</small></span>
+                    <input type="hidden" name="@(ViewData["KeepName"] ?? "conservar")" value="@file.Key" />
+                    <button class="round" type="button" data-unpick><icon name="x" /><span class="sr">Quitar @file.FileName</span></button>
+                </div>
+            }
+        }
+    </div>
+    <div class="row">
+        <label class="button outline">
+            <icon name="paperclip" /> Adjuntar
+            <input type="file" name="archivos" multiple accept="@Files.Accept" />
+        </label>
+        @if (ViewData["PickerHint"] is string hint)
+        {
+            <span class="soft small">@hint</span>
+        }
+    </div>
+</div>

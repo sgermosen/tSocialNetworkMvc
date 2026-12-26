@@ -1,136 +1,60 @@
 @{
-    var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
-    var currentAction = ViewContext.RouteData.Values["action"]?.ToString();
-    string ActiveIf(string controller) => currentController == controller ? "active" : "";
-    var userName = User.Identity.IsAuthenticated ? User.Identity.Name : "";
-    var initials = string.IsNullOrEmpty(userName) ? "?" : userName.Substring(0, 1).ToUpper();
+    var signedIn = User.Identity.IsAuthenticated;
+    var theme = Context.Request.Cookies["tema"];
+    var toast = TempData["Toast"] as string;
 }
 <!DOCTYPE html>
-<html lang="en">
+<html lang="es" data-theme="@(theme == "dark" || theme == "light" ? theme : null)">
 <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#0d9488" />
-    <title>@ViewData["Title"] · Tetas</title>
-
-    <script>
-        (function () {
-            var t = localStorage.getItem("tetas-theme") || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
-            document.documentElement.setAttribute("data-theme", t);
-        })();
-    </script>
-
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
-    <noscript>
-        <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-    </noscript>
-
-    <link href="~/lib/fontawesome/css/all.css" rel="stylesheet" />
-    <link href="~/lib/fontawesome/css/fontawesome.css" rel="stylesheet" />
-    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.css" />
-    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <partial name="_Head" />
+    <script src="~/js/site.js" asp-append-version="true" defer></script>
+    @if (signedIn)
+    {
+        <script src="~/js/lib/signalr.min.js" asp-append-version="true" defer></script>
+        <script src="~/js/realtime.js" asp-append-version="true" defer></script>
+    }
+    @await RenderSectionAsync("Scripts", required: false)
 </head>
-<body>
-    <div class="app-shell">
-        <div class="scrim" id="scrim"></div>
-        <aside class="sidebar" id="sidebar">
-            <a class="brand" asp-controller="Home" asp-action="Index">
-                <span class="brand-mark"><i class="fas fa-graduation-cap"></i></span>
-                Tetas
-            </a>
-            <nav class="side-nav">
-                @if (User.Identity.IsAuthenticated)
+<body class="@(signedIn ? "app" : "open")" data-user="@User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value">
+    <a class="skip" href="#contenido">Saltar al contenido</a>
+    @if (signedIn)
+    {
+        @await Component.InvokeAsync("Navigation")
+        <main id="contenido" class="main @ViewData["Width"]" tabindex="-1">
+            @RenderBody()
+        </main>
+    }
+    else
+    {
+        <header class="open-bar">
+            <a class="brand" href="/"><img src="~/img/logo.svg" alt="" asp-append-version="true" /> @BrandOptions.Value.Name</a>
+            <nav aria-label="Principal">
+                <a class="button plain" href="/entrar">Entrar</a>
+                <a class="button yellow" href="/registro">Crear cuenta</a>
+            </nav>
+        </header>
+        <main id="contenido" tabindex="-1">
+            @RenderBody()
+        </main>
+        <footer class="open-foot">
+            <span>© @Clock.Now.Year @BrandOptions.Value.LegalName</span>
+            <nav aria-label="Legal">
+                <a href="/privacidad">Privacidad</a>
+                <a href="/terminos">Términos</a>
+                @if (!string.IsNullOrEmpty(BrandOptions.Value.ContactEmail))
                 {
-                    <a class="nav-link @ActiveIf("Home")" asp-controller="Home" asp-action="Index">
-                        <i class="fas fa-house"></i> Home
-                    </a>
-                    <a class="nav-link @ActiveIf("Posts")" asp-controller="Posts" asp-action="Index">
-                        <i class="fas fa-pen-nib"></i> My Posts
-                    </a>
-                    <a class="nav-link @ActiveIf("Groups")" asp-controller="Groups" asp-action="Index">
-                        <i class="fas fa-users"></i> Groups
-                    </a>
-                }
-                else
-                {
-                    <a class="nav-link @(currentAction == "Login" ? "active" : "")" asp-controller="Account" asp-action="Login">
-                        <i class="fas fa-right-to-bracket"></i> Login
-                    </a>
-                    <a class="nav-link @(currentAction == "Register" ? "active" : "")" asp-controller="Account" asp-action="Register">
-                        <i class="fas fa-user-plus"></i> Join Us
-                    </a>
+                    <a href="mailto:@BrandOptions.Value.ContactEmail">Contacto</a>
                 }
             </nav>
-            <div class="side-foot">
-                Tracking Education For Teachers and Students
-            </div>
-        </aside>
-
-        <div class="main-area">
-            <header class="topbar">
-                <button class="icon-btn mobile-only" id="menuToggle" type="button" aria-label="Menu">
-                    <i class="fas fa-bars"></i>
-                </button>
-                <h1 class="page-title">@ViewData["Title"]</h1>
-                <span class="spacer"></span>
-                <button class="icon-btn" id="themeToggle" type="button" aria-label="Toggle theme">
-                    <i class="fas fa-moon"></i>
-                </button>
-                @if (User.Identity.IsAuthenticated)
-                {
-                    <div class="notif" id="notif">
-                        <button class="icon-btn" id="bellBtn" type="button" aria-label="Notifications">
-                            <i class="fas fa-bell"></i>
-                            <span class="notif-badge" id="notifBadge" hidden>0</span>
-                        </button>
-                        <div class="notif-panel" id="notifPanel" hidden>
-                            <div class="notif-head">
-                                <span>Notifications</span>
-                                <button type="button" class="notif-mark" id="markAllBtn">Mark all read</button>
-                            </div>
-                            <div class="notif-list" id="notifList"></div>
-                        </div>
-                    </div>
-                    <div class="dropdown">
-                        <a class="user-chip dropdown-toggle" href="#" role="button" id="userMenu" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                            <span class="avatar">@initials</span>
-                            <span>@userName</span>
-                        </a>
-                        <div class="dropdown-menu dropdown-menu-right" aria-labelledby="userMenu">
-                            <a class="dropdown-item" asp-controller="Account" asp-action="Profile"><i class="fas fa-user"></i> Profile</a>
-                            <a class="dropdown-item" asp-controller="Account" asp-action="ChangePassword"><i class="fas fa-key"></i> Change Password</a>
-                            <a class="dropdown-item" asp-controller="Account" asp-action="Logout"><i class="fas fa-right-from-bracket"></i> Log out</a>
-                        </div>
-                    </div>
-                }
-                else
-                {
-                    <a class="btn btn-primary" asp-controller="Account" asp-action="Login">Connect</a>
-                }
-            </header>
-
-            <main class="content" role="main">
-                @Html.AntiForgeryToken()
-                @RenderBody()
-            </main>
-
-            <footer class="footer">
-                &copy; @DateTime.Now.Year Tetas · sGermosen · <a asp-controller="Home" asp-action="Privacy">Privacy</a>
-            </footer>
-        </div>
-    </div>
-
-    <script src="~/lib/jquery/dist/jquery.js"></script>
-    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.js"></script>
-    <script src="~/lib/fontawesome/js/all.js"></script>
-    @if (User.Identity.IsAuthenticated)
-    {
-        <script>window.tetasAuth = true;</script>
-        <script src="~/lib/signalr/signalr.min.js"></script>
+        </footer>
     }
-    <script src="~/js/site.js" asp-append-version="true"></script>
-    @RenderSection("Scripts", required: false)
+    <div class="toasts" id="toasts" role="status" aria-live="polite">
+        @if (!string.IsNullOrEmpty(toast))
+        {
+            <div class="toast"><icon name="circle-check" /> @toast</div>
+        }
+    </div>
+    <dialog id="dialog"></dialog>
+    <form id="csrf" hidden>@Html.AntiForgeryToken()</form>
 </body>
 </html>

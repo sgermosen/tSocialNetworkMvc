@@ -1,0 +1,29 @@
+@model ReadersModel
+
+<div class="inner">
+    <div class="row apart">
+        <h2>Quién la vio</h2>
+        <button class="round" type="button" data-close><icon name="x" /><span class="sr">Cerrar</span></button>
+    </div>
+    @if (Model.Unread.Count > 0)
+    {
+        <section class="stack tight">
+            <h3>Faltan @Model.Unread.Count por verla</h3>
+            <ul class="stack tight">
+                @foreach (var person in Model.Unread)
+                {
+                    <li class="row"><avatar person="person" size="sm" /> @person.Name</li>
+                }
+            </ul>
+        </section>
+    }
+    <section class="stack tight">
+        <h3>@(Model.Read.Count == 0 ? "Todavía nadie la ha visto" : $"Ya la vieron {Model.Read.Count}")</h3>
+        <ul class="stack tight">
+            @foreach (var person in Model.Read)
+            {
+                <li class="row"><avatar person="person" size="sm" /> @person.Name</li>
+            }
+        </ul>
+    </section>
+</div>
