@@ -9,7 +9,6 @@ namespace Tetas.Web.Controllers
     using Microsoft.AspNetCore.RateLimiting;
     using System.Threading.Tasks;
     using Tetas.Domain.Helpers;
-    using Tetas.Repositories.Contracts;
     using Tetas.Web.Config;
     using Tetas.Web.Helpers;
     using Tetas.Web.Services;
@@ -18,15 +17,13 @@ namespace Tetas.Web.Controllers
     {
         private readonly AccountService _accounts;
         private readonly ClassService _classes;
-        private readonly IModeration _moderation;
         private readonly IUserClock _clock;
 
         public AccountController(IUserHelper userHelper, AccountService accounts, ClassService classes,
-            IModeration moderation, IUserClock clock) : base(userHelper)
+            IUserClock clock) : base(userHelper)
         {
             _accounts = accounts;
             _classes = classes;
-            _moderation = moderation;
             _clock = clock;
         }
 
@@ -226,29 +223,7 @@ namespace Tetas.Web.Controllers
         [HttpGet("/cuenta")]
         public async Task<IActionResult> Index()
         {
-            return View(await BuildPageAsync(await CurrentUser()));
-        }
-
-        private async Task<AccountPage> BuildPageAsync(ApplicationUser user)
-        {
-            return new AccountPage
-            {
-                Person = PersonModel.From(user),
-                Email = user.Email,
-                EmailConfirmed = user.EmailConfirmed,
-                CanSendMail = _accounts.CanSendMail,
-                Profile = new ProfileForm
-                {
-                    Name = user.Name,
-                    Lastname = user.Lastname,
-                    NickName = user.NickName,
-                    Bio = user.Bio,
-                    Kind = user.Kind
-                },
-                Hours = AccountService.GetOfficeHours(user),
-                ZoneId = _clock.ZoneId,
-                Blocked = await _moderation.GetBlockedUsersAsync(user.Id)
-            };
+            return View(await _accounts.GetPageAsync(await CurrentUser(), _clock.ZoneId));
         }
 
         [HttpPost("/cuenta")]
@@ -267,7 +242,7 @@ namespace Tetas.Web.Controllers
                 AddErrors(result);
             }
 
-            var page = await BuildPageAsync(user);
+            var page = await _accounts.GetPageAsync(user, _clock.ZoneId);
             page.Profile = profile;
             return View(page);
         }
@@ -283,7 +258,7 @@ namespace Tetas.Web.Controllers
                 return Redirect("/cuenta#horario");
             }
 
-            var page = await BuildPageAsync(user);
+            var page = await _accounts.GetPageAsync(user, _clock.ZoneId);
             page.Hours = hours;
             return View("Index", page);
         }

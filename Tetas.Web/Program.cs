@@ -178,7 +178,7 @@ namespace Tetas.Web
                 {
                     options.InvalidModelStateResponseFactory = context => new BadRequestObjectResult(new
                     {
-                        message = context.ModelState.Values.SelectMany(v => v.Errors)
+                        message = context.ModelState.Where(e => !e.Key.StartsWith('$')).SelectMany(e => e.Value.Errors)
                             .Select(e => e.ErrorMessage).FirstOrDefault(m => !string.IsNullOrEmpty(m)) ?? "Revisa los datos."
                     });
                 });

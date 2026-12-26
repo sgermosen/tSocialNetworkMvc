@@ -74,6 +74,12 @@ namespace Tetas.Web.Controllers
         [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
         public IActionResult Error(int code)
         {
+            var failed = HttpContext.Features.Get<IExceptionHandlerPathFeature>();
+            if (failed?.Path != null && failed.Path.StartsWith("/api/"))
+            {
+                return StatusCode(500, new { message = "Algo falló de nuestro lado. Inténtalo otra vez en un momento." });
+            }
+
             var original = HttpContext.Features.Get<IStatusCodeReExecuteFeature>();
             if (original == null && code != 500)
             {

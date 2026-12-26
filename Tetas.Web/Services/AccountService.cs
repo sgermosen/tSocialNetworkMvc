@@ -158,6 +158,28 @@ namespace Tetas.Web.Services
             return result;
         }
 
+        public async Task<AccountPage> GetPageAsync(ApplicationUser user, string zoneId)
+        {
+            return new AccountPage
+            {
+                Person = PersonModel.From(user),
+                Email = user.Email,
+                EmailConfirmed = user.EmailConfirmed,
+                CanSendMail = CanSendMail,
+                Profile = new ProfileForm
+                {
+                    Name = user.Name,
+                    Lastname = user.Lastname,
+                    NickName = user.NickName,
+                    Bio = user.Bio,
+                    Kind = user.Kind
+                },
+                Hours = GetOfficeHours(user),
+                ZoneId = zoneId,
+                Blocked = await _moderation.GetBlockedUsersAsync(user.Id)
+            };
+        }
+
         public async Task<IdentityResult> UpdateProfileAsync(ApplicationUser user, ProfileForm form)
         {
             user.Name = form.Name.Trim();

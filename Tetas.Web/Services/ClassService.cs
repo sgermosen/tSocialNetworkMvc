@@ -141,6 +141,17 @@ namespace Tetas.Web.Services
             };
         }
 
+        public static JoinAnswer ToAnswer(JoinResult result)
+        {
+            return new JoinAnswer
+            {
+                Status = result.Status,
+                GroupId = result.GroupId,
+                GroupName = result.GroupName,
+                Message = Describe(result)
+            };
+        }
+
         public async Task<Result> LeaveAsync(long groupId, string userId)
         {
             var access = await _groups.GetAccessAsync(groupId, userId);
