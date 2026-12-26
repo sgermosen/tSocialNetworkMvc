@@ -104,7 +104,7 @@ class _HoursScreenState extends State<HoursScreen> {
       body: PageBody(
         children: [
           const Text(
-            'Fuera de este horario nada te suena ni te llega al teléfono: lo verás todo cuando entres. Quien te escribe sabe cuándo responderás.',
+            'Fuera de este horario nada te suena ni te llega al teléfono. Cuando empieza, te avisamos de lo que llegó. Quien te escribe sabe cuándo responderás.',
           ),
           if (_error != null) FormError(_error),
           CheckRow(

@@ -47,16 +47,34 @@ namespace Tetas.Domain.Helpers
                 var opening = local.Date.AddDays(i).AddMinutes(user.OfficeFrom);
                 if (opening > local && WorksOn(user.OfficeDays, opening.DayOfWeek))
                 {
-                    if (zone.IsInvalidTime(opening))
-                    {
-                        opening = opening.AddHours(1);
-                    }
-
-                    return TimeZoneInfo.ConvertTimeToUtc(opening, zone);
+                    return ToUtc(opening, zone);
                 }
             }
 
             return null;
+        }
+
+        public static (DateTime From, DateTime To)? LastBreak(ApplicationUser user, DateTime utcNow)
+        {
+            if (!user.OfficeHoursEnabled || !IsOpen(user, utcNow))
+            {
+                return null;
+            }
+
+            var zone = FindZone(user.TimeZoneId);
+            var today = TimeZoneInfo.ConvertTimeFromUtc(utcNow, zone).Date;
+            var previous = today.AddDays(-1);
+            while (!WorksOn(user.OfficeDays, previous.DayOfWeek))
+            {
+                previous = previous.AddDays(-1);
+            }
+
+            return (ToUtc(previous.AddMinutes(user.OfficeTo), zone), ToUtc(today.AddMinutes(user.OfficeFrom), zone));
+        }
+
+        private static DateTime ToUtc(DateTime local, TimeZoneInfo zone)
+        {
+            return TimeZoneInfo.ConvertTimeToUtc(zone.IsInvalidTime(local) ? local.AddHours(1) : local, zone);
         }
 
         public static bool WorksOn(int days, DayOfWeek day)

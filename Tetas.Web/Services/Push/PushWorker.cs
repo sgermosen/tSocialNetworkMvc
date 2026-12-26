@@ -53,7 +53,7 @@ namespace Tetas.Web.Services.Push
             var now = DateTime.UtcNow;
 
             var devices = (await repository.GetUnawareAsync(notice))
-                .Where(d => _senders.ContainsKey(d.Kind) && OfficeHours.IsOpen(d.User, now));
+                .Where(d => _senders.ContainsKey(d.Kind) && (notice.IsSummary || OfficeHours.IsOpen(d.User, now)));
             var gone = new ConcurrentBag<long>();
             var options = new ParallelOptions { MaxDegreeOfParallelism = AtOnce, CancellationToken = stoppingToken };
 

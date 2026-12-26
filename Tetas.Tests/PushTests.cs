@@ -4,6 +4,7 @@ using Google.Apis.Auth.OAuth2;
 using Google.Apis.Http;
 using Microsoft.AspNetCore.WebUtilities;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
 using System.Net;
 using System.Security.Cryptography;
 using System.Text;
@@ -14,6 +15,7 @@ using Tetas.Domain.Entities;
 using Tetas.Domain.Helpers;
 using Tetas.Repositories.Contracts;
 using Tetas.Tests.Support;
+using Tetas.Web.Services;
 using Tetas.Web.Services.Push;
 
 namespace Tetas.Tests;
@@ -124,7 +126,17 @@ public class PushTests : IClassFixture<Classroom>
         var room = await _room.CreateClassAsync(teacher, "De noche");
         var student = await new Person(_room.App, "Uriel", "Cruz").RegisterAsync(code: _room.CodeOf(room));
         var phone = await SubscribeAsync(teacher);
-        var id = teacher.Id;
+        CloseTheOffice(teacher);
+
+        var chat = (await student.PostAsync($"/mensajes/con/{teacher.Id}")).Expect(HttpStatusCode.Redirect).Id;
+        (await student.PostAsync($"/mensajes/{chat}", ("Body", "¿Está despierto?"))).Expect(HttpStatusCode.Redirect);
+        await ReachEveryoneAsync();
+        Assert.Empty(Office.For(phone));
+    }
+
+    private DateTime CloseTheOffice(Person person)
+    {
+        var id = person.Id;
         _room.App.Change(db =>
         {
             var user = db.Users.Single(u => u.Id == id);
@@ -136,10 +148,37 @@ public class PushTests : IClassFixture<Classroom>
             user.OfficeTo = now.Hour < 12 ? 21 * 60 : 120;
         });
 
+        return _room.App.Query(db => OfficeHours.NextOpening(db.Users.Single(u => u.Id == id), DateTime.UtcNow))!.Value;
+    }
+
+    [Fact]
+    public async Task What_arrived_outside_office_hours_is_told_when_they_begin()
+    {
+        var teacher = await new Person(_room.App, "Berta", "Olivo").RegisterAsync("Teacher");
+        var room = await _room.CreateClassAsync(teacher, "De día");
+        var student = await new Person(_room.App, "Igor", "Matos").RegisterAsync(code: _room.CodeOf(room));
+        var phone = await SubscribeAsync(teacher);
+        var opening = CloseTheOffice(teacher);
+        var reminders = _room.App.Services.GetServices<IHostedService>().OfType<ReminderService>().Single();
+
         var chat = (await student.PostAsync($"/mensajes/con/{teacher.Id}")).Expect(HttpStatusCode.Redirect).Id;
-        (await student.PostAsync($"/mensajes/{chat}", ("Body", "¿Está despierto?"))).Expect(HttpStatusCode.Redirect);
+        await student.PostAsync($"/mensajes/{chat}", ("Body", "Buenas noches"));
+        await student.PostAsync($"/mensajes/{chat}", ("Body", "¿Mañana hay clase?"));
+        (await student.PostAsync($"/clases/{room}/publicaciones", ("Body", "¿Alguien sabe si mañana hay clase?"), ("Kind", "Question")))
+            .Expect(HttpStatusCode.Redirect);
+
+        await reminders.RunOnceAsync(opening.AddMinutes(-1));
         await ReachEveryoneAsync();
         Assert.Empty(Office.For(phone));
+
+        await reminders.RunOnceAsync(opening);
+        await reminders.RunOnceAsync(opening.AddMinutes(1));
+        var text = (await Office.WaitAsync(phone)).Content;
+        Assert.Equal("Fuera de tu horario llegaron 2 mensajes y 1 aviso.", text.GetProperty("body").GetString());
+        Assert.Equal("/", text.GetProperty("url").GetString());
+
+        await ReachEveryoneAsync();
+        Assert.Single(Office.For(phone));
     }
 
     [Fact]

@@ -90,9 +90,18 @@ class _ShellScreenState extends State<ShellScreen> with WidgetsBindingObserver {
 
   void _openFromPhone() {
     final url = _phone.takeOpened();
-    if (url != null) {
-      openAddress(navigatorKey.currentContext!, url);
+    if (url == null) {
+      return;
     }
+
+    final tab = ['/', '/clases', '/mensajes', '/avisos', '/cuenta'].indexOf(url);
+    if (tab < 0) {
+      openAddress(navigatorKey.currentContext!, url);
+      return;
+    }
+
+    navigatorKey.currentState?.popUntil((route) => route.isFirst);
+    _go(tab);
   }
 
   void _announce(Notice notice) {

@@ -29,6 +29,8 @@ namespace Tetas.Domain.Entities
 
         public int OfficeDays { get; set; }
 
+        public DateTime? CaughtUpAt { get; set; }
+
         public DateTime CreatedAt { get; set; }
 
         public bool Closed { get; set; }

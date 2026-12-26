@@ -207,5 +207,32 @@ namespace Tetas.Web.Helpers
         {
             await _hub.Clients.User(userId).SendAsync("class", new { id = groupId, isMember });
         }
+
+        public async Task CatchUpAsync(DateTime now)
+        {
+            foreach (var missed in await _notifications.TakeMissedAsync(now))
+            {
+                var parts = new List<string>();
+                if (missed.Messages > 0)
+                {
+                    parts.Add(TextHelper.Count(missed.Messages, "mensaje", "mensajes"));
+                }
+
+                if (missed.Notices > 0)
+                {
+                    parts.Add(TextHelper.Count(missed.Notices, "aviso", "avisos"));
+                }
+
+                var verb = missed.Messages + missed.Notices == 1 ? "llegó" : "llegaron";
+                _push.Add(new PushNotice
+                {
+                    UserIds = new[] { missed.UserId },
+                    Title = _brand.Name,
+                    Body = $"Fuera de tu horario {verb} {string.Join(" y ", parts)}.",
+                    Url = missed.Notices == 0 ? "/mensajes" : missed.Messages == 0 ? "/avisos" : "/",
+                    IsSummary = true
+                });
+            }
+        }
     }
 }

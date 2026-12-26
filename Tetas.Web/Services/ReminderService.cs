@@ -16,7 +16,7 @@ namespace Tetas.Web.Services
         private const int FirstHour = 8;
         private const int LastHour = 21;
 
-        private static readonly TimeSpan Interval = TimeSpan.FromMinutes(10);
+        private static readonly TimeSpan Interval = TimeSpan.FromMinutes(1);
         private static readonly TimeSpan Ahead = TimeSpan.FromHours(24);
 
         private readonly IServiceScopeFactory _scopes;
@@ -39,7 +39,7 @@ namespace Tetas.Web.Services
                 }
                 catch (Exception ex)
                 {
-                    _logger.LogError(ex, "No se pudieron enviar los recordatorios de tareas.");
+                    _logger.LogError(ex, "No se pudieron enviar los recordatorios.");
                 }
             }
             while (await timer.WaitForNextTickAsync(stoppingToken));
@@ -50,6 +50,8 @@ namespace Tetas.Web.Services
             using var scope = _scopes.CreateScope();
             var assignments = scope.ServiceProvider.GetRequiredService<IAssignment>();
             var notifications = scope.ServiceProvider.GetRequiredService<INotificationService>();
+
+            await notifications.CatchUpAsync(now);
 
             foreach (var assignment in await assignments.GetDueSoonAsync(now, now.Add(Ahead)))
             {

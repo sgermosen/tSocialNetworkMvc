@@ -167,6 +167,9 @@ namespace Tetas.Infraestructure.Migrations
                         .HasMaxLength(500)
                         .HasColumnType("nvarchar(500)");
 
+                    b.Property<DateTime?>("CaughtUpAt")
+                        .HasColumnType("datetime2");
+
                     b.Property<bool>("Closed")
                         .HasColumnType("bit");
 

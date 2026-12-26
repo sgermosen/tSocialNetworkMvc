@@ -134,6 +134,47 @@ namespace Tetas.Repositories.Implementations
             return (recipients, pending.Select(n => n.RecipientId).ToList());
         }
 
+        public async Task<List<MissedModel>> TakeMissedAsync(DateTime now)
+        {
+            var users = await _context.Users.AsNoTracking()
+                .Where(u => u.OfficeHoursEnabled && !u.Closed && _context.Devices.Any(d => d.UserId == u.Id))
+                .ToListAsync();
+            var missed = new List<MissedModel>();
+
+            foreach (var user in users)
+            {
+                if (OfficeHours.LastBreak(user, now) is not { } pause || user.CaughtUpAt >= pause.To)
+                {
+                    continue;
+                }
+
+                var from = user.CaughtUpAt > pause.From ? user.CaughtUpAt.Value : pause.From;
+                var item = new MissedModel
+                {
+                    UserId = user.Id,
+                    Messages = await _context.ChatMessages.CountAsync(m =>
+                        (m.Conversation.FirstUserId == user.Id || m.Conversation.SecondUserId == user.Id)
+                        && m.SenderId != user.Id && m.ReadAt == null && !m.Deleted
+                        && m.SentAt >= from && m.SentAt < pause.To
+                        && !_context.UserBlocks.Any(b => b.BlockerId == user.Id && b.BlockedId == m.SenderId)),
+                    Notices = await _context.Notifications.CountAsync(n =>
+                        n.RecipientId == user.Id && !n.IsRead && n.Kind != NotificationKind.Reaction
+                        && n.CreatedAt >= from && n.CreatedAt < pause.To
+                        && !((n.Kind == NotificationKind.Post || n.Kind == NotificationKind.Comment)
+                             && _context.GroupMembers.Any(m => m.GroupId == n.GroupId && m.UserId == user.Id && m.Muted)))
+                };
+
+                await _context.Users.Where(u => u.Id == user.Id)
+                    .ExecuteUpdateAsync(s => s.SetProperty(u => u.CaughtUpAt, now));
+                if (item.Messages + item.Notices > 0)
+                {
+                    missed.Add(item);
+                }
+            }
+
+            return missed;
+        }
+
         private async Task<List<string>> GetBlockersAsync(List<string> recipients, Notification template)
         {
             return await _context.UserBlocks

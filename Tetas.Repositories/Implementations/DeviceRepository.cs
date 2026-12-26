@@ -69,9 +69,14 @@ namespace Tetas.Repositories.Implementations
                 .Include(d => d.User)
                 .Where(d => notice.UserIds.Contains(d.UserId) && !d.User.Closed);
 
-            devices = notice.MessageId.HasValue
-                ? devices.Where(_ => _context.ChatMessages.Any(m => m.Id == notice.MessageId && m.ReadAt == null && !m.Deleted))
-                : devices.Where(d => _context.Notifications.Any(n => n.RecipientId == d.UserId && n.Url == notice.Url && !n.IsRead));
+            if (notice.MessageId.HasValue)
+            {
+                devices = devices.Where(_ => _context.ChatMessages.Any(m => m.Id == notice.MessageId && m.ReadAt == null && !m.Deleted));
+            }
+            else if (!notice.IsSummary)
+            {
+                devices = devices.Where(d => _context.Notifications.Any(n => n.RecipientId == d.UserId && n.Url == notice.Url && !n.IsRead));
+            }
 
             return await devices.ToListAsync();
         }

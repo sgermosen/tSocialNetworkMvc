@@ -1,5 +1,6 @@
 namespace Tetas.Web.Helpers
 {
+    using System;
     using System.Collections.Generic;
     using System.Threading.Tasks;
     using Tetas.Common.ViewModels;
@@ -22,5 +23,7 @@ namespace Tetas.Web.Helpers
         Task MessageDeletedAsync(ChatMessage message);
 
         Task ClassChangedAsync(long groupId, string userId, bool isMember);
+
+        Task CatchUpAsync(DateTime now);
     }
 }

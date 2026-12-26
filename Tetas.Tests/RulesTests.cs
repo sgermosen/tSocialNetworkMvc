@@ -41,6 +41,16 @@ public class RulesTests
     }
 
     [Fact]
+    public void The_weekend_is_part_of_the_break()
+    {
+        Assert.Equal((Utc(6, 18), Utc(9, 12)), OfficeHours.LastBreak(Teacher(), Utc(9, 12, 5)));
+        Assert.Equal((Utc(2, 18), Utc(3, 12)), OfficeHours.LastBreak(Teacher(), Utc(3, 17)));
+        Assert.Equal((Utc(2, 18), Utc(9, 12)), OfficeHours.LastBreak(Teacher(1), Utc(9, 13)));
+        Assert.Null(OfficeHours.LastBreak(Teacher(), Utc(9, 11)));
+        Assert.Null(OfficeHours.LastBreak(new ApplicationUser(), Utc(9, 13)));
+    }
+
+    [Fact]
     public void An_opening_inside_the_clock_change_is_moved()
     {
         var teacher = Teacher(127, "America/New_York");

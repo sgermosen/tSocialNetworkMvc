@@ -12,8 +12,8 @@ Flutter app for teachers and students. It talks to the API that `Tetas.Web` serv
 - Assignments: hand in text and files, grade, return work to be corrected and share the grade book
   as CSV.
 - Quizzes to practise alone, and live ones with a room code.
-- Private messages between people who share a class. A teacher who sets office hours is not
-  notified outside them.
+- Private messages between people who share a class. Whoever sets office hours is not notified
+  outside them, and gets a summary when they start.
 - Notices about what is new, also when the app is closed if you connect it to Firebase. A noisy
   class can be silenced: homework, grades and announcements still arrive.
 - Report and block people, change your profile and password, delete your account.

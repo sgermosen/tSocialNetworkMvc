@@ -14,6 +14,17 @@ namespace Tetas.Common.ViewModels
         public string Url { get; set; }
 
         public long? MessageId { get; set; }
+
+        public bool IsSummary { get; set; }
+    }
+
+    public class MissedModel
+    {
+        public string UserId { get; set; }
+
+        public int Messages { get; set; }
+
+        public int Notices { get; set; }
     }
 
     public class BrowserForm

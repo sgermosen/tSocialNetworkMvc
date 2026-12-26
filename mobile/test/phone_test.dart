@@ -157,6 +157,16 @@ void main() {
     expect(find.text('Problemas de fracciones, página 42'), findsOneWidget);
   });
 
+  testWidgets('el resumen de lo que llegó abre la lista de mensajes', (tester) async {
+    await TestPhone.open(tester, server: server, notices: notices, preferences: chosen());
+    notices.tapped.add('/tareas/3');
+    await tester.pumpAndSettle();
+    notices.tapped.add('/mensajes');
+    await tester.pumpAndSettle();
+    expect(find.text('Problemas de fracciones, página 42'), findsNothing);
+    expect(find.widgetWithText(AppBar, 'Mensajes'), findsOneWidget);
+  });
+
   testWidgets('el aviso que abrió la app espera a que entre la sesión', (tester) async {
     final waiting = _EarlyTap();
     await TestPhone.open(tester, server: server, notices: waiting, preferences: chosen());

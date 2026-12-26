@@ -216,6 +216,7 @@ namespace Tetas.Web.Services
             user.OfficeDays = (form.Days ?? new System.Collections.Generic.List<int>())
                 .Where(d => d >= 0 && d < 7).Distinct().Sum(d => 1 << d);
             user.TimeZoneId = OfficeHours.FindZone(timeZoneId, _brand.TimeZone).Id;
+            user.CaughtUpAt = DateTime.UtcNow;
             return await _userHelper.UpdateUserAsync(user);
         }
 
