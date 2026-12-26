@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Html;
+using Microsoft.Extensions.Configuration;
 using System.Text.Encodings.Web;
 using Tetas.Domain.Entities;
 using Tetas.Domain.Helpers;
@@ -46,6 +47,24 @@ public class RulesTests
         teacher.OfficeFrom = 2 * 60 + 30;
 
         Assert.Equal(Utc(8, 7, 30), OfficeHours.NextOpening(teacher, Utc(8, 5)));
+    }
+
+    [Theory]
+    [InlineData("Eres una puta", true)]
+    [InlineData("PÚTA!!!", true)]
+    [InlineData("puuuuta", true)]
+    [InlineData("m1erd@", true)]
+    [InlineData("¡Coño!", true)]
+    [InlineData("El volumen del cono", false)]
+    [InlineData("La computadora disputa el cálculo", false)]
+    [InlineData("Níger y Nigeria", false)]
+    [InlineData("", false)]
+    [InlineData(null, false)]
+    public void Only_whole_insults_are_rejected(string? text, bool rejected)
+    {
+        var settings = new ConfigurationBuilder().AddJsonFile(Path.Combine(AppContext.BaseDirectory, "appsettings.json")).Build();
+
+        Assert.Equal(rejected, new WordFilter(settings).Rejects(text));
     }
 
     [Fact]

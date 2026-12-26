@@ -15,6 +15,6 @@
 <div class="empty alone">
     <icon name="@icon" />
     <h1>@title</h1>
-    <p>@text</p>
+    <p>@(Context.Items[Tetas.Web.Controllers.PsBaseController.Reason] ?? text)</p>
     <div class="row"><a class="button" href="/">Ir al inicio</a></div>
 </div>

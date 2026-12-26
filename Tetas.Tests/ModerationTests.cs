@@ -92,6 +92,22 @@ public class ModerationTests : IClassFixture<Classroom>
     }
 
     [Fact]
+    public async Task Insults_are_not_published()
+    {
+        var comment = await _room.PublishAsync(_room.Ana, "¿Quién trae el cono y la esfera?");
+
+        var page = await _room.Luis.PostAsync($"/clases/{_room.ClassId}/publicaciones", ("Body", "Qué PÚTA tarea"));
+        Assert.Contains(WordFilter.Message, page.Expect(HttpStatusCode.BadRequest).Text);
+        Assert.False(_room.App.Query(db => db.Posts.Any(p => p.Body.Contains("PÚTA"))));
+
+        var phone = await Phone.OfAsync(_room.App, _room.Luis);
+        Assert.Equal(WordFilter.Message, (await phone.PostAsync($"posts/{comment}/comments", new { body = "Mierda" })).Expect(HttpStatusCode.BadRequest).Message);
+
+        (await _room.Luis.PostAsync("/cuenta", ("Name", "Luis"), ("Lastname", "Medina"), ("Kind", "Student"), ("Bio", "Coño, soy yo"))).Expect(HttpStatusCode.OK);
+        Assert.Contains(WordFilter.Message, (await new Person(_room.App, "Puto", "Amo").TryRegisterAsync()).Expect(HttpStatusCode.OK).Text);
+    }
+
+    [Fact]
     public async Task Suspending_closes_every_session()
     {
         var troll = await new Person(_room.App, "Tito", "Troll").RegisterAsync(code: _room.Code);

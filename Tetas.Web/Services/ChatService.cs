@@ -16,12 +16,14 @@ namespace Tetas.Web.Services
         private readonly IChat _chats;
         private readonly IFileHelper _files;
         private readonly INotificationService _notifications;
+        private readonly WordFilter _words;
 
-        public ChatService(IChat chats, IFileHelper files, INotificationService notifications)
+        public ChatService(IChat chats, IFileHelper files, INotificationService notifications, WordFilter words)
         {
             _chats = chats;
             _files = files;
             _notifications = notifications;
+            _words = words;
         }
 
         public async Task<List<ConversationModel>> GetConversationsAsync(string userId)
@@ -80,6 +82,11 @@ namespace Tetas.Web.Services
             if (string.IsNullOrWhiteSpace(form.Body) && (files == null || files.Count == 0))
             {
                 return Result<MessageModel>.Invalid("Escribe un mensaje.");
+            }
+
+            if (_words.Rejects(form.Body))
+            {
+                return Result<MessageModel>.Invalid(WordFilter.Message);
             }
 
             var error = _files.Validate(files);

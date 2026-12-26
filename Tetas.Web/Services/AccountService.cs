@@ -28,10 +28,12 @@ namespace Tetas.Web.Services
         private readonly IFileHelper _files;
         private readonly IMailHelper _mailHelper;
         private readonly IHttpContextAccessor _http;
+        private readonly WordFilter _words;
         private readonly BrandOptions _brand;
 
         public AccountService(IUserHelper userHelper, IAccount accounts, IGroup groups, IChat chats, IModeration moderation,
-            IPost posts, IFileHelper files, IMailHelper mailHelper, IHttpContextAccessor http, IOptions<BrandOptions> brand)
+            IPost posts, IFileHelper files, IMailHelper mailHelper, IHttpContextAccessor http, WordFilter words,
+            IOptions<BrandOptions> brand)
         {
             _userHelper = userHelper;
             _accounts = accounts;
@@ -42,6 +44,7 @@ namespace Tetas.Web.Services
             _files = files;
             _mailHelper = mailHelper;
             _http = http;
+            _words = words;
             _brand = brand.Value;
         }
 
@@ -72,6 +75,11 @@ namespace Tetas.Web.Services
 
         public async Task<(IdentityResult Result, ApplicationUser User)> RegisterAsync(RegisterModel model)
         {
+            if (_words.Rejects(model.FirstName, model.LastName))
+            {
+                return (NotAllowed(), null);
+            }
+
             var email = model.Email.Trim();
             var user = new ApplicationUser
             {
@@ -180,8 +188,18 @@ namespace Tetas.Web.Services
             };
         }
 
+        private static IdentityResult NotAllowed()
+        {
+            return IdentityResult.Failed(new IdentityError { Code = nameof(WordFilter), Description = WordFilter.Message });
+        }
+
         public async Task<IdentityResult> UpdateProfileAsync(ApplicationUser user, ProfileForm form)
         {
+            if (_words.Rejects(form.Name, form.Lastname, form.NickName, form.Bio))
+            {
+                return NotAllowed();
+            }
+
             user.Name = form.Name.Trim();
             user.Lastname = form.Lastname.Trim();
             user.NickName = form.NickName?.Trim();

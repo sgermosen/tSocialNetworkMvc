@@ -22,10 +22,11 @@ namespace Tetas.Web.Services
         private readonly IAttachment _attachments;
         private readonly IFileHelper _files;
         private readonly INotificationService _notifications;
+        private readonly WordFilter _words;
         private readonly IConfiguration _configuration;
 
         public PostService(IPost posts, IGroup groups, IModeration moderation, IAttachment attachments,
-            IFileHelper files, INotificationService notifications, IConfiguration configuration)
+            IFileHelper files, INotificationService notifications, WordFilter words, IConfiguration configuration)
         {
             _posts = posts;
             _groups = groups;
@@ -33,6 +34,7 @@ namespace Tetas.Web.Services
             _attachments = attachments;
             _files = files;
             _notifications = notifications;
+            _words = words;
             _configuration = configuration;
         }
 
@@ -122,6 +124,11 @@ namespace Tetas.Web.Services
                 return Result<PostModel>.Invalid("Escribe algo o adjunta un archivo antes de publicar.");
             }
 
+            if (_words.Rejects(form.Name, form.Body))
+            {
+                return Result<PostModel>.Invalid(WordFilter.Message);
+            }
+
             var error = _files.Validate(files);
             if (error != null)
             {
@@ -179,6 +186,11 @@ namespace Tetas.Web.Services
             if (string.IsNullOrWhiteSpace(form.Body) && post.Attachments.Count == 0)
             {
                 return Result<PostModel>.Invalid("La publicación no puede quedar vacía.");
+            }
+
+            if (_words.Rejects(form.Name, form.Body))
+            {
+                return Result<PostModel>.Invalid(WordFilter.Message);
             }
 
             post.Name = form.Name?.Trim() ?? string.Empty;
@@ -270,6 +282,11 @@ namespace Tetas.Web.Services
                 return Result<CommentModel>.Forbidden();
             }
 
+            if (_words.Rejects(form.Body))
+            {
+                return Result<CommentModel>.Invalid(WordFilter.Message);
+            }
+
             var comment = await _posts.AddCommentAsync(new PostComment
             {
                 PostId = id,
@@ -300,6 +317,11 @@ namespace Tetas.Web.Services
             if (comment.OwnerId != userId || (access != null && !access.CanWrite))
             {
                 return Result<CommentModel>.Forbidden("Solo quien escribió el comentario puede editarlo.");
+            }
+
+            if (_words.Rejects(form.Body))
+            {
+                return Result<CommentModel>.Invalid(WordFilter.Message);
             }
 
             comment.Body = form.Body.Trim();

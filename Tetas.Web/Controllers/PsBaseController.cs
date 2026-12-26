@@ -12,6 +12,8 @@ namespace Tetas.Web.Controllers
     [Authorize]
     public class PsBaseController : Controller
     {
+        public const string Reason = "Reason";
+
         protected IUserHelper UserHelper;
 
         public PsBaseController(IUserHelper userHelper)
@@ -45,6 +47,11 @@ namespace Tetas.Web.Controllers
                 };
 
                 return new ContentResult { StatusCode = code, Content = result.Message, ContentType = "text/plain; charset=utf-8" };
+            }
+
+            if (result.Status != ResultStatus.NotFound)
+            {
+                HttpContext.Items[Reason] = result.Message;
             }
 
             return result.Status switch
