@@ -2,8 +2,10 @@ namespace Tetas.Web.Controllers
 {
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
+    using System.IO;
     using System.Security.Claims;
     using System.Threading.Tasks;
+    using Tetas.Domain.Entities;
     using Tetas.Repositories.Contracts;
     using Tetas.Web.Config;
     using Tetas.Web.Helpers;
@@ -13,11 +15,13 @@ namespace Tetas.Web.Controllers
     {
         private readonly IAttachment _attachments;
         private readonly IFileHelper _files;
+        private readonly ITicketHelper _tickets;
 
-        public FilesController(IAttachment attachments, IFileHelper files)
+        public FilesController(IAttachment attachments, IFileHelper files, ITicketHelper tickets)
         {
             _attachments = attachments;
             _files = files;
+            _tickets = tickets;
         }
 
         [HttpGet("/archivos/{key}/{name}")]
@@ -35,10 +39,25 @@ namespace Tetas.Web.Controllers
                 return NotFound();
             }
 
+            return Send(file, stream, descargar);
+        }
+
+        [AllowAnonymous]
+        [HttpGet("/descargas/{ticket}/{name}")]
+        public async Task<IActionResult> DownloadWithTicket(string ticket, string name)
+        {
+            var (key, userId) = _tickets.Read(ticket);
+            var file = key == null ? null : await _attachments.GetReadableAsync(key, userId);
+            var stream = file == null ? null : _files.Open(file.Key);
+            return stream == null ? NotFound() : Send(file, stream, false);
+        }
+
+        private IActionResult Send(Attachment file, Stream stream, bool download)
+        {
             Response.Headers.CacheControl = "private, max-age=86400";
             Response.Headers["Content-Security-Policy"] = "default-src 'none'; style-src 'unsafe-inline'; sandbox";
 
-            var inline = !descargar && (file.ContentType.StartsWith("image/") || file.ContentType.StartsWith("audio/")
+            var inline = !download && (file.ContentType.StartsWith("image/") || file.ContentType.StartsWith("audio/")
                                                                               || file.ContentType.StartsWith("video/")
                                                                               || file.ContentType == "application/pdf");
             if (inline)

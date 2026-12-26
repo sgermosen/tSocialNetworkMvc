@@ -42,6 +42,7 @@ public static class DependeciesContainer
         services.AddScoped<IMailHelper, MailHelper>();
         services.AddScoped<ITokenHelper, TokenHelper>();
         services.AddSingleton<IFileHelper, FileHelper>();
+        services.AddSingleton<ITicketHelper, TicketHelper>();
         services.AddScoped<INotificationService, NotificationService>();
         services.AddScoped<AccountService>();
         services.AddScoped<ClassService>();
