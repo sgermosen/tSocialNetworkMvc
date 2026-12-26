@@ -14,11 +14,14 @@ namespace Tetas.Web.Controllers
     {
         private readonly AccountService _accounts;
         private readonly IModeration _moderation;
+        private readonly ModerationService _reports;
 
-        public PeopleController(IUserHelper userHelper, AccountService accounts, IModeration moderation) : base(userHelper)
+        public PeopleController(IUserHelper userHelper, AccountService accounts, IModeration moderation,
+            ModerationService reports) : base(userHelper)
         {
             _accounts = accounts;
             _moderation = moderation;
+            _reports = reports;
         }
 
         [HttpGet("/personas/{id}")]
@@ -65,9 +68,10 @@ namespace Tetas.Web.Controllers
                 return IsRemote ? InvalidForm() : View("Report", form);
             }
 
-            if (!await _moderation.ReportAsync(form, UserId))
+            var result = await _reports.ReportAsync(form, UserId);
+            if (!result.Succeeded)
             {
-                return Problem(Result.NotFound());
+                return Problem(result);
             }
 
             const string thanks = "Gracias. Vamos a revisarlo y a tomar medidas si hace falta.";

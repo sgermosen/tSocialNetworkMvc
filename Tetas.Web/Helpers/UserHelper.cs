@@ -4,6 +4,8 @@ namespace Tetas.Web.Helpers
     using Domain.Entities;
     using Microsoft.AspNetCore.Identity;
     using System;
+    using System.Collections.Generic;
+    using System.Linq;
     using System.Threading.Tasks;
 
     public class UserHelper : IUserHelper
@@ -145,6 +147,11 @@ namespace Tetas.Web.Helpers
         public async Task<bool> IsUserInRoleAsync(ApplicationUser user, string roleName)
         {
             return await _userManager.IsInRoleAsync(user, roleName);
+        }
+
+        public async Task<List<string>> GetIdsInRoleAsync(string roleName)
+        {
+            return (await _userManager.GetUsersInRoleAsync(roleName)).Select(u => u.Id).ToList();
         }
 
     }

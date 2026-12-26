@@ -16,7 +16,7 @@ namespace Tetas.Repositories.Contracts
 
         Task<List<PersonModel>> GetBlockedUsersAsync(string blockerId);
 
-        Task<bool> ReportAsync(ReportForm form, string reporterId);
+        Task<Report> ReportAsync(ReportForm form, string reporterId);
 
         Task<List<ReportModel>> GetReportsAsync(bool pending, int take);
 

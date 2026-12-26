@@ -191,6 +191,30 @@ void main() {
     expect(find.text('Nueva tarea en Matemáticas: «Decimales»'), findsNothing);
   });
 
+  testWidgets('lo que la app no tiene se abre en la web', (tester) async {
+    final opened = <Object?>[];
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      const MethodChannel('plugins.flutter.io/url_launcher'),
+      (call) async {
+        opened.add((call.arguments as Map<Object?, Object?>)['url']);
+        return true;
+      },
+    );
+    final phone = await TestPhone.open(tester);
+    phone.live.arrived.add(
+      Notice.fromJson({
+        'id': 92,
+        'kind': 'report',
+        'message': 'Denunciaron un comentario de Diego Santos',
+        'url': '/admin',
+      }),
+    );
+    await tester.pump(const Duration(seconds: 1));
+
+    await phone.tap('Denunciaron un comentario de Diego Santos');
+    expect(opened, ['http://servidor.test/admin']);
+  });
+
   testWidgets('silenciar una clase se ve en su portada y se puede deshacer', (tester) async {
     final server = FakeServer.of('leo');
     Map<String, dynamic> room(bool muted) =>

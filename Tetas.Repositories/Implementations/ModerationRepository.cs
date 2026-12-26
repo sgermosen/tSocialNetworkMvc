@@ -66,24 +66,25 @@ namespace Tetas.Repositories.Implementations
             return users.Select(PersonModel.From).OrderBy(p => p.Name).ToList();
         }
 
-        public async Task<bool> ReportAsync(ReportForm form, string reporterId)
+        public async Task<Report> ReportAsync(ReportForm form, string reporterId)
         {
             var report = await BuildReportAsync(form, reporterId);
             if (report == null || report.ReportedUserId == reporterId)
             {
-                return false;
+                return null;
             }
 
-            var already = await _context.Reports.AnyAsync(r => r.ReporterId == reporterId
+            var previous = await _context.Reports.FirstOrDefaultAsync(r => r.ReporterId == reporterId
                 && r.Target == report.Target && r.TargetId == report.TargetId && r.Status == ReportStatus.Pending);
 
-            if (!already)
+            if (previous != null)
             {
-                _context.Reports.Add(report);
-                await _context.SaveChangesAsync();
+                return previous;
             }
 
-            return true;
+            _context.Reports.Add(report);
+            await _context.SaveChangesAsync();
+            return report;
         }
 
         private async Task<Report> BuildReportAsync(ReportForm form, string reporterId)

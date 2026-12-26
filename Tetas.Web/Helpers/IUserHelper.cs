@@ -3,6 +3,7 @@ namespace Tetas.Web.Helpers
     using Common.ViewModels;
     using Domain.Entities;
     using Microsoft.AspNetCore.Identity;
+    using System.Collections.Generic;
     using System.Threading.Tasks;
 
     public interface IUserHelper
@@ -32,6 +33,8 @@ namespace Tetas.Web.Helpers
         Task AddUserToRoleAsync(ApplicationUser user, string roleName);
 
         Task<bool> IsUserInRoleAsync(ApplicationUser user, string roleName);
+
+        Task<List<string>> GetIdsInRoleAsync(string roleName);
 
         Task SuspendAsync(ApplicationUser user);
 

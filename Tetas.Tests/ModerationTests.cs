@@ -72,6 +72,26 @@ public class ModerationTests : IClassFixture<Classroom>
     }
 
     [Fact]
+    public async Task Administrators_know_when_something_is_reported()
+    {
+        var admin = await NewAdminAsync();
+        var post = await _room.PublishAsync(_room.Luis, "Esto molesta a Carla");
+        (string, string?)[] report = [("Target", "Post"), ("TargetId", $"{post}"), ("Reason", "Me molesta")];
+
+        (await _room.Carla.PostAsync("/denunciar", report)).Expect(HttpStatusCode.Redirect);
+
+        Assert.Contains("Denunciaron una publicación de Luis Medina", (await admin.GetAsync("/avisos")).Text);
+        Assert.DoesNotContain("Denunciaron", (await _room.Ana.GetAsync("/avisos")).Text);
+        Assert.DoesNotContain("Carla", _room.App.Query(db => db.Notifications.First(n => n.Kind == NotificationKind.Report).Message));
+
+        await admin.GetAsync("/admin");
+        var id = admin.Id;
+        Assert.True(_room.App.Query(db => db.Notifications.Single(n => n.RecipientId == id).IsRead));
+        (await _room.Carla.PostAsync("/denunciar", report)).Expect(HttpStatusCode.Redirect);
+        Assert.Equal(1, _room.App.Query(db => db.Reports.Count(r => r.TargetId == post.ToString() && r.Target == ReportTarget.Post)));
+    }
+
+    [Fact]
     public async Task Suspending_closes_every_session()
     {
         var troll = await new Person(_room.App, "Tito", "Troll").RegisterAsync(code: _room.Code);

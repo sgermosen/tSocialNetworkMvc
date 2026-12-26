@@ -15,13 +15,15 @@ namespace Tetas.Web.Controllers.Api
 
         private readonly AccountService _accounts;
         private readonly IModeration _moderation;
+        private readonly ModerationService _reports;
         private readonly INotification _notifications;
 
         public PeopleApiController(IUserHelper userHelper, AccountService accounts, IModeration moderation,
-            INotification notifications) : base(userHelper)
+            ModerationService reports, INotification notifications) : base(userHelper)
         {
             _accounts = accounts;
             _moderation = moderation;
+            _reports = reports;
             _notifications = notifications;
         }
 
@@ -51,7 +53,8 @@ namespace Tetas.Web.Controllers.Api
         [EnableRateLimiting(RequestLimits.Sensitive)]
         public async Task<IActionResult> Report(ReportForm form)
         {
-            return await _moderation.ReportAsync(form, UserId) ? NoContent() : Reject(Result.NotFound());
+            var result = await _reports.ReportAsync(form, UserId);
+            return result.Succeeded ? NoContent() : Reject(result);
         }
 
         [HttpGet("notifications")]

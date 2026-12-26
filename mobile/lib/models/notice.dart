@@ -42,6 +42,7 @@ class Notice {
     'joinApproved' => LucideIcons.userCheck,
     'quiz' => LucideIcons.trophy,
     'quizLive' => LucideIcons.radio,
+    'report' => LucideIcons.flag,
     _ => LucideIcons.bell,
   };
 

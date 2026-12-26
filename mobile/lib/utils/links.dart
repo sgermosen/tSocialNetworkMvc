@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
 
 import '../screens/assignment_screen.dart';
 import '../screens/attempt_screen.dart';
@@ -8,6 +9,8 @@ import '../screens/grade_screen.dart';
 import '../screens/live_screen.dart';
 import '../screens/post_screen.dart';
 import '../screens/quiz_screen.dart';
+import '../state/session_state.dart';
+import '../widgets/linked_text.dart';
 import 'navigation.dart';
 
 Widget? screenFor(String address) {
@@ -35,12 +38,19 @@ Widget? screenFor(String address) {
 
 Future<void> openAddress(BuildContext context, String address) async {
   final screen = screenFor(address);
+  if (screen == null) {
+    if (address.startsWith('/')) {
+      await openLink(Uri.parse('${context.read<SessionState>().api.client.server}$address'));
+    }
+    return;
+  }
+
   final isOpen = switch (screen) {
     ChatScreen(:final id) => ChatScreen.openId == id,
     LiveScreen(:final quizId) => LiveScreen.openId == quizId,
     _ => false,
   };
-  if (screen != null && !isOpen) {
+  if (!isOpen) {
     await openScreen<void>(context, screen);
   }
 }

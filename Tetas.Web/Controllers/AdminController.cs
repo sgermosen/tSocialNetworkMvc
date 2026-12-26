@@ -7,6 +7,7 @@ namespace Tetas.Web.Controllers
     using Tetas.Repositories.Contracts;
     using Tetas.Web.Config;
     using Tetas.Web.Helpers;
+    using Tetas.Web.Services;
 
     [Authorize(Roles = ConsoleTasks.AdminRole)]
     public class AdminController : PsBaseController
@@ -15,16 +16,20 @@ namespace Tetas.Web.Controllers
 
         private readonly IModeration _moderation;
         private readonly IAccount _accounts;
+        private readonly INotification _notifications;
 
-        public AdminController(IUserHelper userHelper, IModeration moderation, IAccount accounts) : base(userHelper)
+        public AdminController(IUserHelper userHelper, IModeration moderation, IAccount accounts,
+            INotification notifications) : base(userHelper)
         {
             _moderation = moderation;
             _accounts = accounts;
+            _notifications = notifications;
         }
 
-        [HttpGet("/admin")]
+        [HttpGet(ModerationService.ReportsUrl)]
         public async Task<IActionResult> Index(bool resueltas)
         {
+            await _notifications.MarkTargetReadAsync(UserId, ModerationService.ReportsUrl);
             ViewData["Resolved"] = resueltas;
             ViewData["Pending"] = await _moderation.CountPendingAsync();
             return View(await _moderation.GetReportsAsync(!resueltas, PageSize));

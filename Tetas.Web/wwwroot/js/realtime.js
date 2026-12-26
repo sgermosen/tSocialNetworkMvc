@@ -19,7 +19,8 @@
         joinRequest: 'user-plus',
         joinApproved: 'user-check',
         quiz: 'trophy',
-        quizLive: 'radio'
+        quizLive: 'radio',
+        report: 'flag'
     };
 
     function paint(name, value) {

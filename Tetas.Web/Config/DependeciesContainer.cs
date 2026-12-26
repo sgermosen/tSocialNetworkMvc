@@ -58,6 +58,7 @@ public static class DependeciesContainer
         services.AddScoped<AssignmentService>();
         services.AddScoped<QuizService>();
         services.AddScoped<ChatService>();
+        services.AddScoped<ModerationService>();
         services.AddSingleton<LiveQuizService>();
         services.AddHostedService<ReminderService>();
         services.AddTransient<SeedDb>();

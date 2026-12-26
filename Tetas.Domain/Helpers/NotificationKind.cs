@@ -12,6 +12,7 @@ namespace Tetas.Domain.Helpers
         JoinRequest,
         JoinApproved,
         Quiz,
-        QuizLive
+        QuizLive,
+        Report
     }
 }
