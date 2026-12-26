@@ -306,16 +306,17 @@ button {
 .skip {
     position: absolute;
     left: 12px;
-    top: -60px;
+    top: 0;
     z-index: 100;
     padding: 10px 16px;
     background: var(--pencil);
     color: var(--on-pencil);
     border-radius: 0 0 var(--r) var(--r);
+    transform: translateY(-110%);
 }
 
 .skip:focus {
-    top: 0;
+    transform: none;
 }
 
 .soft {
@@ -490,6 +491,7 @@ button {
 
 .field {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 6px;
 }
 

@@ -70,7 +70,7 @@
     min-height: 54px;
     border-radius: var(--r);
     color: var(--ink-soft);
-    font-size: .8rem;
+    font-size: min(.8rem, 4vw);
     font-weight: 600;
     text-decoration: none;
 }
@@ -904,6 +904,7 @@ a.line:hover {
 
 .empty {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     justify-items: center;
     gap: 10px;
     padding: 44px 22px;
@@ -1163,16 +1164,17 @@ a.line:hover {
 }
 
 .menu .emojis {
-    display: flex;
-    min-width: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(3.9em, 1fr));
     gap: 2px;
+    width: min(22em, 100vw - 24px);
 }
 
 .emojis button {
     display: grid;
+    align-content: start;
     justify-items: center;
     gap: 3px;
-    width: 66px;
     padding: 9px 2px 8px;
     border: 0;
     border-radius: 8px;
@@ -1192,8 +1194,23 @@ a.line:hover {
     line-height: 1.15;
 }
 
+@media (max-width: 999px) {
+    .post .bar {
+        position: relative;
+    }
+
+    .post .bar .menu {
+        position: static;
+    }
+
+    .post .bar .emojis {
+        width: min(22em, 100%);
+    }
+}
+
 .files {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 10px;
     margin-top: 14px;
 }
@@ -1282,6 +1299,7 @@ a.file:hover {
 
 .comments {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 12px;
     margin-top: 6px;
     padding: 12px 0 8px;
@@ -1346,11 +1364,13 @@ a.file:hover {
 .composer.open .extra,
 .composer:focus-within .extra {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 14px;
 }
 
 .picker {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 10px;
 }
 
@@ -1370,6 +1390,7 @@ a.file:hover {
 
 .picked {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 8px;
 }
 
@@ -1382,6 +1403,14 @@ a.file:hover {
     align-items: center;
     gap: 14px;
     padding: 12px 16px;
+}
+
+.person.asks {
+    flex-wrap: wrap;
+}
+
+.person.asks > .grow {
+    flex-basis: 12rem;
 }
 
 .person > .grow > a {
@@ -1472,6 +1501,7 @@ dialog::backdrop {
 
 dialog .inner {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 16px;
     padding: 24px;
 }
@@ -1488,6 +1518,7 @@ dialog .foot {
 }
 
 .table-wrap {
+    position: relative;
     overflow-x: auto;
     border: 1px solid var(--line);
     border-radius: 12px;

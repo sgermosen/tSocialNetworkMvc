@@ -10,6 +10,7 @@ body.open > main {
 
 .open-bar {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
     gap: 10px;
@@ -71,12 +72,13 @@ body.open > main {
 
 .hero .wrap {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 44px;
     padding-block: 44px 60px;
 }
 
 .hero h1 {
-    font-size: clamp(2.5rem, 1.5rem + 4.6vw, 4.5rem);
+    font-size: clamp(min(2.5rem, 12.5vw), min(1.5rem + 4.6vw, 14vw), 4.5rem);
     font-weight: 800;
     line-height: 1.02;
     letter-spacing: -.025em;
@@ -186,6 +188,7 @@ body.open > main {
     left: 6%;
     bottom: 0;
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 2px;
     width: 262px;
     padding: 14px 16px 16px;
@@ -261,6 +264,7 @@ body.open > main {
 
 .split {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 28px;
 }
 
@@ -283,6 +287,7 @@ body.open > main {
 
 .sample {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 10px;
     padding: 22px;
     border: 1px solid var(--line);
@@ -338,12 +343,14 @@ body.open > main {
 
 .closing .wrap {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     justify-items: start;
     gap: 26px;
 }
 
 .steps {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 18px 40px;
     width: 100%;
     counter-reset: paso;
@@ -376,6 +383,7 @@ body.open > main {
 
 .door {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 20px;
     width: min(460px, 100% - 36px);
     margin: 40px auto 60px;
@@ -515,6 +523,7 @@ body.open > main {
     position: relative;
     isolation: isolate;
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     place-items: center;
     padding: 34px 20px;
     border-radius: 6px 16px 16px 6px;
@@ -533,8 +542,10 @@ body.open > main {
 
 .poster .label {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     justify-items: center;
     gap: 10px;
+    overflow-wrap: anywhere;
     width: min(420px, 100%);
     padding: 26px 20px 28px;
     border-radius: 8px;
@@ -594,6 +605,11 @@ body.open > main {
     gap: 20px;
 }
 
+.result > div {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
 .result .pretty {
     margin-top: 10px;
 }
@@ -650,6 +666,7 @@ body.open > main {
 
 .options {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 10px;
     margin-top: 10px;
 }
@@ -704,6 +721,7 @@ html:has(.sticky-actions) {
 
 .bars {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 10px;
 }
 
@@ -1056,6 +1074,7 @@ html:has(.sticky-actions) {
 .profile {
     position: relative;
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     justify-items: center;
     gap: 10px;
     text-align: center;
@@ -1094,6 +1113,7 @@ html:has(.sticky-actions) {
 
 .prose {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 14px;
     width: min(720px, 100% - 36px);
     margin: 44px auto 70px;
@@ -1304,6 +1324,7 @@ html:has(.sticky-actions) {
 
 .ranking {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 8px;
     width: min(620px, 100%);
 }
@@ -1338,6 +1359,7 @@ html:has(.sticky-actions) {
 
 .verdict {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     justify-items: center;
     gap: 8px;
 }

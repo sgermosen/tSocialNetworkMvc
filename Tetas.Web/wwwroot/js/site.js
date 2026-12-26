@@ -626,8 +626,12 @@
         if (!menu.matches || !menu.matches('details.menu[open]')) {
             return;
         }
+        const box = menu.querySelector('.pop');
         menu.classList.remove('up');
-        const pop = menu.querySelector('.pop').getBoundingClientRect();
+        box.style.translate = 'none';
+        const pop = box.getBoundingClientRect();
+        const edge = document.documentElement.clientWidth - 8;
+        box.style.translate = `${pop.right > edge ? edge - pop.right : Math.max(0, 8 - pop.left)}px`;
         const floor = innerHeight - (matchMedia('(min-width: 1000px)').matches ? 8 : 84);
         menu.classList.toggle('up', pop.bottom > floor && menu.getBoundingClientRect().top > pop.height + 70);
     }, true);
