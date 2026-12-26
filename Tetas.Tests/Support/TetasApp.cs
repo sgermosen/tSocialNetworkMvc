@@ -8,6 +8,7 @@ using System.Security.Cryptography;
 using Tetas.Infraestructure;
 using Tetas.Web;
 using Tetas.Web.Helpers;
+using Tetas.Web.Services.Push;
 
 namespace Tetas.Tests.Support;
 
@@ -25,6 +26,8 @@ public class TetasApp : WebApplicationFactory<Program>
             ["ConnectionStrings:SqliteCnn"] = $"Data Source={Path.Combine(_folder, "tetas.db")}",
             ["Storage:Path"] = Path.Combine(_folder, "archivos"),
             ["DataProtection:Path"] = Path.Combine(_folder, "llaves"),
+            ["Push:KeyPath"] = Path.Combine(_folder, "avisos.key"),
+            ["Push:DelaySeconds"] = "0",
             ["Tokens:Key"] = Convert.ToBase64String(RandomNumberGenerator.GetBytes(48)),
             ["Limits:Access"] = "0",
             ["Limits:Sensitive"] = "0",
@@ -44,6 +47,8 @@ public class TetasApp : WebApplicationFactory<Program>
 
     public Mailbox Mailbox { get; } = new();
 
+    public PushOffice PushOffice { get; } = new();
+
     public string FilesFolder => Settings["Storage:Path"];
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
@@ -59,6 +64,7 @@ public class TetasApp : WebApplicationFactory<Program>
         {
             services.RemoveAll<IMailHelper>();
             services.AddSingleton<IMailHelper>(Mailbox);
+            services.AddHttpClient(BrowserPushSender.ClientName).ConfigurePrimaryHttpMessageHandler(() => PushOffice);
         });
     }
 
