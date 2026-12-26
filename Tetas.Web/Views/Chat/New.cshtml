@@ -1,0 +1,39 @@
+@model List<ContactModel>
+@{
+    ViewData["Title"] = "Mensaje nuevo";
+    ViewData["Width"] = "narrow";
+}
+
+<a class="back" href="/mensajes"><icon name="arrow-left" /> Mensajes</a>
+<h1>¿A quién le escribes?</h1>
+<br />
+@if (Model.Count == 0)
+{
+    <div class="empty">
+        <icon name="users-round" />
+        <h2>No hay nadie todavía</h2>
+        <p>Aquí aparecen las personas con las que compartes una clase.</p>
+    </div>
+}
+else
+{
+    <div class="field">
+        <label class="sr" for="buscar">Buscar por nombre</label>
+        <input class="input" id="buscar" type="search" placeholder="Buscar por nombre o clase" data-filter="#contactos" autofocus />
+    </div>
+    <br />
+    <ul class="list" id="contactos">
+        @foreach (var contact in Model)
+        {
+            <li>
+                <form method="post" action="/mensajes/con/@contact.Person.Id">
+                    <button class="line as-row">
+                        <avatar person="contact.Person" />
+                        <span class="grow"><span class="strong">@contact.Person.Name</span><span class="meta">@(contact.Role.IsStaff() ? "Docente" : "Estudiante") · @contact.Classes</span></span>
+                        <icon name="chevron-right" />
+                    </button>
+                </form>
+            </li>
+        }
+    </ul>
+}

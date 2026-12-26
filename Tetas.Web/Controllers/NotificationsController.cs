@@ -1,85 +1,54 @@
 namespace Tetas.Web.Controllers
 {
-    using Helpers;
-    using Microsoft.AspNetCore.Authorization;
+    using Common.ViewModels;
     using Microsoft.AspNetCore.Mvc;
-    using Microsoft.EntityFrameworkCore;
-    using System.Linq;
     using System.Threading.Tasks;
-    using Tetas.Infraestructure;
+    using Tetas.Repositories.Contracts;
+    using Tetas.Web.Helpers;
 
-    [Authorize]
-    public class NotificationsController : Controller
+    public class NotificationsController : PsBaseController
     {
-        private readonly ApplicationDbContext _context;
-        private readonly IUserHelper _userHelper;
+        private const int PageSize = 30;
 
-        public NotificationsController(ApplicationDbContext context, IUserHelper userHelper)
+        private readonly INotification _notifications;
+        private readonly IChat _chats;
+
+        public NotificationsController(IUserHelper userHelper, INotification notifications, IChat chats) : base(userHelper)
         {
-            _context = context;
-            _userHelper = userHelper;
+            _notifications = notifications;
+            _chats = chats;
         }
 
-        private async Task<string> CurrentUserIdAsync()
+        [HttpGet("/avisos")]
+        public async Task<IActionResult> Index(long? antes)
         {
-            var user = await _userHelper.GetUserByEmailAsync(User.Identity.Name);
-            return user?.Id;
+            var items = await _notifications.GetAsync(UserId, antes, PageSize);
+            ViewData["HasMore"] = items.Count == PageSize;
+            return IsRemote ? PartialView("_List", items) : View(items);
         }
 
-        [HttpGet]
-        public async Task<IActionResult> List()
+        [HttpPost("/avisos/leer")]
+        public async Task<IActionResult> ReadAll()
         {
-            var userId = await CurrentUserIdAsync();
-
-            var items = await _context.Notifications
-                .Where(n => n.RecipientId == userId)
-                .OrderByDescending(n => n.CreatedAt)
-                .Take(20)
-                .Select(n => new
-                {
-                    id = n.Id,
-                    actorName = n.ActorName,
-                    message = n.Message,
-                    url = n.Url,
-                    isRead = n.IsRead,
-                    createdAt = n.CreatedAt
-                })
-                .ToListAsync();
-
-            var unread = items.Count(i => !i.isRead);
-
-            return Json(new { unread, items });
+            await _notifications.MarkReadAsync(UserId);
+            return Redirect("/avisos");
         }
 
-        [HttpPost]
-        public async Task<IActionResult> MarkRead(long id)
+        [HttpGet("/avisos/{id:long}")]
+        public async Task<IActionResult> Open(long id, string a)
         {
-            var userId = await CurrentUserIdAsync();
-            var item = await _context.Notifications
-                .FirstOrDefaultAsync(n => n.Id == id && n.RecipientId == userId);
-            if (item == null)
+            await _notifications.MarkReadAsync(UserId, id);
+            return Redirect(Url.IsLocalUrl(a) ? a : "/avisos");
+        }
+
+        [HttpGet("/contadores")]
+        public async Task<IActionResult> Counters()
+        {
+            return Json(new CountersModel
             {
-                return NotFound();
-            }
-
-            item.IsRead = true;
-            await _context.SaveChangesAsync();
-            return Ok();
-        }
-
-        [HttpPost]
-        public async Task<IActionResult> MarkAllRead()
-        {
-            var userId = await CurrentUserIdAsync();
-            var items = await _context.Notifications
-                .Where(n => n.RecipientId == userId && !n.IsRead)
-                .ToListAsync();
-            foreach (var item in items)
-            {
-                item.IsRead = true;
-            }
-            await _context.SaveChangesAsync();
-            return Ok();
+                Messages = await _chats.CountUnreadAsync(UserId),
+                Notifications = await _notifications.CountUnreadAsync(UserId)
+            });
         }
     }
 }

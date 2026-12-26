@@ -1,0 +1,31 @@
+@model MessageModel
+
+<div class="msg @(Model.IsMine ? "mine" : "")" data-message="@Model.Id" data-date="@Clock.ToLocal(Model.SentAt).ToString("yyyy-MM-dd")">
+    @if (Model.Deleted)
+    {
+        <i class="soft">Mensaje eliminado</i>
+    }
+    else
+    {
+        @if (!string.IsNullOrEmpty(Model.Body))
+        {
+            <div class="pretty">@TextHelper.Rich(Model.Body)</div>
+        }
+        <partial name="_Attachments" model="Model.Attachments" />
+    }
+    <span class="stamp">
+        @if (Model.IsMine && !Model.Deleted)
+        {
+            <button class="linklike" type="button" data-delete-message="@Model.Id" data-confirm="¿Borrar este mensaje?" data-detail="Se borra también para la otra persona." data-yes="Borrar">Borrar</button>
+        }
+        else if (!Model.Deleted)
+        {
+            <a href="/denunciar?tipo=message&id=@Model.Id" data-dialog>Denunciar</a>
+        }
+        <time datetime="@Clock.Iso(Model.SentAt)">@Clock.Time(Model.SentAt)</time>
+        @if (Model.IsMine && !Model.Deleted)
+        {
+            <span class="seen" data-seen="@(Model.ReadAt.HasValue ? "true" : "false")"><icon name="check-check" /><span class="sr">@(Model.ReadAt.HasValue ? "Leído" : "Enviado")</span></span>
+        }
+    </span>
+</div>

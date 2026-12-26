@@ -1,0 +1,37 @@
+@model ChatPage
+
+<section class="inbox" data-inbox="@Model.Chat?.Id">
+    <div class="page-head">
+        <h1>Mensajes</h1>
+        <a class="button" href="/mensajes/nuevo"><icon name="square-pen" /> Escribir</a>
+    </div>
+    @if (Model.Conversations.Count == 0)
+    {
+        <div class="empty">
+            <icon name="message-circle" />
+            <h2>Aún no hay conversaciones</h2>
+            <p>Escríbele a tu docente o a tus estudiantes sin compartir tu número.</p>
+        </div>
+    }
+    else
+    {
+        <ul class="list">
+            @foreach (var item in Model.Conversations)
+            {
+                <li>
+                    <a class="line" href="/mensajes/@item.Id" aria-current="@(Model.Chat?.Id == item.Id ? "page" : null)">
+                        <avatar person="item.Person" />
+                        <span class="grow">
+                            <span class="row apart"><span class="strong">@item.Person.Name</span><small class="soft">@Clock.Ago(item.LastMessageAt)</small></span>
+                            <span class="last @(item.Unread > 0 ? "strong" : "soft")">@(item.LastIsMine ? "Tú: " : "")@item.LastMessage</span>
+                        </span>
+                        @if (item.Unread > 0)
+                        {
+                            <span class="badge">@item.Unread</span>
+                        }
+                    </a>
+                </li>
+            }
+        </ul>
+    }
+</section>

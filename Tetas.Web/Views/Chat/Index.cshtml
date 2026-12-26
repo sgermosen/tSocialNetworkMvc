@@ -1,0 +1,68 @@
+@model ChatPage
+@{
+    var chat = Model.Chat;
+    ViewData["Title"] = chat == null ? "Mensajes" : chat.Person.Name;
+    ViewData["Width"] = "chat";
+}
+@section Scripts {
+    @if (chat != null)
+    {
+        <script src="~/js/chat.js" asp-append-version="true" defer></script>
+    }
+}
+
+<div class="talk @(chat == null ? "" : "open-chat")">
+    <partial name="_Inbox" model="Model" />
+
+    @if (chat != null)
+    {
+        <section class="chat" data-chat="@chat.Id" aria-label="Conversación con @chat.Person.Name">
+            <header class="chat-head">
+                <a class="round chat-back" href="/mensajes"><icon name="arrow-left" /><span class="sr">Volver a mensajes</span></a>
+                <a class="row grow who" href="/personas/@chat.Person.Id"><avatar person="chat.Person" /> <span><b>@chat.Person.Name</b>@if (chat.OfficeHours != null) { <small>Atiende @chat.OfficeHours</small> }</span></a>
+                <details class="menu">
+                    <summary class="round"><icon name="ellipsis" /><span class="sr">Opciones</span></summary>
+                    <div class="pop">
+                        <a class="item" href="/personas/@chat.Person.Id"><icon name="user-round" /> Ver perfil</a>
+                        <a class="item red" href="/denunciar?tipo=user&id=@chat.Person.Id" data-dialog><icon name="flag" /> Denunciar</a>
+                        @if (!chat.IsBlocked)
+                        {
+                            <form method="post" action="/personas/@chat.Person.Id/bloquear" data-confirm="¿Bloquear a @chat.Person.Name?" data-detail="No podrá escribirte ni verá tus publicaciones en la comunidad." data-yes="Bloquear">
+                                <button class="item red"><icon name="ban" /> Bloquear</button>
+                            </form>
+                        }
+                    </div>
+                </details>
+            </header>
+            <div class="scroll" data-scroll tabindex="0">
+                <partial name="_Messages" model="chat" />
+            </div>
+            @if (chat.OpensAt.HasValue && chat.CanWrite)
+            {
+                <p class="notice hours"><icon name="moon" /> Fuera de su horario de atención. Puedes escribir: le avisamos @Clock.When(chat.OpensAt.Value).</p>
+            }
+            @if (chat.CanWrite)
+            {
+                <form class="chat-form" method="post" action="/mensajes/@chat.Id" enctype="multipart/form-data" data-chat-form>
+                    <div class="picker" data-files>
+                        <div class="picked"></div>
+                        <div class="reply">
+                            <label class="round" title="Adjuntar"><icon name="paperclip" /><span class="sr">Adjuntar</span><input type="file" name="archivos" multiple /></label>
+                            <label class="sr" for="mensaje">Mensaje</label>
+                            <textarea class="area grow" id="mensaje" name="Body" rows="1" maxlength="4000" data-autosize data-enter placeholder="Escribe un mensaje" autofocus></textarea>
+                            <button class="round send" title="Enviar"><icon name="send" /><span class="sr">Enviar</span></button>
+                        </div>
+                    </div>
+                </form>
+            }
+            else
+            {
+                <p class="notice hours"><icon name="lock" /> @(chat.IsBlocked ? "Bloqueaste a esta persona." : "Ya no comparten una clase, así que no pueden escribirse.")</p>
+            }
+        </section>
+    }
+    else
+    {
+        <section class="chat vacant" aria-hidden="true"><icon name="messages-square" /><p>Elige una conversación</p></section>
+    }
+</div>

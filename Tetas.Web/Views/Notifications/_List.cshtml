@@ -1,0 +1,35 @@
+@model List<NotificationModel>
+@{
+    string IconOf(NotificationKind kind) => kind switch
+    {
+        NotificationKind.Post => "megaphone",
+        NotificationKind.Comment => "message-square",
+        NotificationKind.Reaction => "smile-plus",
+        NotificationKind.Assignment => "clipboard-list",
+        NotificationKind.AssignmentDue => "clock",
+        NotificationKind.Grade => "award",
+        NotificationKind.JoinRequest => "user-plus",
+        NotificationKind.JoinApproved => "user-check",
+        NotificationKind.Quiz => "trophy",
+        NotificationKind.QuizLive => "radio",
+        _ => "bell"
+    };
+}
+
+@foreach (var item in Model)
+{
+    <li>
+        <a class="line @(item.IsRead ? "" : "unread")" href="/avisos/@item.Id?a=@Uri.EscapeDataString(item.Url)">
+            <span class="badge-icon"><icon name="@IconOf(item.Kind)" /></span>
+            <span class="grow">@item.Message<span class="meta"><time datetime="@Clock.Iso(item.CreatedAt)">@Clock.Ago(item.CreatedAt)</time></span></span>
+            @if (!item.IsRead)
+            {
+                <span class="new-dot"><span class="sr">Sin leer</span></span>
+            }
+        </a>
+    </li>
+}
+@if (ViewData["HasMore"] is true)
+{
+    <li class="more"><a class="button plain" data-more href="/avisos?antes=@Model.Last().Id">Ver avisos anteriores</a></li>
+}

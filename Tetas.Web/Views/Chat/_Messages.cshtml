@@ -1,0 +1,19 @@
+@model ChatModel
+@{
+    DateTime? day = null;
+}
+
+@if (Model.HasMore)
+{
+    <div class="more"><button class="button plain" type="button" data-older="/mensajes/@Model.Id/anteriores?antes=@Model.Messages.First().Id">Ver mensajes anteriores</button></div>
+}
+@foreach (var message in Model.Messages)
+{
+    var local = Clock.ToLocal(message.SentAt).Date;
+    if (day != local)
+    {
+        day = local;
+        <p class="day" data-day="@local.ToString("yyyy-MM-dd")">@Clock.Day(message.SentAt)</p>
+    }
+    <partial name="_Message" model="message" />
+}
