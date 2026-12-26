@@ -129,6 +129,20 @@ public class AssignmentTests : IClassFixture<Classroom>
     }
 
     [Fact]
+    public async Task An_archived_class_asks_for_nothing()
+    {
+        const string badge = "title=\"Por entregar\"";
+        var room = await _room.CreateClassAsync(_room.Bruno, "Curso que termina");
+        var student = await new Person(_room.App, "Sara", "Luna").RegisterAsync(code: _room.CodeOf(room));
+        (await _room.Bruno.PostAsync($"/clases/{room}/tareas/nueva", ("Name", "Se quedó pendiente"), ("MaxScore", "10"))).Expect(HttpStatusCode.Redirect);
+        Assert.Contains(badge, (await student.GetAsync($"/clases/{room}")).Text);
+
+        (await _room.Bruno.PostAsync($"/clases/{room}/archivar", ("archivada", "true"))).Expect(HttpStatusCode.Redirect);
+
+        Assert.DoesNotContain(badge, (await student.GetAsync($"/clases/{room}")).Text);
+    }
+
+    [Fact]
     public async Task Students_only_see_their_own_grades()
     {
         var id = await _room.AssignAsync("Notas privadas");

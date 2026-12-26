@@ -79,14 +79,16 @@ namespace Tetas.Repositories.Implementations
                     .Count(x => x.State && !x.Banned && x.MemberType == MemberType.Publisher),
                 UnreadCount = m.Group.Posts
                     .Count(p => p.OwnerId != userId && p.Date >= m.ApplicationDate && !p.Reads.Any(r => r.UserId == userId)),
-                RequestCount = m.MemberType == MemberType.Admin || m.MemberType == MemberType.Moderator
+                RequestCount = !m.Group.Archived && (m.MemberType == MemberType.Admin || m.MemberType == MemberType.Moderator)
                     ? m.Group.GroupMembers.Count(x => !x.State && !x.Banned)
                     : 0,
-                PendingCount = m.MemberType == MemberType.Admin || m.MemberType == MemberType.Moderator
-                    ? m.Group.Assignments.SelectMany(a => a.Submissions).Count(s => s.SubmittedAt != null && s.Score == null)
-                    : m.MemberType == MemberType.Publisher
-                        ? m.Group.Assignments.Count(a => !a.Submissions.Any(s => s.StudentId == userId && (s.SubmittedAt != null || s.Score != null)))
-                        : 0
+                PendingCount = m.Group.Archived
+                    ? 0
+                    : m.MemberType == MemberType.Admin || m.MemberType == MemberType.Moderator
+                        ? m.Group.Assignments.SelectMany(a => a.Submissions).Count(s => s.SubmittedAt != null && s.Score == null)
+                        : m.MemberType == MemberType.Publisher
+                            ? m.Group.Assignments.Count(a => !a.Submissions.Any(s => s.StudentId == userId && (s.SubmittedAt != null || s.Score != null)))
+                            : 0
             });
         }
 
