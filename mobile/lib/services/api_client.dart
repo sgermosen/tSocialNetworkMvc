@@ -56,6 +56,9 @@ class ApiClient {
   Future<dynamic> post(String path, {Object? body, Map<String, Object?>? query}) =>
       _change(() => _json('POST', path, body, query));
 
+  Future<dynamic> postQuietly(String path, {Object? body}) =>
+      _authorized(() => _json('POST', path, body, null));
+
   Future<dynamic> put(String path, {Object? body}) => _change(() => _json('PUT', path, body, null));
 
   Future<dynamic> delete(String path) => _change(() => _json('DELETE', path, null, null));

@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import '../models/assignment.dart';
 import '../models/classroom.dart';
 import '../models/post.dart';
+import '../state/phone_state.dart';
 import '../state/session_state.dart';
 import '../theme.dart';
 import '../utils/dates.dart';
@@ -13,6 +14,7 @@ import '../utils/words.dart';
 import '../widgets/cover.dart';
 import '../widgets/dialogs.dart';
 import '../widgets/lines.dart';
+import '../widgets/phone_card.dart';
 import '../widgets/pieces.dart';
 import '../widgets/post_card.dart';
 import '../widgets/remote_view.dart';
@@ -154,6 +156,7 @@ class _TodayTabState extends State<TodayTab> {
     final practice = today.quizzes.where((q) => !q.isLive).toList();
     return [
       Chalkboard(child: _summary(context, today)),
+      if (context.watch<PhoneState>().isOffered) const PhoneCard(offer: true),
       for (final quiz in live)
         LiveBanner(quiz, title: 'Quiz en vivo: ${quiz.title}', subtitle: quiz.className),
       if (today.toGrade.isNotEmpty)

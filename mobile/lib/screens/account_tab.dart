@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 
 import '../models/session.dart';
 import '../services/api_client.dart';
+import '../state/phone_state.dart';
 import '../state/session_state.dart';
 import '../state/settings_state.dart';
 import '../theme.dart';
@@ -14,6 +15,7 @@ import '../widgets/avatar.dart';
 import '../widgets/dialogs.dart';
 import '../widgets/forms.dart';
 import '../widgets/linked_text.dart';
+import '../widgets/phone_card.dart';
 import '../widgets/pieces.dart';
 import 'blocked_screen.dart';
 import 'delete_account_screen.dart';
@@ -113,6 +115,23 @@ class _AccountTabState extends State<AccountTab> {
     }
   }
 
+  Future<void> _phoneNotices(PhoneState phone) async {
+    if (phone.status != PhoneNotices.on) {
+      await attempt(() => PhoneCard.turnOn(phone));
+      return;
+    }
+    final sure = await confirm(
+      context,
+      title: '¿Desactivar los avisos en este teléfono?',
+      detail: 'Verás lo nuevo solo cuando abras la app.',
+      yes: 'Desactivar',
+      danger: false,
+    );
+    if (sure) {
+      await phone.turnOff();
+    }
+  }
+
   static String _hoursOf(OfficeHours hours) => hours.enabled
       ? 'De ${Dates.clock(hours.from)} a ${Dates.clock(hours.to)}'
       : 'Sin horario: te avisamos siempre';
@@ -121,6 +140,7 @@ class _AccountTabState extends State<AccountTab> {
   Widget build(BuildContext context) {
     final account = context.watch<SessionState>().account;
     final settings = context.watch<SettingsState>();
+    final phone = context.watch<PhoneState>();
     final p = Palette.of(context);
     if (account == null) {
       return const SizedBox.shrink();
@@ -209,6 +229,17 @@ class _AccountTabState extends State<AccountTab> {
                   detail: 'Así te ven en tus clases',
                 ),
                 entry(LucideIcons.pencil, 'Tus datos', () => open(const ProfileFormScreen())),
+                if (phone.status != PhoneNotices.missing)
+                  entry(
+                    LucideIcons.bellRing,
+                    'Avisos en este teléfono',
+                    () => _phoneNotices(phone),
+                    detail: switch (phone.status) {
+                      PhoneNotices.on => 'Activados',
+                      PhoneNotices.blocked => 'Bloqueados en los ajustes del teléfono',
+                      _ => 'Desactivados',
+                    },
+                  ),
                 entry(
                   LucideIcons.moon,
                   'Horario de atención',

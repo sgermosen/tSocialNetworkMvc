@@ -124,6 +124,7 @@ class Site {
   final String? contactEmail;
   final bool canSendMail;
   final bool community;
+  final bool phoneNotices;
 
   const Site({
     required this.name,
@@ -131,6 +132,7 @@ class Site {
     this.contactEmail,
     required this.canSendMail,
     required this.community,
+    required this.phoneNotices,
   });
 
   factory Site.fromJson(Map<String, dynamic> json) => Site(
@@ -139,6 +141,7 @@ class Site {
     contactEmail: json['contactEmail'] as String?,
     canSendMail: json['canSendMail'] as bool? ?? false,
     community: json['community'] as bool? ?? false,
+    phoneNotices: json['phoneNotices'] as bool? ?? false,
   );
 }
 

@@ -5,12 +5,14 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../models/notice.dart';
+import '../state/phone_state.dart';
 import '../state/session_state.dart';
 import '../theme.dart';
 import '../utils/dates.dart';
 import '../utils/links.dart';
 import '../widgets/dialogs.dart';
 import '../widgets/forms.dart';
+import '../widgets/phone_card.dart';
 import '../widgets/pieces.dart';
 import '../widgets/remote_view.dart';
 
@@ -81,27 +83,21 @@ class _NoticesTabState extends State<NoticesTab> {
           remote: _remote,
           builder: (context, items) => PageBody(
             lazy: true,
-            children: items.isEmpty
-                ? const [
-                    EmptyState(
-                      icon: LucideIcons.bell,
-                      title: 'No hay nada nuevo',
-                      text: 'Te avisamos aquí cuando haya tareas, notas, comentarios o solicitudes para entrar a tus clases.',
-                    ),
-                  ]
-                : [
-                    SheetList(
-                      children: [
-                        for (final item in items) _NoticeTile(item, onTap: () => _open(item)),
-                      ],
-                    ),
-                    if (_hasMore)
-                      ActionButton(
-                        'Ver avisos anteriores',
-                        look: ActionLook.plain,
-                        onPressed: _loadMore,
-                      ),
-                  ],
+            children: [
+              if (context.watch<PhoneState>().status != PhoneNotices.missing) const PhoneCard(),
+              if (items.isEmpty)
+                const EmptyState(
+                  icon: LucideIcons.bell,
+                  title: 'No hay nada nuevo',
+                  text: 'Te avisamos aquí cuando haya tareas, notas, comentarios o solicitudes para entrar a tus clases.',
+                )
+              else
+                SheetList(
+                  children: [for (final item in items) _NoticeTile(item, onTap: () => _open(item))],
+                ),
+              if (items.isNotEmpty && _hasMore)
+                ActionButton('Ver avisos anteriores', look: ActionLook.plain, onPressed: _loadMore),
+            ],
           ),
         ),
       ),

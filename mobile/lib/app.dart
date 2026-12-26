@@ -6,7 +6,9 @@ import 'package:provider/provider.dart';
 
 import 'screens/shell_screen.dart';
 import 'screens/welcome_screen.dart';
+import 'services/phone_service.dart';
 import 'state/counters_state.dart';
+import 'state/phone_state.dart';
 import 'state/session_state.dart';
 import 'state/settings_state.dart';
 import 'theme.dart';
@@ -21,8 +23,9 @@ class TetasApp extends StatelessWidget {
 
   final SessionState session;
   final SettingsState settings;
+  final PhoneService phone;
 
-  const TetasApp({super.key, required this.session, required this.settings});
+  const TetasApp({super.key, required this.session, required this.settings, required this.phone});
 
   @override
   Widget build(BuildContext context) {
@@ -31,6 +34,7 @@ class TetasApp extends StatelessWidget {
         ChangeNotifierProvider.value(value: session),
         ChangeNotifierProvider.value(value: settings),
         ChangeNotifierProvider(create: (_) => CountersState(session)),
+        ChangeNotifierProvider(lazy: false, create: (_) => PhoneState(session, settings, phone)),
       ],
       child: Consumer<SettingsState>(
         builder: (context, settings, _) => MaterialApp(

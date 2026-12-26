@@ -7,9 +7,11 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'app.dart';
+import 'config.dart';
 import 'services/api_client.dart';
 import 'services/api_service.dart';
 import 'services/live_service.dart';
+import 'services/phone_service.dart';
 import 'services/session_store.dart';
 import 'state/session_state.dart';
 import 'state/settings_state.dart';
@@ -30,6 +32,6 @@ Future<void> main() async {
   }
   final client = ApiClient(settings.server);
   final session = SessionState(ApiService(client), LiveService(client), store);
-  runApp(TetasApp(session: session, settings: settings));
+  runApp(TetasApp(session: session, settings: settings, phone: PhoneService(AppConfig.firebase)));
   unawaited(session.start());
 }

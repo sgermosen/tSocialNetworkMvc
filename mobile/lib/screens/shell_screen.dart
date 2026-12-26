@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 
 import '../models/notice.dart';
 import '../state/counters_state.dart';
+import '../state/phone_state.dart';
 import '../state/session_state.dart';
 import '../theme.dart';
 import '../utils/links.dart';
@@ -32,6 +33,7 @@ class ShellScreen extends StatefulWidget {
 class _ShellScreenState extends State<ShellScreen> with WidgetsBindingObserver {
   final List<StreamSubscription<Object?>> _subscriptions = [];
   final Set<int> _opened = {0};
+  late final PhoneState _phone = context.read<PhoneState>();
   int _index = 0;
 
   @override
@@ -55,17 +57,20 @@ class _ShellScreenState extends State<ShellScreen> with WidgetsBindingObserver {
       }),
     ]);
 
+    _phone.addListener(_openFromPhone);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final joined = session.takeJoined();
       if (joined != null && mounted) {
         finishJoin(context, joined);
       }
+      _openFromPhone();
     });
   }
 
   @override
   void dispose() {
     NoticeToast.hide();
+    _phone.removeListener(_openFromPhone);
     WidgetsBinding.instance.removeObserver(this);
     for (final subscription in _subscriptions) {
       subscription.cancel();
@@ -79,6 +84,14 @@ class _ShellScreenState extends State<ShellScreen> with WidgetsBindingObserver {
     if (state == AppLifecycleState.resumed) {
       unawaited(session.live.start());
       context.read<CountersState>().refreshSoon();
+      unawaited(_phone.refresh());
+    }
+  }
+
+  void _openFromPhone() {
+    final url = _phone.takeOpened();
+    if (url != null) {
+      openAddress(navigatorKey.currentContext!, url);
     }
   }
 

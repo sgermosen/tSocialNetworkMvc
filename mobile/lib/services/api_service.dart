@@ -101,6 +101,12 @@ class ApiService {
   Future<Account> removePicture() async =>
       Account.fromJson(await client.delete('me/picture') as Json);
 
+  Future<void> addPhone(String installationId) =>
+      client.postQuietly('me/phone', body: {'installationId': installationId});
+
+  Future<void> removePhone(String installationId) =>
+      client.postQuietly('me/phone/remove', body: {'installationId': installationId});
+
   Future<void> sendConfirmation() => client.post('me/confirmation');
 
   Future<void> deleteAccount(String password) =>
@@ -126,9 +132,8 @@ class ApiService {
     return ClassDetail.fromJson(json as Json);
   }
 
-  Future<ClassDetail> muteClass(int id, bool muted) async => ClassDetail.fromJson(
-    await client.post('classes/$id/mute', query: {'muted': muted}) as Json,
-  );
+  Future<ClassDetail> muteClass(int id, bool muted) async =>
+      ClassDetail.fromJson(await client.post('classes/$id/mute', query: {'muted': muted}) as Json);
 
   Future<ClassDetail> archiveClass(int id, bool archived) async => ClassDetail.fromJson(
     await client.post('classes/$id/archive', query: {'archived': archived}) as Json,

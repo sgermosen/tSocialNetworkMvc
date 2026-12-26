@@ -35,7 +35,12 @@ Widget? screenFor(String address) {
 
 Future<void> openAddress(BuildContext context, String address) async {
   final screen = screenFor(address);
-  if (screen != null) {
+  final isOpen = switch (screen) {
+    ChatScreen(:final id) => ChatScreen.openId == id,
+    LiveScreen(:final quizId) => LiveScreen.openId == quizId,
+    _ => false,
+  };
+  if (screen != null && !isOpen) {
     await openScreen<void>(context, screen);
   }
 }

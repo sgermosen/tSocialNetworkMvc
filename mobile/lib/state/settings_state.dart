@@ -8,6 +8,9 @@ class SettingsState extends ChangeNotifier {
   static const _server = 'server';
   static const _draft = 'draft.';
   static const _opened = 'opened';
+  static const _phoneOwner = 'phone.owner';
+  static const _phoneRefused = 'phone.refused';
+  static const _phoneRegistered = 'phone.registered';
 
   final SharedPreferences _preferences;
 
@@ -34,19 +37,34 @@ class SettingsState extends ChangeNotifier {
 
   Future<void> rememberRun() => _preferences.setBool(_opened, true);
 
+  String? get phoneOwner => _preferences.getString(_phoneOwner);
+
+  Future<void> setPhoneOwner(String? personId) => _write(_phoneOwner, personId);
+
+  String? get phoneRefused => _preferences.getString(_phoneRefused);
+
+  Future<void> setPhoneRefused(String? personId) => _write(_phoneRefused, personId);
+
+  bool get phoneRegistered => _preferences.getBool(_phoneRegistered) == true;
+
+  Future<void> setPhoneRegistered(bool value) => _preferences.setBool(_phoneRegistered, value);
+
   String? readDraft(String name) => _preferences.getString('$_draft$name');
 
-  Future<void> saveDraft(String name, String? text) async {
-    if (text == null || text.trim().isEmpty) {
-      await _preferences.remove('$_draft$name');
-    } else {
-      await _preferences.setString('$_draft$name', text);
-    }
-  }
+  Future<void> saveDraft(String name, String? text) =>
+      _write('$_draft$name', text == null || text.trim().isEmpty ? null : text);
 
   Future<void> clearDrafts() async {
     for (final key in _preferences.getKeys().where((key) => key.startsWith(_draft)).toList()) {
       await _preferences.remove(key);
+    }
+  }
+
+  Future<void> _write(String key, String? value) async {
+    if (value == null) {
+      await _preferences.remove(key);
+    } else {
+      await _preferences.setString(key, value);
     }
   }
 }

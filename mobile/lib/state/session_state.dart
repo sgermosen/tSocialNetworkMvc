@@ -19,6 +19,8 @@ class SessionState extends ChangeNotifier {
   Account? account;
   JoinAnswer? joined;
   bool hasCommunity = false;
+  bool phoneNotices = false;
+  Future<void> Function()? beforeLogout;
 
   SessionState(this.api, this.live, this._store) {
     api.client.onSession = _keep;
@@ -77,6 +79,7 @@ class SessionState extends ChangeNotifier {
   }
 
   Future<void> logout() async {
+    await beforeLogout?.call();
     try {
       await api.logout();
     } on ApiException catch (error) {
@@ -121,7 +124,9 @@ class SessionState extends ChangeNotifier {
 
   Future<void> _loadSite() async {
     try {
-      hasCommunity = (await api.getSite()).community;
+      final site = await api.getSite();
+      hasCommunity = site.community;
+      phoneNotices = site.phoneNotices;
       notifyListeners();
     } on ApiException catch (error) {
       debugPrint('Datos del sitio: $error');

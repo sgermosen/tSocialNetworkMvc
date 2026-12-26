@@ -1,71 +1,124 @@
-# Tetas Mobile
+# Tetas mobile
 
-A Flutter client for the Tetas educational social network. It consumes the
-JWT-secured REST API exposed by the `Tetas.Web` project.
+Flutter app for teachers and students. It talks to the API that `Tetas.Web` serves under
+`/api/v1` and gets live updates from its `/hub`.
 
-## Features
+## What it does
 
-- Register and log in (JWT bearer authentication, token persisted on device).
-- Browse the latest posts feed with pull-to-refresh.
-- Open a post to read it and its comments, and add your own comment.
-- Create new posts.
-- Browse the public and joined groups.
-- View your profile and log out.
+- Join a class with a code, a link or the QR the teacher shows, and leave it whenever you want.
+- "Hoy": what is due, what needs grading and what is new, in one screen.
+- The wall of each class, with announcements that record who has read them, files, photos,
+  comments and reactions.
+- Assignments: hand in text and files, grade, return work to be corrected and share the grade book
+  as CSV.
+- Quizzes to practise alone, and live ones with a room code.
+- Private messages between people who share a class. A teacher who sets office hours is not
+  notified outside them.
+- Notices about what is new, also when the app is closed if you connect it to Firebase. A noisy
+  class can be silenced: homework, grades and announcements still arrive.
+- Report and block people, change your profile and password, delete your account.
 
-## Requirements
+It works in light and dark, follows the text size of the phone, reads well with TalkBack and
+VoiceOver, and keeps a draft of what you were writing if you leave a screen.
 
-- Flutter 3.29 or newer (Dart 3.6+).
-- A running instance of `Tetas.Web` (see the repository root README).
+## Run it
 
-## Configure the API base URL
+You need Flutter 3.50 or newer (stable channel) and the web app running:
 
-The app talks to the REST API under `/api`. The default base URL is
-`http://10.0.2.2:5000`, which is how the Android emulator reaches the host
-machine's `localhost:5000`.
+```bash
+dotnet run --project Tetas.Web -- seed-demo
+dotnet run --project Tetas.Web --urls http://0.0.0.0:5000
+```
 
-Override it at build/run time:
+`seed-demo` fills an empty database with two teachers, their classes and their students, and
+prints the password they share.
+
+```bash
+cd mobile
+flutter pub get
+flutter run
+```
+
+A debug build looks for the server at `http://10.0.2.2:5000`, which is how the Android emulator
+reaches your computer. Everywhere else, say where it is:
 
 ```bash
 flutter run --dart-define=TETAS_API_BASE_URL=http://192.168.1.20:5000
 ```
 
-- Android emulator: `http://10.0.2.2:5000`
-- iOS simulator: `http://localhost:5000`
-- Physical device: `http://<your-computer-lan-ip>:5000`
+You can also change it from the app: in debug builds the welcome screen has a "Servidor" button in
+the top corner.
 
-## Run
+## Build it for people
 
-```bash
-cd mobile
-flutter pub get
-flutter run --dart-define=TETAS_API_BASE_URL=http://10.0.2.2:5000
-```
-
-## Store screenshots
-
-With a device/emulator/simulator running and a demo account that has some
-content, capture the store screenshots automatically:
+A release build has no default server, so the address is required, and it must be `https`:
 
 ```bash
-cd mobile
-API=https://api.tudominio.com EMAIL=demo@example.com PASSWORD=Password1 \
-  ./tools/take_screenshots.sh
+flutter build appbundle --release --dart-define=TETAS_API_BASE_URL=https://clases.example.com
+flutter build ipa --release --dart-define=TETAS_API_BASE_URL=https://clases.example.com
 ```
 
-PNGs are written to `mobile/screenshots/` (login, feed, groups, profile,
-notifications). Frame them for the stores as described in `docs/LAUNCH.md` §7.
+Android signs with the keystore described in `android/key.properties`, which git ignores. Without
+that file the build uses the debug key: good to install on your phone, not to publish. The whole
+process, store by store, is in [`docs/LAUNCH.md`](../docs/LAUNCH.md).
 
-## Project structure
+## Notices when the app is closed
+
+Without this the app works the same, and shows what is new while it is open. To make the phone
+ring when it is closed you need a Firebase project (it is free) and the server connected to it, as
+[`docs/LAUNCH.md`](../docs/LAUNCH.md) explains. The app does not use the files Firebase offers to
+download. It takes four values, so nothing of your project ends in this repository:
+
+```json
+{
+  "TETAS_FIREBASE_API_KEY": "",
+  "TETAS_FIREBASE_APP_ID": "",
+  "TETAS_FIREBASE_SENDER_ID": "",
+  "TETAS_FIREBASE_PROJECT_ID": ""
+}
+```
+
+Android and iOS have different values. Save them as `firebase.android.json` and
+`firebase.ios.json`, which git ignores, and build with them:
+
+```bash
+flutter build appbundle --release \
+  --dart-define=TETAS_API_BASE_URL=https://clases.example.com \
+  --dart-define-from-file=firebase.android.json
+```
+
+## Tests
+
+```bash
+flutter analyze
+flutter test
+```
+
+The tests run the whole app against a fake server that answers with `test/fixtures`, recorded from
+a real one. They walk through the main flows as a teacher and as a student, and open every main
+screen in light, dark, small phone, tablet and double-size text, checking that nothing overflows,
+that every control has a label and that it is big enough to tap.
+
+When the API changes, record the answers again from a server with demo data:
+
+```bash
+TETAS_DEMO_PASSWORD='...' dart run tools/record_answers.dart http://localhost:5000
+```
+
+## Where things are
 
 ```
 lib/
-  config.dart              API base URL configuration
-  main.dart                App entry, theme and auth-based routing
-  theme.dart               Teal/amber Material 3 theme (light + dark)
-  models/models.dart       DTO models with JSON parsing
-  services/api_service.dart HTTP client for the REST API
-  state/auth_state.dart    Authentication state (provider ChangeNotifier)
-  widgets/                 Reusable widgets (avatar, post card)
-  screens/                 Login, register, feed, post detail, create post,
-                           groups and profile screens
+  models/     what the API answers
+  services/   HTTP client, API calls, live connection, phone notices and session storage
+  state/      session, counters, phone notices and settings (provider)
+  screens/    one file per screen
+  widgets/    pieces shared by several screens
+  utils/      dates, words, links, navigation
+  theme.dart  colours, type and shapes, the same as the website
+test/         tests, fake server and recorded answers
 ```
+
+## Icons
+
+The artwork is in `assets/icon`. After changing it, run `dart run flutter_launcher_icons`.

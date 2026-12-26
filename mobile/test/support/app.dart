@@ -9,6 +9,7 @@ import 'package:tetas_mobile/models/notice.dart';
 import 'package:tetas_mobile/services/api_client.dart';
 import 'package:tetas_mobile/services/api_service.dart';
 import 'package:tetas_mobile/services/live_service.dart';
+import 'package:tetas_mobile/services/phone_service.dart';
 import 'package:tetas_mobile/services/session_store.dart';
 import 'package:tetas_mobile/state/session_state.dart';
 import 'package:tetas_mobile/state/settings_state.dart';
@@ -46,6 +47,42 @@ class FakeLive extends LiveService {
   Future<void> stop() async {}
 }
 
+class FakeNotices extends PhoneService {
+  final tapped = StreamController<String>.broadcast();
+  bool allowed = true;
+  bool offline = false;
+  int unregistered = 0;
+
+  FakeNotices() : super(null);
+
+  @override
+  bool get isAvailable => true;
+
+  @override
+  Stream<String> get opened => tapped.stream;
+
+  @override
+  Future<void> start() async {}
+
+  @override
+  Future<bool> isAllowed() async => allowed;
+
+  @override
+  Future<bool> askPermission() async => allowed;
+
+  @override
+  Future<String> register() async => 'este-telefono';
+
+  @override
+  Future<bool> unregister() async {
+    if (offline) {
+      return false;
+    }
+    unregistered++;
+    return true;
+  }
+}
+
 class TestPhone {
   final WidgetTester tester;
   final FakeServer server;
@@ -64,6 +101,7 @@ class TestPhone {
     double textScale = 1,
     Brightness brightness = Brightness.light,
     Map<String, Object> preferences = const {},
+    PhoneService? notices,
   }) async {
     tester.view.devicePixelRatio = 1;
     tester.view.physicalSize = size;
@@ -85,7 +123,9 @@ class TestPhone {
     final live = FakeLive(client);
     final session = SessionState(ApiService(client), live, store);
 
-    await tester.pumpWidget(TetasApp(session: session, settings: settings));
+    await tester.pumpWidget(
+      TetasApp(session: session, settings: settings, phone: notices ?? PhoneService(null)),
+    );
     await session.start();
     await tester.pumpAndSettle();
     return TestPhone._(tester, fake, live, store, session);
