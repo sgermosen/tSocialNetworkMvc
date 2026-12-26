@@ -334,7 +334,7 @@ namespace Tetas.Repositories.Implementations
         public async Task<List<Assignment>> GetDueSoonAsync(DateTime from, DateTime until)
         {
             return await _context.Assignments
-                .Include(a => a.Group)
+                .Include(a => a.Group).ThenInclude(g => g.Owner)
                 .Where(a => a.ReminderSentAt == null && a.DueAt != null && a.DueAt > from && a.DueAt <= until
                             && !a.Group.Archived && !a.Group.Deleted)
                 .ToListAsync();

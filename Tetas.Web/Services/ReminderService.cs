@@ -13,6 +13,9 @@ namespace Tetas.Web.Services
 
     public class ReminderService : BackgroundService
     {
+        private const int FirstHour = 8;
+        private const int LastHour = 21;
+
         private static readonly TimeSpan Interval = TimeSpan.FromMinutes(10);
         private static readonly TimeSpan Ahead = TimeSpan.FromHours(24);
 
@@ -32,7 +35,7 @@ namespace Tetas.Web.Services
             {
                 try
                 {
-                    await RunOnceAsync();
+                    await RunOnceAsync(DateTime.UtcNow);
                 }
                 catch (Exception ex)
                 {
@@ -42,15 +45,19 @@ namespace Tetas.Web.Services
             while (await timer.WaitForNextTickAsync(stoppingToken));
         }
 
-        public async Task RunOnceAsync()
+        public async Task RunOnceAsync(DateTime now)
         {
             using var scope = _scopes.CreateScope();
             var assignments = scope.ServiceProvider.GetRequiredService<IAssignment>();
             var notifications = scope.ServiceProvider.GetRequiredService<INotificationService>();
-            var now = DateTime.UtcNow;
 
             foreach (var assignment in await assignments.GetDueSoonAsync(now, now.Add(Ahead)))
             {
+                if (!IsDaytime(assignment.Group.Owner, now))
+                {
+                    continue;
+                }
+
                 var students = await assignments.GetStudentsWithoutWorkAsync(assignment);
                 await notifications.NotifyAsync(students, new Notification
                 {
@@ -62,6 +69,12 @@ namespace Tetas.Web.Services
                 });
                 await assignments.MarkReminderSentAsync(assignment);
             }
+        }
+
+        private static bool IsDaytime(ApplicationUser teacher, DateTime now)
+        {
+            var hour = TimeZoneInfo.ConvertTimeFromUtc(now, OfficeHours.FindZone(teacher?.TimeZoneId)).Hour;
+            return hour >= FirstHour && hour < LastHour;
         }
     }
 }

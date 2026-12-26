@@ -173,14 +173,37 @@ public class AssignmentTests : IClassFixture<Classroom>
     {
         var id = await _room.AssignAsync("Para mañana", DateTime.Now.AddDays(20));
         await _room.Luis.PostAsync($"/tareas/{id}/entregar", ("Body", "Lista"));
-        _room.App.Change(db => db.Assignments.Single(a => a.Id == id).DueAt = DateTime.UtcNow.AddHours(5));
+        var noon = new DateTime(2031, 5, 14, 16, 0, 0, DateTimeKind.Utc);
+        _room.App.Change(db => db.Assignments.Single(a => a.Id == id).DueAt = noon.AddHours(5));
 
-        var reminders = _room.App.Services.GetServices<IHostedService>().OfType<Web.Services.ReminderService>().Single();
-        await reminders.RunOnceAsync();
-        await reminders.RunOnceAsync();
+        await Reminders.RunOnceAsync(noon);
+        await Reminders.RunOnceAsync(noon);
 
-        var reminded = _room.App.Query(db => db.Notifications
-            .Where(n => n.TargetId == id && n.Kind == Domain.Helpers.NotificationKind.AssignmentDue).Select(n => n.Recipient.Email).ToList());
-        Assert.Equal([_room.Carla.Email], reminded);
+        Assert.Equal([_room.Carla.Email], RemindedOf(id));
+    }
+
+    [Fact]
+    public async Task Nobody_is_reminded_in_the_middle_of_the_night()
+    {
+        var id = await _room.AssignAsync("Hasta medianoche", DateTime.Now.AddDays(20));
+        var midnight = new DateTime(2031, 6, 11, 3, 59, 0, DateTimeKind.Utc);
+        _room.App.Change(db => db.Assignments.Single(a => a.Id == id).DueAt = midnight);
+
+        await Reminders.RunOnceAsync(midnight.AddHours(-23.5));
+        await Reminders.RunOnceAsync(midnight.AddHours(-16));
+        Assert.Empty(RemindedOf(id));
+
+        await Reminders.RunOnceAsync(midnight.AddHours(-15.9));
+        Assert.Equal(2, RemindedOf(id).Count);
+    }
+
+    private Web.Services.ReminderService Reminders =>
+        _room.App.Services.GetServices<IHostedService>().OfType<Web.Services.ReminderService>().Single();
+
+    private List<string?> RemindedOf(long id)
+    {
+        return _room.App.Query(db => db.Notifications
+            .Where(n => n.TargetId == id && n.Kind == Domain.Helpers.NotificationKind.AssignmentDue)
+            .Select(n => n.Recipient.Email).ToList());
     }
 }
