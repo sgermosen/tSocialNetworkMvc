@@ -1,13 +1,12 @@
 namespace Tetas.Common.ViewModels
 {
-    using System;
     using System.ComponentModel.DataAnnotations;
 
     public class SessionModel
     {
         public string AccessToken { get; set; }
 
-        public DateTime ExpiresAt { get; set; }
+        public int ExpiresIn { get; set; }
 
         public string RefreshToken { get; set; }
 

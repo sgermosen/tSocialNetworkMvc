@@ -5,6 +5,7 @@ namespace Tetas.Web.Controllers.Api
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.AspNetCore.RateLimiting;
     using Microsoft.Extensions.Options;
+    using System;
     using System.Threading.Tasks;
     using Tetas.Common.ViewModels;
     using Tetas.Domain.Entities;
@@ -127,7 +128,7 @@ namespace Tetas.Web.Controllers.Api
             return new SessionModel
             {
                 AccessToken = tokens.AccessToken,
-                ExpiresAt = tokens.ExpiresAt,
+                ExpiresIn = (int)(tokens.ExpiresAt - DateTime.UtcNow).TotalSeconds,
                 RefreshToken = tokens.RefreshToken,
                 Account = await _accounts.GetPageAsync(user, user.TimeZoneId)
             };
