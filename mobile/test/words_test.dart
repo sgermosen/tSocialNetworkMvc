@@ -1,6 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tetas_mobile/models/assignment.dart';
 import 'package:tetas_mobile/utils/dates.dart';
+import 'package:tetas_mobile/utils/grade_file.dart';
 import 'package:tetas_mobile/utils/words.dart';
+
+import 'support/fake_server.dart';
 
 void main() {
   test('las notas se leen con coma o con punto', () {
@@ -27,6 +31,18 @@ void main() {
   test('tamaño de los archivos', () {
     expect(Words.fileSize(10), '1 KB');
     expect(Words.fileSize(2 * 1024 * 1024 + 300 * 1024), '2.3 MB');
+  });
+
+  test('la hoja de notas no deja pasar fórmulas ni nombres imposibles', () {
+    final book = FakeServer.of('marta').copy<Map<String, dynamic>>('classes/1/grades');
+    (book['rows'] as List).first['student']['name'] = '=HYPERLINK("http://mal.test")';
+
+    final lines = gradesToCsv(Gradebook.fromJson(book)).split('\r\n');
+
+    expect(lines.first, startsWith('\ufeff"Estudiante";"Tabla de equivalencias (10)"'));
+    expect(lines[1], startsWith('"\'=HYPERLINK(""http://mal.test"")";'));
+    expect(gradeFileName('Lectura 5/6', 'A: tarde'), 'Notas de Lectura 5-6 A- tarde.csv');
+    expect(gradeFileName('Lengua', null), 'Notas de Lengua.csv');
   });
 
   test('las fechas del servidor son UTC aunque no lo digan', () {

@@ -302,32 +302,18 @@ class ReactionBar extends StatelessWidget {
   const ReactionBar(this.reactions, {super.key, required this.onReact});
 
   Future<void> _choose(BuildContext context) async {
+    final options = [for (final type in ReactionType.values) _ReactionOption(type)];
     final type = await showModalBottomSheet<ReactionType>(
       context: context,
       builder: (context) => SafeArea(
         child: Padding(
           padding: const EdgeInsets.fromLTRB(12, 0, 12, 18),
-          child: Wrap(
-            alignment: WrapAlignment.center,
-            children: [
-              for (final type in ReactionType.values)
-                InkWell(
-                  borderRadius: BorderRadius.circular(12),
-                  onTap: () => Navigator.pop(context, type),
-                  child: Padding(
-                    padding: const EdgeInsets.all(12),
-                    child: Column(
-                      children: [
-                        ExcludeSemantics(
-                          child: Text(type.emoji, style: const TextStyle(fontSize: 30)),
-                        ),
-                        Text(type.label, style: Theme.of(context).textTheme.bodySmall),
-                      ],
-                    ),
-                  ),
-                ),
-            ],
-          ),
+          child: isRoomy(context)
+              ? Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [for (final option in options) Expanded(child: option)],
+                )
+              : Wrap(alignment: WrapAlignment.center, children: options),
         ),
       ),
     );
@@ -375,6 +361,31 @@ class ReactionBar extends StatelessWidget {
       ],
     );
   }
+}
+
+class _ReactionOption extends StatelessWidget {
+  final ReactionType type;
+
+  const _ReactionOption(this.type);
+
+  @override
+  Widget build(BuildContext context) => InkWell(
+    borderRadius: BorderRadius.circular(12),
+    onTap: () => Navigator.pop(context, type),
+    child: Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 12),
+      child: Column(
+        children: [
+          ExcludeSemantics(child: Text(type.emoji, style: const TextStyle(fontSize: 30))),
+          Text(
+            type.label,
+            textAlign: TextAlign.center,
+            style: Theme.of(context).textTheme.bodySmall,
+          ),
+        ],
+      ),
+    ),
+  );
 }
 
 class CommentTile extends StatefulWidget {

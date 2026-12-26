@@ -328,6 +328,8 @@ class SectionTitle extends StatelessWidget {
   }
 }
 
+bool isRoomy(BuildContext context) => MediaQuery.textScalerOf(context).scale(1) < 1.4;
+
 class ClassDot extends StatelessWidget {
   final String name;
   final String? color;

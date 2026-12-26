@@ -41,15 +41,9 @@ class _ClassGradesState extends State<ClassGrades> {
   }
 
   Future<void> _share(Gradebook book) async {
-    final name = '${widget.item.name} ${widget.item.section ?? ''}'.trim();
-    final file = XFile.fromData(
-      utf8.encode(gradesToCsv(book)),
-      mimeType: 'text/csv',
-      name: 'Notas de $name.csv',
-    );
-    await SharePlus.instance.share(
-      ShareParams(files: [file], fileNameOverrides: ['Notas de $name.csv']),
-    );
+    final name = gradeFileName(widget.item.name, widget.item.section);
+    final file = XFile.fromData(utf8.encode(gradesToCsv(book)), mimeType: 'text/csv', name: name);
+    await SharePlus.instance.share(ShareParams(files: [file], fileNameOverrides: [name]));
   }
 
   @override
@@ -97,14 +91,13 @@ class _ClassGradesState extends State<ClassGrades> {
         ),
       ];
     }
-    final roomy = MediaQuery.textScalerOf(context).scale(1) < 1.4;
     final circle = GradeCircle(value: Words.score(mine.average), total: ' %', big: true);
     const explanation = Text('Tu promedio con las tareas que ya tienen nota.');
     return [
       if (mine.average != null)
         Sheet(
           padding: const EdgeInsets.all(20),
-          child: roomy
+          child: isRoomy(context)
               ? Row(
                   spacing: 18,
                   children: [
@@ -136,27 +129,37 @@ class _MyGrade extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final status = cell?.status ?? WorkStatus.pending;
+    final title = Text(item.title, style: Theme.of(context).textTheme.titleMedium);
+    final result = cell?.score != null
+        ? GradeCircle.score(cell!.score, item.maxScore)
+        : Tag(
+            status.label,
+            tone: status.isBad
+                ? TagTone.red
+                : status == WorkStatus.pending
+                ? TagTone.plain
+                : TagTone.green,
+          );
     return InkWell(
       onTap: () => openScreen<void>(context, AssignmentScreen(id: item.id)),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-        child: Row(
-          children: [
-            Expanded(child: Text(item.title, style: Theme.of(context).textTheme.titleMedium)),
-            const SizedBox(width: 12),
-            if (cell?.score != null)
-              GradeCircle.score(cell!.score, item.maxScore)
-            else
-              Tag(
-                status.label,
-                tone: status.isBad
-                    ? TagTone.red
-                    : status == WorkStatus.pending
-                    ? TagTone.plain
-                    : TagTone.green,
+        child: isRoomy(context)
+            ? Row(
+                spacing: 12,
+                children: [
+                  Expanded(child: title),
+                  result,
+                ],
+              )
+            : Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: 8,
+                children: [
+                  title,
+                  Align(alignment: Alignment.centerLeft, child: result),
+                ],
               ),
-          ],
-        ),
       ),
     );
   }

@@ -1,6 +1,11 @@
 import '../models/assignment.dart';
 import 'words.dart';
 
+String gradeFileName(String name, String? section) {
+  final title = '$name ${section ?? ''}'.replaceAll(RegExp(r'[\\/:*?"<>|\x00-\x1f]+'), '-').trim();
+  return 'Notas de $title.csv';
+}
+
 String gradesToCsv(Gradebook book) {
   final lines = [
     [
