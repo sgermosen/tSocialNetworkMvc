@@ -1,32 +1,56 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
 
-class InitialAvatar extends StatelessWidget {
-  final String name;
+import '../models/person.dart';
+import '../state/session_state.dart';
+
+class Avatar extends StatelessWidget {
+  static const _tones = [
+    Color(0xFF2F6FC4),
+    Color(0xFFA8322B),
+    Color(0xFFA34D13),
+    Color(0xFF7D5B00),
+    Color(0xFF2B7747),
+    Color(0xFF11747A),
+    Color(0xFF6A48A8),
+    Color(0xFFAB3769),
+  ];
+
+  final Person person;
   final double size;
 
-  const InitialAvatar({super.key, required this.name, this.size = 40});
+  const Avatar(this.person, {super.key, this.size = 42});
 
   @override
   Widget build(BuildContext context) {
-    final initial = name.trim().isEmpty ? '?' : name.trim()[0].toUpperCase();
-    return Container(
-      width: size,
-      height: size,
-      alignment: Alignment.center,
-      decoration: const BoxDecoration(
-        shape: BoxShape.circle,
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [Color(0xFFE08A00), Color(0xFF0D9488)],
-        ),
-      ),
+    final picture = person.pictureUrl;
+    final initials = Center(
       child: Text(
-        initial,
+        person.initials,
+        textScaler: TextScaler.noScaling,
         style: TextStyle(
           color: Colors.white,
           fontWeight: FontWeight.w700,
-          fontSize: size * 0.42,
+          fontSize: size * .37,
+          height: 1,
+        ),
+      ),
+    );
+
+    return ExcludeSemantics(
+      child: ClipOval(
+        child: Container(
+          width: size,
+          height: size,
+          color: _tones[person.tone % _tones.length],
+          child: picture == null
+              ? initials
+              : Image.network(
+                  '${context.read<SessionState>().api.client.url(picture)}',
+                  headers: context.read<SessionState>().api.client.imageHeaders,
+                  fit: BoxFit.cover,
+                  errorBuilder: (_, _, _) => initials,
+                ),
         ),
       ),
     );
