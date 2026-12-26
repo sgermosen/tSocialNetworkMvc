@@ -7,7 +7,7 @@ namespace Tetas.Web.Controllers
     using Tetas.Repositories.Contracts;
     using Tetas.Web.Helpers;
 
-    [Authorize(AuthenticationSchemes = "Identity.Application,Bearer")]
+    [Authorize(AuthenticationSchemes = Program.AnySession)]
     public class FilesController : Controller
     {
         private readonly IAttachment _attachments;

@@ -7,7 +7,7 @@ namespace Tetas.Web.Hubs
     using Tetas.Repositories.Contracts;
     using Tetas.Web.Services;
 
-    [Authorize(AuthenticationSchemes = "Identity.Application,Bearer")]
+    [Authorize(AuthenticationSchemes = Program.AnySession)]
     public class AppHub : Hub
     {
         private readonly LiveQuizService _live;

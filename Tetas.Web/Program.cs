@@ -38,6 +38,7 @@ namespace Tetas.Web
     public class Program
     {
         public const string SqliteMigrations = "Tetas.Migrations.Sqlite";
+        public const string AnySession = "AnySession";
         private const string ApiClients = "ApiClients";
 
         public static async Task Main(string[] args)
@@ -121,6 +122,7 @@ namespace Tetas.Web
             EnsurePublicUrl(configuration, environment);
 
             services.AddAuthentication()
+                .AddPolicyScheme(AnySession, null, cfg => cfg.ForwardDefaultSelector = SelectSession)
                 .AddJwtBearer(cfg =>
                 {
                     cfg.TokenValidationParameters = new TokenValidationParameters
@@ -301,6 +303,13 @@ namespace Tetas.Web
         {
             options.PropertyNamingPolicy = JsonNamingPolicy.CamelCase;
             options.Converters.Add(new JsonStringEnumConverter(JsonNamingPolicy.CamelCase));
+        }
+
+        private static string SelectSession(HttpContext context)
+        {
+            var token = context.Request.Headers.Authorization.ToString().StartsWith("Bearer ", StringComparison.OrdinalIgnoreCase)
+                        || (context.Request.Path.StartsWithSegments("/hub") && context.Request.Query.ContainsKey("access_token"));
+            return token ? JwtBearerDefaults.AuthenticationScheme : IdentityConstants.ApplicationScheme;
         }
 
         private static Task ReadHubToken(MessageReceivedContext context)
