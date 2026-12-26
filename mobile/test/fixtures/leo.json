@@ -5,11 +5,11 @@
   "refreshToken": "renovar",
   "account": {
    "person": {
-    "id": "0d11f10e-4ef6-4f63-b701-97b975b64b43",
+    "id": "901ec735-338f-4f70-9240-b8f29a96657a",
     "pictureUrl": null,
     "name": "Leo Castillo",
     "initials": "LC",
-    "tone": 4
+    "tone": 7
    },
    "email": "leo@ejemplo.test",
    "emailConfirmed": true,
@@ -37,7 +37,8 @@
   "url": "http://localhost:5082",
   "contactEmail": "",
   "canSendMail": true,
-  "community": true
+  "community": true,
+  "phoneNotices": false
  },
  "today": {
   "isTeacher": false,
@@ -53,11 +54,11 @@
     "role": "publisher",
     "isStaff": false,
     "owner": {
-     "id": "a1b7ded9-f3ed-4623-b508-7b8c18ef1f8a",
+     "id": "cb9887dc-4a04-4f7b-af3a-4f2c75e1d659",
      "pictureUrl": null,
      "name": "Marta Rosario",
      "initials": "MR",
-     "tone": 5
+     "tone": 0
     },
     "studentCount": 9,
     "pendingCount": 1,
@@ -74,11 +75,11 @@
     "role": "publisher",
     "isStaff": false,
     "owner": {
-     "id": "22f5cd4d-4fd9-4854-a857-ce57beaf3952",
+     "id": "44bb46f9-65e0-43f1-99f4-8bb0b5ec0547",
      "pictureUrl": null,
      "name": "Julio Peña",
      "initials": "JP",
-     "tone": 0
+     "tone": 6
     },
     "studentCount": 9,
     "pendingCount": 1,
@@ -95,11 +96,11 @@
     "role": "publisher",
     "isStaff": false,
     "owner": {
-     "id": "a1b7ded9-f3ed-4623-b508-7b8c18ef1f8a",
+     "id": "cb9887dc-4a04-4f7b-af3a-4f2c75e1d659",
      "pictureUrl": null,
      "name": "Marta Rosario",
      "initials": "MR",
-     "tone": 5
+     "tone": 0
     },
     "studentCount": 9,
     "pendingCount": 0,
@@ -115,7 +116,7 @@
     "groupName": "Historia dominicana",
     "groupColor": "naranja",
     "title": "Línea de tiempo de la Independencia",
-    "createdAt": "2026-12-21T18:03:43.7719891Z",
+    "createdAt": "2026-12-21T19:22:45.760853Z",
     "dueAt": "2026-12-28T22:00:00Z",
     "maxScore": 25,
     "allowLate": true,
@@ -133,7 +134,7 @@
     "groupName": "Ciencias Naturales",
     "groupColor": "verde",
     "title": "Diario de la semilla",
-    "createdAt": "2026-12-16T18:03:43.7719891Z",
+    "createdAt": "2026-12-16T19:22:45.760853Z",
     "dueAt": "2026-12-30T22:00:00Z",
     "maxScore": 30,
     "allowLate": true,
@@ -155,7 +156,7 @@
     "groupColor": "azul",
     "title": "Decimales a toda velocidad",
     "description": "Para jugarlo en vivo, en clase.",
-    "createdAt": "2026-12-26T12:03:43.7719891Z",
+    "createdAt": "2026-12-26T13:22:45.760853Z",
     "published": true,
     "closesAt": null,
     "maxAttempts": 2,
@@ -182,7 +183,7 @@
     "groupColor": "azul",
     "title": "Repaso de fracciones",
     "description": "Cinco preguntas para llegar tranquilos al examen.",
-    "createdAt": "2026-12-22T18:03:43.7719891Z",
+    "createdAt": "2026-12-22T19:22:45.760853Z",
     "published": true,
     "closesAt": null,
     "maxAttempts": 2,
@@ -210,18 +211,18 @@
     "groupName": "Historia dominicana",
     "groupColor": "naranja",
     "owner": {
-     "id": "22f5cd4d-4fd9-4854-a857-ce57beaf3952",
+     "id": "44bb46f9-65e0-43f1-99f4-8bb0b5ec0547",
      "pictureUrl": null,
      "name": "Julio Peña",
      "initials": "JP",
-     "tone": 0
+     "tone": 6
     },
     "ownerIsStaff": true,
     "title": "Visita a la Zona Colonial",
     "body": "Salimos el viernes a las 8:30. Necesito la autorización firmada antes del jueves.",
     "kind": "announcement",
     "pinned": false,
-    "date": "2026-12-25T16:03:43.7719891Z",
+    "date": "2026-12-25T17:22:45.760853Z",
     "updatedDate": null,
     "attachments": [],
     "reactions": [
@@ -254,18 +255,18 @@
     "groupName": "Ciencias Naturales",
     "groupColor": "verde",
     "owner": {
-     "id": "a1b7ded9-f3ed-4623-b508-7b8c18ef1f8a",
+     "id": "cb9887dc-4a04-4f7b-af3a-4f2c75e1d659",
      "pictureUrl": null,
      "name": "Marta Rosario",
      "initials": "MR",
-     "tone": 5
+     "tone": 0
     },
     "ownerIsStaff": true,
     "title": "El frijol ya germinó",
     "body": "Midan su planta hoy y anoten la altura en el diario. El viernes comparamos los resultados.",
     "kind": "announcement",
     "pinned": false,
-    "date": "2026-12-25T18:03:43.7719891Z",
+    "date": "2026-12-25T19:22:45.760853Z",
     "updatedDate": null,
     "attachments": [],
     "reactions": [
@@ -298,18 +299,18 @@
     "groupName": "Matemáticas",
     "groupColor": "azul",
     "owner": {
-     "id": "a1b7ded9-f3ed-4623-b508-7b8c18ef1f8a",
+     "id": "cb9887dc-4a04-4f7b-af3a-4f2c75e1d659",
      "pictureUrl": null,
      "name": "Marta Rosario",
      "initials": "MR",
-     "tone": 5
+     "tone": 0
     },
     "ownerIsStaff": true,
     "title": "Mañana, papel cuadriculado",
     "body": "Vamos a dibujar fracciones, así que traigan papel cuadriculado y tres colores distintos.",
     "kind": "announcement",
     "pinned": false,
-    "date": "2026-12-26T16:03:43.7719891Z",
+    "date": "2026-12-26T17:22:45.760853Z",
     "updatedDate": null,
     "attachments": [],
     "reactions": [
@@ -337,18 +338,18 @@
     "groupName": "Matemáticas",
     "groupColor": "azul",
     "owner": {
-     "id": "12d2ba08-5fc0-4d9c-a256-d4fd2d40e9f1",
+     "id": "070df6cd-1866-4ded-92f6-71229376dbe8",
      "pictureUrl": null,
      "name": "Camila Ortiz",
      "initials": "CO",
-     "tone": 1
+     "tone": 7
     },
     "ownerIsStaff": false,
     "title": null,
     "body": "En el ejercicio 3, ¿hay que simplificar el resultado o se deja así?",
     "kind": "question",
     "pinned": false,
-    "date": "2026-12-25T20:03:43.7719891Z",
+    "date": "2026-12-25T21:22:45.760853Z",
     "updatedDate": null,
     "attachments": [],
     "reactions": [],
@@ -358,15 +359,15 @@
       "id": 1,
       "postId": 3,
       "owner": {
-       "id": "a1b7ded9-f3ed-4623-b508-7b8c18ef1f8a",
+       "id": "cb9887dc-4a04-4f7b-af3a-4f2c75e1d659",
        "pictureUrl": null,
        "name": "Marta Rosario",
        "initials": "MR",
-       "tone": 5
+       "tone": 0
       },
       "ownerIsStaff": true,
       "body": "Siempre simplificado, Camila. Si no se puede simplificar más, lo dejas como está.",
-      "date": "2026-12-25T21:03:43.7719891Z",
+      "date": "2026-12-25T22:22:45.760853Z",
       "updatedDate": null,
       "isMine": false,
       "canDelete": false
@@ -375,15 +376,15 @@
       "id": 2,
       "postId": 3,
       "owner": {
-       "id": "0d11f10e-4ef6-4f63-b701-97b975b64b43",
+       "id": "901ec735-338f-4f70-9240-b8f29a96657a",
        "pictureUrl": null,
        "name": "Leo Castillo",
        "initials": "LC",
-       "tone": 4
+       "tone": 7
       },
       "ownerIsStaff": false,
       "body": "Yo tenía la misma duda, gracias.",
-      "date": "2026-12-25T22:03:43.7719891Z",
+      "date": "2026-12-25T23:22:45.760853Z",
       "updatedDate": null,
       "isMine": true,
       "canDelete": true
@@ -405,39 +406,39 @@
     "groupName": "Matemáticas",
     "groupColor": "azul",
     "owner": {
-     "id": "a1b7ded9-f3ed-4623-b508-7b8c18ef1f8a",
+     "id": "cb9887dc-4a04-4f7b-af3a-4f2c75e1d659",
      "pictureUrl": null,
      "name": "Marta Rosario",
      "initials": "MR",
-     "tone": 5
+     "tone": 0
     },
     "ownerIsStaff": true,
     "title": "Pared de fracciones",
     "body": "Úsala para comparar fracciones de un vistazo. También les dejo la guía con los cinco ejercicios de esta semana.",
     "kind": "material",
     "pinned": false,
-    "date": "2026-12-23T18:03:43.7719891Z",
+    "date": "2026-12-23T19:22:45.760853Z",
     "updatedDate": null,
     "attachments": [
      {
-      "key": "9a1e789938b341d6ac8b1ea0a3f97df0",
+      "key": "704676855a16426483749a97fe2a6c1b",
       "fileName": "pared-de-fracciones.png",
       "contentType": "image/png",
       "size": 66625,
       "width": 1400,
       "height": 980,
       "isImage": true,
-      "url": "/archivos/9a1e789938b341d6ac8b1ea0a3f97df0/pared-de-fracciones.png"
+      "url": "/archivos/704676855a16426483749a97fe2a6c1b/pared-de-fracciones.png"
      },
      {
-      "key": "cd3b4dc811ff48819b6076d020f51e8f",
+      "key": "04fc0a24dbc6461487c3a31633e53680",
       "fileName": "guia-de-fracciones.pdf",
       "contentType": "application/pdf",
       "size": 48593,
       "width": null,
       "height": null,
       "isImage": false,
-      "url": "/archivos/cd3b4dc811ff48819b6076d020f51e8f/guia-de-fracciones.pdf"
+      "url": "/archivos/04fc0a24dbc6461487c3a31633e53680/guia-de-fracciones.pdf"
      }
     ],
     "reactions": [
@@ -470,18 +471,18 @@
     "groupName": "Matemáticas",
     "groupColor": "azul",
     "owner": {
-     "id": "a1b7ded9-f3ed-4623-b508-7b8c18ef1f8a",
+     "id": "cb9887dc-4a04-4f7b-af3a-4f2c75e1d659",
      "pictureUrl": null,
      "name": "Marta Rosario",
      "initials": "MR",
-     "tone": 5
+     "tone": 0
     },
     "ownerIsStaff": true,
     "title": "Bienvenidos a la clase",
     "body": "Por aquí voy a publicar los avisos, el material y las tareas. Si tienes una duda, pregúntala en el muro: seguro alguien más la tiene.",
     "kind": "announcement",
     "pinned": true,
-    "date": "2026-12-14T18:03:43.7719891Z",
+    "date": "2026-12-14T19:22:45.760853Z",
     "updatedDate": null,
     "attachments": [],
     "reactions": [
@@ -525,11 +526,11 @@
    "role": "publisher",
    "isStaff": false,
    "owner": {
-    "id": "a1b7ded9-f3ed-4623-b508-7b8c18ef1f8a",
+    "id": "cb9887dc-4a04-4f7b-af3a-4f2c75e1d659",
     "pictureUrl": null,
     "name": "Marta Rosario",
     "initials": "MR",
-    "tone": 5
+    "tone": 0
    },
    "studentCount": 9,
    "pendingCount": 1,
@@ -546,11 +547,11 @@
    "role": "publisher",
    "isStaff": false,
    "owner": {
-    "id": "22f5cd4d-4fd9-4854-a857-ce57beaf3952",
+    "id": "44bb46f9-65e0-43f1-99f4-8bb0b5ec0547",
     "pictureUrl": null,
     "name": "Julio Peña",
     "initials": "JP",
-    "tone": 0
+    "tone": 6
    },
    "studentCount": 9,
    "pendingCount": 1,
@@ -567,11 +568,11 @@
    "role": "publisher",
    "isStaff": false,
    "owner": {
-    "id": "a1b7ded9-f3ed-4623-b508-7b8c18ef1f8a",
+    "id": "cb9887dc-4a04-4f7b-af3a-4f2c75e1d659",
     "pictureUrl": null,
     "name": "Marta Rosario",
     "initials": "MR",
-    "tone": 5
+    "tone": 0
    },
    "studentCount": 9,
    "pendingCount": 0,
@@ -588,11 +589,11 @@
    "role": "publisher",
    "isStaff": false,
    "owner": {
-    "id": "a1b7ded9-f3ed-4623-b508-7b8c18ef1f8a",
+    "id": "cb9887dc-4a04-4f7b-af3a-4f2c75e1d659",
     "pictureUrl": null,
     "name": "Marta Rosario",
     "initials": "MR",
-    "tone": 5
+    "tone": 0
    },
    "studentCount": 6,
    "pendingCount": 0,
@@ -622,6 +623,7 @@
   "requireApproval": true,
   "studentsCanPost": true,
   "studentsCanMessage": false,
+  "muted": false,
   "isOwner": false,
   "isStudent": true,
   "canPost": true,
@@ -637,11 +639,11 @@
   "role": "publisher",
   "isStaff": false,
   "owner": {
-   "id": "a1b7ded9-f3ed-4623-b508-7b8c18ef1f8a",
+   "id": "cb9887dc-4a04-4f7b-af3a-4f2c75e1d659",
    "pictureUrl": null,
    "name": "Marta Rosario",
    "initials": "MR",
-   "tone": 5
+   "tone": 0
   },
   "studentCount": 9,
   "pendingCount": 0,
@@ -655,18 +657,18 @@
    "groupName": "Matemáticas",
    "groupColor": "azul",
    "owner": {
-    "id": "a1b7ded9-f3ed-4623-b508-7b8c18ef1f8a",
+    "id": "cb9887dc-4a04-4f7b-af3a-4f2c75e1d659",
     "pictureUrl": null,
     "name": "Marta Rosario",
     "initials": "MR",
-    "tone": 5
+    "tone": 0
    },
    "ownerIsStaff": true,
    "title": "Bienvenidos a la clase",
    "body": "Por aquí voy a publicar los avisos, el material y las tareas. Si tienes una duda, pregúntala en el muro: seguro alguien más la tiene.",
    "kind": "announcement",
    "pinned": true,
-   "date": "2026-12-14T18:03:43.7719891Z",
+   "date": "2026-12-14T19:22:45.760853Z",
    "updatedDate": null,
    "attachments": [],
    "reactions": [
@@ -699,18 +701,18 @@
    "groupName": "Matemáticas",
    "groupColor": "azul",
    "owner": {
-    "id": "a1b7ded9-f3ed-4623-b508-7b8c18ef1f8a",
+    "id": "cb9887dc-4a04-4f7b-af3a-4f2c75e1d659",
     "pictureUrl": null,
     "name": "Marta Rosario",
     "initials": "MR",
-    "tone": 5
+    "tone": 0
    },
    "ownerIsStaff": true,
    "title": "Mañana, papel cuadriculado",
    "body": "Vamos a dibujar fracciones, así que traigan papel cuadriculado y tres colores distintos.",
    "kind": "announcement",
    "pinned": false,
-   "date": "2026-12-26T16:03:43.7719891Z",
+   "date": "2026-12-26T17:22:45.760853Z",
    "updatedDate": null,
    "attachments": [],
    "reactions": [
@@ -738,18 +740,18 @@
    "groupName": "Matemáticas",
    "groupColor": "azul",
    "owner": {
-    "id": "12d2ba08-5fc0-4d9c-a256-d4fd2d40e9f1",
+    "id": "070df6cd-1866-4ded-92f6-71229376dbe8",
     "pictureUrl": null,
     "name": "Camila Ortiz",
     "initials": "CO",
-    "tone": 1
+    "tone": 7
    },
    "ownerIsStaff": false,
    "title": null,
    "body": "En el ejercicio 3, ¿hay que simplificar el resultado o se deja así?",
    "kind": "question",
    "pinned": false,
-   "date": "2026-12-25T20:03:43.7719891Z",
+   "date": "2026-12-25T21:22:45.760853Z",
    "updatedDate": null,
    "attachments": [],
    "reactions": [],
@@ -759,15 +761,15 @@
      "id": 1,
      "postId": 3,
      "owner": {
-      "id": "a1b7ded9-f3ed-4623-b508-7b8c18ef1f8a",
+      "id": "cb9887dc-4a04-4f7b-af3a-4f2c75e1d659",
       "pictureUrl": null,
       "name": "Marta Rosario",
       "initials": "MR",
-      "tone": 5
+      "tone": 0
      },
      "ownerIsStaff": true,
      "body": "Siempre simplificado, Camila. Si no se puede simplificar más, lo dejas como está.",
-     "date": "2026-12-25T21:03:43.7719891Z",
+     "date": "2026-12-25T22:22:45.760853Z",
      "updatedDate": null,
      "isMine": false,
      "canDelete": false
@@ -776,15 +778,15 @@
      "id": 2,
      "postId": 3,
      "owner": {
-      "id": "0d11f10e-4ef6-4f63-b701-97b975b64b43",
+      "id": "901ec735-338f-4f70-9240-b8f29a96657a",
       "pictureUrl": null,
       "name": "Leo Castillo",
       "initials": "LC",
-      "tone": 4
+      "tone": 7
      },
      "ownerIsStaff": false,
      "body": "Yo tenía la misma duda, gracias.",
-     "date": "2026-12-25T22:03:43.7719891Z",
+     "date": "2026-12-25T23:22:45.760853Z",
      "updatedDate": null,
      "isMine": true,
      "canDelete": true
@@ -806,39 +808,39 @@
    "groupName": "Matemáticas",
    "groupColor": "azul",
    "owner": {
-    "id": "a1b7ded9-f3ed-4623-b508-7b8c18ef1f8a",
+    "id": "cb9887dc-4a04-4f7b-af3a-4f2c75e1d659",
     "pictureUrl": null,
     "name": "Marta Rosario",
     "initials": "MR",
-    "tone": 5
+    "tone": 0
    },
    "ownerIsStaff": true,
    "title": "Pared de fracciones",
    "body": "Úsala para comparar fracciones de un vistazo. También les dejo la guía con los cinco ejercicios de esta semana.",
    "kind": "material",
    "pinned": false,
-   "date": "2026-12-23T18:03:43.7719891Z",
+   "date": "2026-12-23T19:22:45.760853Z",
    "updatedDate": null,
    "attachments": [
     {
-     "key": "9a1e789938b341d6ac8b1ea0a3f97df0",
+     "key": "704676855a16426483749a97fe2a6c1b",
      "fileName": "pared-de-fracciones.png",
      "contentType": "image/png",
      "size": 66625,
      "width": 1400,
      "height": 980,
      "isImage": true,
-     "url": "/archivos/9a1e789938b341d6ac8b1ea0a3f97df0/pared-de-fracciones.png"
+     "url": "/archivos/704676855a16426483749a97fe2a6c1b/pared-de-fracciones.png"
     },
     {
-     "key": "cd3b4dc811ff48819b6076d020f51e8f",
+     "key": "04fc0a24dbc6461487c3a31633e53680",
      "fileName": "guia-de-fracciones.pdf",
      "contentType": "application/pdf",
      "size": 48593,
      "width": null,
      "height": null,
      "isImage": false,
-     "url": "/archivos/cd3b4dc811ff48819b6076d020f51e8f/guia-de-fracciones.pdf"
+     "url": "/archivos/04fc0a24dbc6461487c3a31633e53680/guia-de-fracciones.pdf"
     }
    ],
    "reactions": [
@@ -873,14 +875,14 @@
    "groupName": "Matemáticas",
    "groupColor": "azul",
    "title": "Problemas de fracciones, página 42",
-   "createdAt": "2026-12-23T18:03:43.7719891Z",
+   "createdAt": "2026-12-23T19:22:45.760853Z",
    "dueAt": "2026-12-28T00:00:00Z",
    "maxScore": 20,
    "allowLate": true,
    "isStaff": false,
    "status": "submitted",
    "score": null,
-   "submittedAt": "2026-12-26T13:03:43.7719891Z",
+   "submittedAt": "2026-12-26T14:22:45.760853Z",
    "studentCount": 0,
    "submittedCount": 0,
    "toGradeCount": 0
@@ -891,14 +893,14 @@
    "groupName": "Matemáticas",
    "groupColor": "azul",
    "title": "La receta a la mitad",
-   "createdAt": "2026-12-17T18:03:43.7719891Z",
-   "dueAt": "2026-12-24T18:03:43.7719891Z",
+   "createdAt": "2026-12-17T19:22:45.760853Z",
+   "dueAt": "2026-12-24T19:22:45.760853Z",
    "maxScore": 20,
    "allowLate": true,
    "isStaff": false,
    "status": "graded",
    "score": 18,
-   "submittedAt": "2026-12-24T12:03:43.7719891Z",
+   "submittedAt": "2026-12-24T13:22:45.760853Z",
    "studentCount": 0,
    "submittedCount": 0,
    "toGradeCount": 0
@@ -909,14 +911,14 @@
    "groupName": "Matemáticas",
    "groupColor": "azul",
    "title": "Tabla de equivalencias",
-   "createdAt": "2026-12-12T18:03:43.7719891Z",
-   "dueAt": "2026-12-18T18:03:43.7719891Z",
+   "createdAt": "2026-12-12T19:22:45.760853Z",
+   "dueAt": "2026-12-18T19:22:45.760853Z",
    "maxScore": 10,
    "allowLate": true,
    "isStaff": false,
    "status": "graded",
    "score": 9,
-   "submittedAt": "2026-12-18T12:03:43.7719891Z",
+   "submittedAt": "2026-12-18T13:22:45.760853Z",
    "studentCount": 0,
    "submittedCount": 0,
    "toGradeCount": 0
@@ -930,7 +932,7 @@
    "groupColor": "azul",
    "title": "Decimales a toda velocidad",
    "description": "Para jugarlo en vivo, en clase.",
-   "createdAt": "2026-12-26T12:03:43.7719891Z",
+   "createdAt": "2026-12-26T13:22:45.760853Z",
    "published": true,
    "closesAt": null,
    "maxAttempts": 2,
@@ -957,7 +959,7 @@
    "groupColor": "azul",
    "title": "Repaso de fracciones",
    "description": "Cinco preguntas para llegar tranquilos al examen.",
-   "createdAt": "2026-12-22T18:03:43.7719891Z",
+   "createdAt": "2026-12-22T19:22:45.760853Z",
    "published": true,
    "closesAt": null,
    "maxAttempts": 2,
@@ -982,43 +984,43 @@
   {
    "id": 1,
    "person": {
-    "id": "a1b7ded9-f3ed-4623-b508-7b8c18ef1f8a",
+    "id": "cb9887dc-4a04-4f7b-af3a-4f2c75e1d659",
     "pictureUrl": null,
     "name": "Marta Rosario",
     "initials": "MR",
-    "tone": 5
+    "tone": 0
    },
    "role": "admin",
    "isOwner": true,
    "pending": false,
    "banned": false,
    "reason": null,
-   "since": "2026-12-26T18:03:45.0301951Z",
+   "since": "2026-12-26T19:22:47.1408616Z",
    "canMessage": true,
    "isMe": false
   },
   {
    "id": 2,
    "person": {
-    "id": "0d11f10e-4ef6-4f63-b701-97b975b64b43",
+    "id": "901ec735-338f-4f70-9240-b8f29a96657a",
     "pictureUrl": null,
     "name": "Leo Castillo",
     "initials": "LC",
-    "tone": 4
+    "tone": 7
    },
    "role": "publisher",
    "isOwner": false,
    "pending": false,
    "banned": false,
    "reason": null,
-   "since": "2026-11-12T18:03:43.7719891Z",
+   "since": "2026-11-12T19:22:45.760853Z",
    "canMessage": false,
    "isMe": true
   },
   {
    "id": 3,
    "person": {
-    "id": "adc30505-8740-4902-bf6f-fc9f5168b046",
+    "id": "04d41698-3669-4fb0-b3b3-48f3091ed9fb",
     "pictureUrl": null,
     "name": "Valentina Cruz",
     "initials": "VC",
@@ -1029,32 +1031,32 @@
    "pending": false,
    "banned": false,
    "reason": null,
-   "since": "2026-11-12T18:03:43.7719891Z",
+   "since": "2026-11-12T19:22:45.760853Z",
    "canMessage": false,
    "isMe": false
   },
   {
    "id": 7,
    "person": {
-    "id": "490931ba-b956-4c20-81b5-d42c833a6e53",
+    "id": "c1b709ba-c800-4345-ab72-5fa2133535a1",
     "pictureUrl": null,
     "name": "Sofía Guzmán",
     "initials": "SG",
-    "tone": 7
+    "tone": 0
    },
    "role": "publisher",
    "isOwner": false,
    "pending": false,
    "banned": false,
    "reason": null,
-   "since": "2026-11-12T18:03:43.7719891Z",
+   "since": "2026-11-12T19:22:45.760853Z",
    "canMessage": false,
    "isMe": false
   },
   {
    "id": 9,
    "person": {
-    "id": "c97deacb-b9f6-4681-b540-9277e8a19867",
+    "id": "5b0db421-7a58-4b85-a402-b6908a0d0130",
     "pictureUrl": null,
     "name": "Isabela Luna",
     "initials": "IL",
@@ -1065,35 +1067,53 @@
    "pending": false,
    "banned": false,
    "reason": null,
-   "since": "2026-11-12T18:03:43.7719891Z",
+   "since": "2026-11-12T19:22:45.760853Z",
    "canMessage": false,
    "isMe": false
   },
   {
    "id": 6,
    "person": {
-    "id": "a39c71cc-4472-4cb5-90a7-e7f3bef66d8d",
+    "id": "ab039213-9a49-47d6-87b7-33bc7359b7f7",
     "pictureUrl": null,
     "name": "Andrés Mejía",
     "initials": "AM",
-    "tone": 0
+    "tone": 6
    },
    "role": "publisher",
    "isOwner": false,
    "pending": false,
    "banned": false,
    "reason": null,
-   "since": "2026-11-12T18:03:43.7719891Z",
+   "since": "2026-11-12T19:22:45.760853Z",
    "canMessage": false,
    "isMe": false
   },
   {
    "id": 5,
    "person": {
-    "id": "12d2ba08-5fc0-4d9c-a256-d4fd2d40e9f1",
+    "id": "070df6cd-1866-4ded-92f6-71229376dbe8",
     "pictureUrl": null,
     "name": "Camila Ortiz",
     "initials": "CO",
+    "tone": 7
+   },
+   "role": "publisher",
+   "isOwner": false,
+   "pending": false,
+   "banned": false,
+   "reason": null,
+   "since": "2026-11-12T19:22:45.760853Z",
+   "canMessage": false,
+   "isMe": false
+  },
+  {
+   "id": 8,
+   "person": {
+    "id": "451e22bf-615c-48af-b960-ff1490045624",
+    "pictureUrl": null,
+    "name": "Mateo Rivas",
+    "initials": "MR",
     "tone": 1
    },
    "role": "publisher",
@@ -1101,61 +1121,43 @@
    "pending": false,
    "banned": false,
    "reason": null,
-   "since": "2026-11-12T18:03:43.7719891Z",
-   "canMessage": false,
-   "isMe": false
-  },
-  {
-   "id": 8,
-   "person": {
-    "id": "03107f8c-ba1d-454a-98cc-4107bf6f8475",
-    "pictureUrl": null,
-    "name": "Mateo Rivas",
-    "initials": "MR",
-    "tone": 5
-   },
-   "role": "publisher",
-   "isOwner": false,
-   "pending": false,
-   "banned": false,
-   "reason": null,
-   "since": "2026-11-12T18:03:43.7719891Z",
+   "since": "2026-11-12T19:22:45.760853Z",
    "canMessage": false,
    "isMe": false
   },
   {
    "id": 4,
    "person": {
-    "id": "b4a928a4-3210-4aea-ad06-ce003baf64c3",
+    "id": "b6ddf9aa-61b7-4ac8-96d7-c07ec9ab0bec",
     "pictureUrl": null,
     "name": "Diego Santana",
     "initials": "DS",
-    "tone": 3
+    "tone": 7
    },
    "role": "publisher",
    "isOwner": false,
    "pending": false,
    "banned": false,
    "reason": null,
-   "since": "2026-11-12T18:03:43.7719891Z",
+   "since": "2026-11-12T19:22:45.760853Z",
    "canMessage": false,
    "isMe": false
   },
   {
    "id": 10,
    "person": {
-    "id": "0b1f00d8-bcea-40c0-a048-c6bcf85b77a6",
+    "id": "7ad2248e-1a13-4f9b-9e08-315e40547b41",
     "pictureUrl": null,
     "name": "Samuel Tejada",
     "initials": "ST",
-    "tone": 0
+    "tone": 7
    },
    "role": "publisher",
    "isOwner": false,
    "pending": false,
    "banned": false,
    "reason": null,
-   "since": "2026-11-12T18:03:43.7719891Z",
+   "since": "2026-11-12T19:22:45.760853Z",
    "canMessage": false,
    "isMe": false
   }
@@ -1169,7 +1171,7 @@
     "groupColor": null,
     "title": "Tabla de equivalencias",
     "createdAt": "0001-01-01T00:00:00",
-    "dueAt": "2026-12-18T18:03:43.7719891Z",
+    "dueAt": "2026-12-18T19:22:45.760853Z",
     "maxScore": 10,
     "allowLate": false,
     "isStaff": false,
@@ -1187,7 +1189,7 @@
     "groupColor": null,
     "title": "La receta a la mitad",
     "createdAt": "0001-01-01T00:00:00",
-    "dueAt": "2026-12-24T18:03:43.7719891Z",
+    "dueAt": "2026-12-24T19:22:45.760853Z",
     "maxScore": 20,
     "allowLate": false,
     "isStaff": false,
@@ -1220,11 +1222,11 @@
   "rows": [
    {
     "student": {
-     "id": "0d11f10e-4ef6-4f63-b701-97b975b64b43",
+     "id": "901ec735-338f-4f70-9240-b8f29a96657a",
      "pictureUrl": null,
      "name": "Leo Castillo",
      "initials": "LC",
-     "tone": 4
+     "tone": 7
     },
     "cells": {
      "1": {
@@ -1252,6 +1254,7 @@
   "requireApproval": false,
   "studentsCanPost": true,
   "studentsCanMessage": false,
+  "muted": false,
   "isOwner": false,
   "isStudent": true,
   "canPost": true,
@@ -1267,11 +1270,11 @@
   "role": "publisher",
   "isStaff": false,
   "owner": {
-   "id": "a1b7ded9-f3ed-4623-b508-7b8c18ef1f8a",
+   "id": "cb9887dc-4a04-4f7b-af3a-4f2c75e1d659",
    "pictureUrl": null,
    "name": "Marta Rosario",
    "initials": "MR",
-   "tone": 5
+   "tone": 0
   },
   "studentCount": 9,
   "pendingCount": 1,
@@ -1284,18 +1287,18 @@
   "groupName": "Matemáticas",
   "groupColor": "azul",
   "owner": {
-   "id": "a1b7ded9-f3ed-4623-b508-7b8c18ef1f8a",
+   "id": "cb9887dc-4a04-4f7b-af3a-4f2c75e1d659",
    "pictureUrl": null,
    "name": "Marta Rosario",
    "initials": "MR",
-   "tone": 5
+   "tone": 0
   },
   "ownerIsStaff": true,
   "title": "Bienvenidos a la clase",
   "body": "Por aquí voy a publicar los avisos, el material y las tareas. Si tienes una duda, pregúntala en el muro: seguro alguien más la tiene.",
   "kind": "announcement",
   "pinned": true,
-  "date": "2026-12-14T18:03:43.7719891Z",
+  "date": "2026-12-14T19:22:45.760853Z",
   "updatedDate": null,
   "attachments": [],
   "reactions": [
@@ -1329,18 +1332,18 @@
    "groupName": null,
    "groupColor": null,
    "owner": {
-    "id": "22f5cd4d-4fd9-4854-a857-ce57beaf3952",
+    "id": "44bb46f9-65e0-43f1-99f4-8bb0b5ec0547",
     "pictureUrl": null,
     "name": "Julio Peña",
     "initials": "JP",
-    "tone": 0
+    "tone": 6
    },
    "ownerIsStaff": false,
    "title": null,
    "body": "¿Alguien ha probado hacer la línea de tiempo con cuerdas y tarjetas en el patio? A mis estudiantes les encantó y lo recordaron en el examen.",
    "kind": "general",
    "pinned": false,
-   "date": "2026-12-24T18:03:43.7719891Z",
+   "date": "2026-12-24T19:22:45.760853Z",
    "updatedDate": null,
    "attachments": [],
    "reactions": [],
@@ -1350,15 +1353,15 @@
      "id": 3,
      "postId": 7,
      "owner": {
-      "id": "a1b7ded9-f3ed-4623-b508-7b8c18ef1f8a",
+      "id": "cb9887dc-4a04-4f7b-af3a-4f2c75e1d659",
       "pictureUrl": null,
       "name": "Marta Rosario",
       "initials": "MR",
-      "tone": 5
+      "tone": 0
      },
      "ownerIsStaff": false,
      "body": "¡Qué buena idea! Lo voy a copiar para el ciclo del agua.",
-     "date": "2026-12-25T18:03:43.7719891Z",
+     "date": "2026-12-25T19:22:45.760853Z",
      "updatedDate": null,
      "isMine": false,
      "canDelete": false
@@ -1382,7 +1385,7 @@
   "groupColor": "azul",
   "title": "Repaso de fracciones",
   "description": "Cinco preguntas para llegar tranquilos al examen.",
-  "createdAt": "2026-12-22T18:03:43.7719891Z",
+  "createdAt": "2026-12-22T19:22:45.760853Z",
   "published": true,
   "closesAt": null,
   "maxAttempts": 2,
@@ -1406,40 +1409,40 @@
   {
    "id": 1,
    "person": {
-    "id": "a1b7ded9-f3ed-4623-b508-7b8c18ef1f8a",
+    "id": "cb9887dc-4a04-4f7b-af3a-4f2c75e1d659",
     "pictureUrl": null,
     "name": "Marta Rosario",
     "initials": "MR",
-    "tone": 5
+    "tone": 0
    },
    "lastMessage": "Perfecto, ya la subí. ¡Gracias!",
    "lastIsMine": true,
-   "lastMessageAt": "2026-12-26T13:03:43.7719891Z",
+   "lastMessageAt": "2026-12-26T14:22:45.760853Z",
    "unread": 0
   },
   {
    "id": 3,
    "person": {
-    "id": "22f5cd4d-4fd9-4854-a857-ce57beaf3952",
+    "id": "44bb46f9-65e0-43f1-99f4-8bb0b5ec0547",
     "pictureUrl": null,
     "name": "Julio Peña",
     "initials": "JP",
-    "tone": 0
+    "tone": 6
    },
    "lastMessage": "Mi mamá la firma hoy y se la llevo mañana.",
    "lastIsMine": true,
-   "lastMessageAt": "2026-12-25T17:33:43.7719891Z",
+   "lastMessageAt": "2026-12-25T18:52:45.760853Z",
    "unread": 0
   }
  ],
  "chats/1": {
   "id": 1,
   "person": {
-   "id": "a1b7ded9-f3ed-4623-b508-7b8c18ef1f8a",
+   "id": "cb9887dc-4a04-4f7b-af3a-4f2c75e1d659",
    "pictureUrl": null,
    "name": "Marta Rosario",
    "initials": "MR",
-   "tone": 5
+   "tone": 0
   },
   "canWrite": true,
   "isBlocked": false,
@@ -1450,33 +1453,33 @@
    {
     "id": 1,
     "conversationId": 1,
-    "senderId": "0d11f10e-4ef6-4f63-b701-97b975b64b43",
+    "senderId": "901ec735-338f-4f70-9240-b8f29a96657a",
     "isMine": true,
     "body": "Profe, ¿puedo entregar el ejercicio 4 con un dibujo?",
-    "sentAt": "2026-12-25T12:03:43.7719891Z",
-    "readAt": "2026-12-25T12:09:43.7719892Z",
+    "sentAt": "2026-12-25T13:22:45.760853Z",
+    "readAt": "2026-12-25T13:28:45.7608531Z",
     "deleted": false,
     "attachments": []
    },
    {
     "id": 2,
     "conversationId": 1,
-    "senderId": "a1b7ded9-f3ed-4623-b508-7b8c18ef1f8a",
+    "senderId": "cb9887dc-4a04-4f7b-af3a-4f2c75e1d659",
     "isMine": false,
     "body": "Claro que sí, Leo. Pero escribe también la operación.",
-    "sentAt": "2026-12-25T12:15:43.7719891Z",
-    "readAt": "2026-12-25T12:21:43.7719892Z",
+    "sentAt": "2026-12-25T13:34:45.760853Z",
+    "readAt": "2026-12-25T13:40:45.7608531Z",
     "deleted": false,
     "attachments": []
    },
    {
     "id": 3,
     "conversationId": 1,
-    "senderId": "0d11f10e-4ef6-4f63-b701-97b975b64b43",
+    "senderId": "901ec735-338f-4f70-9240-b8f29a96657a",
     "isMine": true,
     "body": "Perfecto, ya la subí. ¡Gracias!",
-    "sentAt": "2026-12-26T13:03:43.7719891Z",
-    "readAt": "2026-12-26T13:09:43.7719891Z",
+    "sentAt": "2026-12-26T14:22:45.760853Z",
+    "readAt": "2026-12-26T14:28:45.760853Z",
     "deleted": false,
     "attachments": []
    }
@@ -1485,22 +1488,22 @@
  "contacts": [
   {
    "person": {
-    "id": "22f5cd4d-4fd9-4854-a857-ce57beaf3952",
+    "id": "44bb46f9-65e0-43f1-99f4-8bb0b5ec0547",
     "pictureUrl": null,
     "name": "Julio Peña",
     "initials": "JP",
-    "tone": 0
+    "tone": 6
    },
    "role": "admin",
    "classes": "Historia dominicana"
   },
   {
    "person": {
-    "id": "a1b7ded9-f3ed-4623-b508-7b8c18ef1f8a",
+    "id": "cb9887dc-4a04-4f7b-af3a-4f2c75e1d659",
     "pictureUrl": null,
     "name": "Marta Rosario",
     "initials": "MR",
-    "tone": 5
+    "tone": 0
    },
    "role": "admin",
    "classes": "Ciencias Naturales, Matemáticas"
@@ -1508,30 +1511,30 @@
  ],
  "notifications": [
   {
-   "id": 4,
+   "id": 3,
    "kind": "quiz",
    "actor": {
-    "id": "a1b7ded9-f3ed-4623-b508-7b8c18ef1f8a",
+    "id": "cb9887dc-4a04-4f7b-af3a-4f2c75e1d659",
     "pictureUrl": null,
     "name": "Marta Rosario",
     "initials": "MR",
-    "tone": 5
+    "tone": 0
    },
    "message": "Nuevo quiz en Matemáticas: «Decimales a toda velocidad»",
    "url": "/quizzes/2",
    "groupId": 1,
    "targetId": null,
    "isRead": false,
-   "createdAt": "2026-12-26T12:03:43.7719891Z"
+   "createdAt": "2026-12-26T13:22:45.760853Z"
   }
  ],
  "me": {
   "person": {
-   "id": "0d11f10e-4ef6-4f63-b701-97b975b64b43",
+   "id": "901ec735-338f-4f70-9240-b8f29a96657a",
    "pictureUrl": null,
    "name": "Leo Castillo",
    "initials": "LC",
-   "tone": 4
+   "tone": 7
   },
   "email": "leo@ejemplo.test",
   "emailConfirmed": true,
@@ -1555,39 +1558,40 @@
  "assignments/3": {
   "instructions": "Resuelve los cinco ejercicios en tu cuaderno y sube una foto donde se lea bien.",
   "owner": {
-   "id": "a1b7ded9-f3ed-4623-b508-7b8c18ef1f8a",
+   "id": "cb9887dc-4a04-4f7b-af3a-4f2c75e1d659",
    "pictureUrl": null,
    "name": "Marta Rosario",
    "initials": "MR",
-   "tone": 5
+   "tone": 0
   },
   "attachments": [],
   "mySubmission": {
    "id": 18,
    "student": {
-    "id": "0d11f10e-4ef6-4f63-b701-97b975b64b43",
+    "id": "901ec735-338f-4f70-9240-b8f29a96657a",
     "pictureUrl": null,
     "name": "Leo Castillo",
     "initials": "LC",
-    "tone": 4
+    "tone": 7
    },
    "body": "Aquí está mi tarea. El 4 lo hice con un dibujo.",
-   "submittedAt": "2026-12-26T13:03:43.7719891Z",
+   "submittedAt": "2026-12-26T14:22:45.760853Z",
    "status": "submitted",
    "score": null,
    "feedback": null,
    "gradedAt": null,
    "gradedBy": null,
+   "isNewVersion": false,
    "attachments": [
     {
-     "key": "8609d4e98edd4ffaa75e7ce9fd39402c",
+     "key": "4a31cc36fce3446690b36f262581dca1",
      "fileName": "cuaderno.jpg",
      "contentType": "image/jpeg",
      "size": 118824,
      "width": 1080,
      "height": 1440,
      "isImage": true,
-     "url": "/archivos/8609d4e98edd4ffaa75e7ce9fd39402c/cuaderno.jpg"
+     "url": "/archivos/4a31cc36fce3446690b36f262581dca1/cuaderno.jpg"
     }
    ]
   },
@@ -1599,14 +1603,14 @@
   "groupName": "Matemáticas",
   "groupColor": "azul",
   "title": "Problemas de fracciones, página 42",
-  "createdAt": "2026-12-23T18:03:43.7719891Z",
+  "createdAt": "2026-12-23T19:22:45.760853Z",
   "dueAt": "2026-12-28T00:00:00Z",
   "maxScore": 20,
   "allowLate": true,
   "isStaff": false,
   "status": "submitted",
   "score": null,
-  "submittedAt": "2026-12-26T13:03:43.7719891Z",
+  "submittedAt": "2026-12-26T14:22:45.760853Z",
   "studentCount": 0,
   "submittedCount": 0,
   "toGradeCount": 0
@@ -1614,35 +1618,36 @@
  "assignments/2": {
   "instructions": "Elige una receta de tu casa y calcula los ingredientes para la mitad de las personas. Explica cómo lo hiciste.",
   "owner": {
-   "id": "a1b7ded9-f3ed-4623-b508-7b8c18ef1f8a",
+   "id": "cb9887dc-4a04-4f7b-af3a-4f2c75e1d659",
    "pictureUrl": null,
    "name": "Marta Rosario",
    "initials": "MR",
-   "tone": 5
+   "tone": 0
   },
   "attachments": [],
   "mySubmission": {
    "id": 10,
    "student": {
-    "id": "0d11f10e-4ef6-4f63-b701-97b975b64b43",
+    "id": "901ec735-338f-4f70-9240-b8f29a96657a",
     "pictureUrl": null,
     "name": "Leo Castillo",
     "initials": "LC",
-    "tone": 4
+    "tone": 7
    },
    "body": "Listo, aquí está mi trabajo.",
-   "submittedAt": "2026-12-24T12:03:43.7719891Z",
+   "submittedAt": "2026-12-24T13:22:45.760853Z",
    "status": "graded",
    "score": 18,
    "feedback": "Buena explicación. Escribe también las unidades de cada ingrediente.",
-   "gradedAt": "2026-12-25T18:03:43.7719891Z",
+   "gradedAt": "2026-12-25T19:22:45.760853Z",
    "gradedBy": {
-    "id": "a1b7ded9-f3ed-4623-b508-7b8c18ef1f8a",
+    "id": "cb9887dc-4a04-4f7b-af3a-4f2c75e1d659",
     "pictureUrl": null,
     "name": "Marta Rosario",
     "initials": "MR",
-    "tone": 5
+    "tone": 0
    },
+   "isNewVersion": false,
    "attachments": []
   },
   "canSubmit": false,
@@ -1653,14 +1658,14 @@
   "groupName": "Matemáticas",
   "groupColor": "azul",
   "title": "La receta a la mitad",
-  "createdAt": "2026-12-17T18:03:43.7719891Z",
-  "dueAt": "2026-12-24T18:03:43.7719891Z",
+  "createdAt": "2026-12-17T19:22:45.760853Z",
+  "dueAt": "2026-12-24T19:22:45.760853Z",
   "maxScore": 20,
   "allowLate": true,
   "isStaff": false,
   "status": "graded",
   "score": 18,
-  "submittedAt": "2026-12-24T12:03:43.7719891Z",
+  "submittedAt": "2026-12-24T13:22:45.760853Z",
   "studentCount": 0,
   "submittedCount": 0,
   "toGradeCount": 0
@@ -1668,35 +1673,36 @@
  "assignments/1": {
   "instructions": "Completa la tabla del libro, página 38, con tres fracciones equivalentes en cada fila.",
   "owner": {
-   "id": "a1b7ded9-f3ed-4623-b508-7b8c18ef1f8a",
+   "id": "cb9887dc-4a04-4f7b-af3a-4f2c75e1d659",
    "pictureUrl": null,
    "name": "Marta Rosario",
    "initials": "MR",
-   "tone": 5
+   "tone": 0
   },
   "attachments": [],
   "mySubmission": {
    "id": 1,
    "student": {
-    "id": "0d11f10e-4ef6-4f63-b701-97b975b64b43",
+    "id": "901ec735-338f-4f70-9240-b8f29a96657a",
     "pictureUrl": null,
     "name": "Leo Castillo",
     "initials": "LC",
-    "tone": 4
+    "tone": 7
    },
    "body": "Listo, aquí está mi trabajo.",
-   "submittedAt": "2026-12-18T12:03:43.7719891Z",
+   "submittedAt": "2026-12-18T13:22:45.760853Z",
    "status": "graded",
    "score": 9,
    "feedback": "Muy bien. Revisa la fila de los sextos.",
-   "gradedAt": "2026-12-19T18:03:43.7719891Z",
+   "gradedAt": "2026-12-19T19:22:45.760853Z",
    "gradedBy": {
-    "id": "a1b7ded9-f3ed-4623-b508-7b8c18ef1f8a",
+    "id": "cb9887dc-4a04-4f7b-af3a-4f2c75e1d659",
     "pictureUrl": null,
     "name": "Marta Rosario",
     "initials": "MR",
-    "tone": 5
+    "tone": 0
    },
+   "isNewVersion": false,
    "attachments": []
   },
   "canSubmit": false,
@@ -1707,30 +1713,30 @@
   "groupName": "Matemáticas",
   "groupColor": "azul",
   "title": "Tabla de equivalencias",
-  "createdAt": "2026-12-12T18:03:43.7719891Z",
-  "dueAt": "2026-12-18T18:03:43.7719891Z",
+  "createdAt": "2026-12-12T19:22:45.760853Z",
+  "dueAt": "2026-12-18T19:22:45.760853Z",
   "maxScore": 10,
   "allowLate": true,
   "isStaff": false,
   "status": "graded",
   "score": 9,
-  "submittedAt": "2026-12-18T12:03:43.7719891Z",
+  "submittedAt": "2026-12-18T13:22:45.760853Z",
   "studentCount": 0,
   "submittedCount": 0,
   "toGradeCount": 0
  },
- "people/0d11f10e-4ef6-4f63-b701-97b975b64b43": {
+ "people/901ec735-338f-4f70-9240-b8f29a96657a": {
   "person": {
-   "id": "0d11f10e-4ef6-4f63-b701-97b975b64b43",
+   "id": "901ec735-338f-4f70-9240-b8f29a96657a",
    "pictureUrl": null,
    "name": "Leo Castillo",
    "initials": "LC",
-   "tone": 4
+   "tone": 7
   },
   "kind": "student",
   "nickName": null,
   "bio": null,
-  "createdAt": "2026-10-27T18:03:43.7719891Z",
+  "createdAt": "2026-10-27T19:22:45.760853Z",
   "officeHours": null,
   "opensAt": null,
   "sharedClasses": [
@@ -1744,11 +1750,11 @@
     "role": "publisher",
     "isStaff": false,
     "owner": {
-     "id": "a1b7ded9-f3ed-4623-b508-7b8c18ef1f8a",
+     "id": "cb9887dc-4a04-4f7b-af3a-4f2c75e1d659",
      "pictureUrl": null,
      "name": "Marta Rosario",
      "initials": "MR",
-     "tone": 5
+     "tone": 0
     },
     "studentCount": 9,
     "pendingCount": 1,
@@ -1765,11 +1771,11 @@
     "role": "publisher",
     "isStaff": false,
     "owner": {
-     "id": "22f5cd4d-4fd9-4854-a857-ce57beaf3952",
+     "id": "44bb46f9-65e0-43f1-99f4-8bb0b5ec0547",
      "pictureUrl": null,
      "name": "Julio Peña",
      "initials": "JP",
-     "tone": 0
+     "tone": 6
     },
     "studentCount": 9,
     "pendingCount": 1,
@@ -1786,11 +1792,11 @@
     "role": "publisher",
     "isStaff": false,
     "owner": {
-     "id": "a1b7ded9-f3ed-4623-b508-7b8c18ef1f8a",
+     "id": "cb9887dc-4a04-4f7b-af3a-4f2c75e1d659",
      "pictureUrl": null,
      "name": "Marta Rosario",
      "initials": "MR",
-     "tone": 5
+     "tone": 0
     },
     "studentCount": 9,
     "pendingCount": 0,

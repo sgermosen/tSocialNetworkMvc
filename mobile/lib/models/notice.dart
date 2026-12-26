@@ -9,6 +9,7 @@ class Notice {
   final String message;
   final String url;
   final bool isRead;
+  final bool quiet;
   final DateTime createdAt;
 
   const Notice({
@@ -17,6 +18,7 @@ class Notice {
     required this.message,
     required this.url,
     required this.isRead,
+    this.quiet = false,
     required this.createdAt,
   });
 
@@ -26,6 +28,7 @@ class Notice {
       message = json['message'] as String? ?? '',
       url = json['url'] as String? ?? '',
       isRead = json['isRead'] as bool? ?? false,
+      quiet = json['quiet'] as bool? ?? false,
       createdAt = Dates.tryParse(json['createdAt']) ?? DateTime.now();
 
   IconData get icon => switch (kind) {

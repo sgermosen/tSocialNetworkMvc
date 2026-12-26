@@ -96,6 +96,14 @@ class _ClassScreenState extends State<ClassScreen> with SingleTickerProviderStat
     }
   }
 
+  Future<void> _mute(ClassDetail item) async {
+    final api = context.read<SessionState>().api;
+    await attempt(
+      () async => _remote.put(await api.muteClass(item.id, !item.muted)),
+      done: item.muted ? 'Volverás a recibir todos los avisos de la clase.' : 'Silenciaste la clase. Solo te avisaremos de lo importante: avisos del docente, tareas, notas y quizzes.',
+    );
+  }
+
   Future<void> _leave(ClassDetail item) async {
     final api = context.read<SessionState>().api;
     final sure = await confirm(
@@ -228,17 +236,32 @@ class _ClassScreenState extends State<ClassScreen> with SingleTickerProviderStat
                     ),
                   ),
                 ),
-                Text(
-                  section.isEmpty ? item.owner.name : '$section · ${item.owner.name}',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontFamily: 'Atkinson',
-                    fontWeight: FontWeight.w400,
-                    fontSize: 14,
-                    height: 1.3,
-                    color: Color(0xFF44554C),
-                  ),
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  spacing: 5,
+                  children: [
+                    if (item.muted)
+                      const Icon(
+                        LucideIcons.bellOff,
+                        size: 14,
+                        color: Color(0xFF44554C),
+                        semanticLabel: 'Clase silenciada',
+                      ),
+                    Flexible(
+                      child: Text(
+                        section.isEmpty ? item.owner.name : '$section · ${item.owner.name}',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontFamily: 'Atkinson',
+                          fontWeight: FontWeight.w400,
+                          fontSize: 14,
+                          height: 1.3,
+                          color: Color(0xFF44554C),
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ],
             ),
@@ -264,6 +287,12 @@ class _ClassScreenState extends State<ClassScreen> with SingleTickerProviderStat
                 item.archived ? LucideIcons.archiveRestore : LucideIcons.archive,
                 item.archived ? 'Abrir otra vez' : 'Archivar la clase',
                 () => _archive(item),
+              ),
+            if (!item.archived)
+              MenuAction(
+                item.muted ? LucideIcons.bell : LucideIcons.bellOff,
+                item.muted ? 'Recibir todos los avisos' : 'Silenciar la clase',
+                () => _mute(item),
               ),
             if (!item.isOwner)
               MenuAction(

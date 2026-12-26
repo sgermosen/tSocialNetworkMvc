@@ -190,6 +190,47 @@ void main() {
     expect(find.text('Problemas de fracciones, página 42'), findsOneWidget);
     expect(find.text('Nueva tarea en Matemáticas: «Decimales»'), findsNothing);
   });
+
+  testWidgets('silenciar una clase se ve en su portada y se puede deshacer', (tester) async {
+    final server = FakeServer.of('leo');
+    Map<String, dynamic> room(bool muted) =>
+        server.copy<Map<String, dynamic>>('classes/1')..['muted'] = muted;
+    final phone = await TestPhone.open(tester, server: server);
+    await phone.tap('Clases');
+    await phone.tap('Matemáticas');
+
+    server.on('POST', 'classes/1/mute', room(true));
+    await phone.tap(find.byTooltip('Opciones de la clase'));
+    await phone.tap('Silenciar la clase');
+    expect(server.sent('POST', 'classes/1/mute').single.url.queryParameters, {'muted': 'true'});
+    expect(find.bySemanticsLabel(RegExp('Clase silenciada')), findsOneWidget);
+
+    server.on('POST', 'classes/1/mute', room(false));
+    await phone.tap(find.byTooltip('Opciones de la clase'));
+    await phone.tap('Recibir todos los avisos');
+    expect(server.sent('POST', 'classes/1/mute').last.url.queryParameters, {'muted': 'false'});
+    expect(find.bySemanticsLabel(RegExp('Clase silenciada')), findsNothing);
+  });
+
+  testWidgets('lo que pasa en una clase silenciada no interrumpe', (tester) async {
+    final phone = await TestPhone.open(tester);
+    Notice notice(bool quiet) => Notice.fromJson({
+      'id': 91,
+      'kind': 'post',
+      'message': 'Diego publicó en Matemáticas',
+      'url': '/publicaciones/1',
+      'quiet': quiet,
+    });
+
+    phone.live.arrived.add(notice(true));
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.text('Diego publicó en Matemáticas'), findsNothing);
+
+    phone.live.arrived.add(notice(false));
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.text('Diego publicó en Matemáticas'), findsOneWidget);
+    await tester.pumpAndSettle(const Duration(seconds: 7));
+  });
 }
 
 const _pixel =

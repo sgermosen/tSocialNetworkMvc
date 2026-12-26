@@ -82,11 +82,15 @@ class _ShellScreenState extends State<ShellScreen> with WidgetsBindingObserver {
     }
   }
 
-  void _announce(Notice notice) => _notify(
-    notice.message,
-    () => openAddress(navigatorKey.currentContext!, notice.url),
-    icon: notice.icon,
-  );
+  void _announce(Notice notice) {
+    if (!notice.quiet) {
+      _notify(
+        notice.message,
+        () => openAddress(navigatorKey.currentContext!, notice.url),
+        icon: notice.icon,
+      );
+    }
+  }
 
   void _notify(String text, VoidCallback open, {required IconData icon}) {
     if (LiveScreen.openId == null && !AttemptScreen.answering) {

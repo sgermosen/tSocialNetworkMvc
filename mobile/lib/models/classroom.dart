@@ -78,6 +78,7 @@ class ClassDetail extends ClassCard {
   final bool requireApproval;
   final bool studentsCanPost;
   final bool studentsCanMessage;
+  final bool muted;
   final bool isOwner;
   final bool canPost;
   final bool canWrite;
@@ -92,6 +93,7 @@ class ClassDetail extends ClassCard {
       requireApproval = json['requireApproval'] as bool? ?? false,
       studentsCanPost = json['studentsCanPost'] as bool? ?? false,
       studentsCanMessage = json['studentsCanMessage'] as bool? ?? false,
+      muted = json['muted'] as bool? ?? false,
       isOwner = json['isOwner'] as bool? ?? false,
       canPost = json['canPost'] as bool? ?? false,
       canWrite = json['canWrite'] as bool? ?? false,
